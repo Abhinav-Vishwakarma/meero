@@ -14,5 +14,5 @@ Meero targets **WCAG 2.1 AA** compliance across all shells, dashboards, conversa
 
 ## 2. Verification
 
-- Run automated checks (e.g., `axe-core` via Playwright) on core P0 pages (`/`, `/demo`, `/assistant`, `/decisions/[id]`).
-- Perform manual keyboard-only walkthrough for the primary employee request → evidence upload → decision review flow.
+- Run automated checks (`axe-core` with Vitest + `jsdom`) and mathematical WCAG AA contrast ratio assertions on core UI components.
+- Perform manual keyboard-only and visual walkthrough on core P0 pages (`/`, `/demo`, `/assistant`, `/decisions/[id]`, `/docs`).

@@ -68,7 +68,7 @@ flowchart TB
 | Database | Neon PostgreSQL + Drizzle ORM | Primary source of truth, tenant-scoped, versioned |
 | Cache & Limits | Upstash Redis | Ephemeral caching, rate limiting, short-lived locks |
 | Object Storage | Blomp (S3-compatible, path-style) | Private tenant-scoped evidence & artifact storage |
-| Testing | Vitest, Playwright | Unit, policy, adversarial, integration, E2E tests |
+| Testing | Vitest, `axe-core` (`jsdom`), manual smoke tests | Unit, policy, adversarial, integration, API contract, and accessibility tests |
 | Deployment & CI/CD | AWS Amplify Hosting (web), Railway (API), GitHub Actions | Automated checks and deployments |
 
 ## 3. Core Architectural Invariants

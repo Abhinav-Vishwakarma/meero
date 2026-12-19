@@ -1,6 +1,6 @@
 # Testing Strategy
 
-Meero uses **Vitest** (unit, integration, policy, adversarial) and **Playwright** (E2E and accessibility) with deterministic fictional fixtures.
+Meero uses **Vitest** (unit, integration, policy, adversarial, API contract) and **`axe-core` (`jsdom`)** plus manual smoke testing with deterministic fictional fixtures. (Heavyweight browser automation frameworks like Playwright are intentionally excluded from scope.)
 
 ## 1. Mandatory Testing Pyramid
 
@@ -16,7 +16,7 @@ Meero uses **Vitest** (unit, integration, policy, adversarial) and **Playwright*
    - Equal-authority conflicting records → `escalate`
    - Prompt injection, authority impersonation, fabricated approvals, outdated policies, misleading urgency, unauthorized tool calls, cross-tenant access.
 7. **Regression tests:** Every fixed bug gets a targeted regression test.
-8. **Critical E2E & Accessibility (`Playwright` + `axe-core`):** Demo workspace, employee assistant flow with upload + streaming activity timeline + decision review, keyboard navigation, light/dark contrast.
+8. **Accessibility & Manual Smoke Testing (`axe-core` + `jsdom`):** Automated WCAG checks on rendered Meero cards/components, contrast ratio math verification, plus manual keyboard-only walkthrough of demo workspace, assistant, evidence upload, activity timeline, and public docs.
 
 ## 2. Ground Rules
 

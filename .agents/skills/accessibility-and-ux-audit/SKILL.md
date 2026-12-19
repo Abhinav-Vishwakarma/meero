@@ -12,7 +12,7 @@ Follow `AGENTS.md` for global governance.
 - **When not to use:** Backend-only changes.
 - **Required context:** `docs/design/ACCESSIBILITY.md`, `DESIGN_SYSTEM.md`, `BRAND_GUIDELINES.md`, `PAGE_REGISTRY.md`.
 - **Preconditions:** Target pages runnable locally or in preview environment.
-- **Workflow:** (1) Check contrast ratios (`>= 4.5:1` text, `>= 3:1` UI) in both `#0B0D17` dark and `#F8FAFC` light themes. (2) Verify semantic status badges pair color + icon + text label. (3) Walk core flows keyboard-only (`Tab`, `Enter`, `Space`, `Esc`, visible focus ring). (4) Check ARIA landmarks, labels, `aria-expanded`, `aria-describedby`, and `aria-live` announcements. (5) Test `prefers-reduced-motion` and `200%` zoom / `320px` width. (6) Run Playwright `axe-core` checks where configured.
+- **Workflow:** (1) Check contrast ratios (`>= 4.5:1` text, `>= 3:1` UI) in both `#0B0D17` dark and `#F8FAFC` light themes. (2) Verify semantic status badges pair color + icon + text label. (3) Walk core flows keyboard-only (`Tab`, `Enter`, `Space`, `Esc`, visible focus ring). (4) Check ARIA landmarks, labels, `aria-expanded`, `aria-describedby`, and `aria-live` announcements. (5) Test `prefers-reduced-motion` and `200%` zoom / `320px` width. (6) Run Vitest `axe-core` (`jsdom`) checks and manual browser verification.
 - **Security considerations:** Confirm accessible error messages never leak internal stacks or sensitive data.
 - **Validation requirements:** Record actual findings and `axe-core` output honestly; fix Critical/Serious issues before marking `DONE`.
 - **Expected deliverables:** Concise audit findings, fixes, updated `ISSUE_REGISTER.md` for deferred items.

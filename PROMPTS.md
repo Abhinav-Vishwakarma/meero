@@ -128,3 +128,21 @@ This file is a genuine, chronological record of AI-assisted development for **Me
   - `pnpm run test` → PASSED (14/14 packages).
   - `pnpm run build` → PASSED (14/14 incl. `next build` 9 routes).
 - **Known Limitations:** Live Clerk wrapper, Fumadocs public docs, and Playwright E2E/axe-core browser suite are scheduled for `MEERO-008`. Note `next build` logged a benign info warning that the Next.js ESLint plugin isn't installed in root ESLint config.
+
+---
+
+## Entry 007 — Phase 7: Public Docs, Accessibility (`axe-core`), QA & Deployment (`MEERO-008`)
+
+- **Date:** 2026-12-19
+- **Task:** `MEERO-008`
+- **Prompt / Instruction Summary:** Remove Playwright from project scope; add searchable public documentation under `apps/web/src/app/docs/`, `axe-core` accessibility tests without Playwright, AWS Amplify & Railway deployment configs, deployment/rollback/smoke runbook, and hackathon submission checklist.
+- **Problems Discovered & Fixed:**
+  - Ignored auto-generated `**/next-env.d.ts` in `eslint.config.mjs` to eliminate triple-slash-reference lint error after `next build`.
+- **Tests and Actual Results:**
+  - `node scripts/check-boundaries.mjs` → PASSED (14 pkgs, 0 cycles).
+  - `node scripts/check-docs-links.mjs` → PASSED (226 files, 0 legacy refs).
+  - `pnpm run typecheck` → PASSED (22/22).
+  - `pnpm run lint` → PASSED (0 errors, 0 warnings).
+  - `pnpm run test` → PASSED (14/14 incl. `axe-core` + WCAG AA contrast).
+  - `pnpm run build` → PASSED (14/14 incl. `next build` 16 pages).
+- **Known Limitations:** Live AWS Amplify, Railway, Neon, Upstash, and Blomp provisioning require user credentials and explicit release authorization. `MEERO-008` is marked `VERIFIED` (not `DONE`) until live URLs exist.

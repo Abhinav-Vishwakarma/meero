@@ -5,32 +5,28 @@ export const ProbabilitySchema = z.number().min(0).max(1);
 export const NoulQuestionSchema = z
   .object({
     type: z.literal('noul'),
-    id: z.string().min(1).max(100),
-    prompt: z.string().min(1).max(1000),
+    instructions: z.string().min(1).max(1000),
   })
   .strict();
 
 export const ChoiceQuestionSchema = z
   .object({
     type: z.literal('choice'),
-    id: z.string().min(1).max(100),
-    prompt: z.string().min(1).max(1000),
-    options: z
-      .array(z.string().min(1).max(120))
-      .min(2)
-      .max(255)
-      .refine((opts) => new Set(opts).size === opts.length, {
-        message: 'Choice options must be unique.',
-      }),
+    instructions: z.string().min(1).max(1000),
+    criteria: z
+      .record(z.string().min(1).max(120), z.string().min(1).max(500))
+      .refine((rec) => {
+        const len = Object.keys(rec).length;
+        return len >= 2 && len <= 255;
+      }, 'Choice criteria must contain between 2 and 255 options.'),
   })
   .strict();
 
 export const ScoreQuestionSchema = z
   .object({
     type: z.literal('score'),
-    id: z.string().min(1).max(100),
-    prompt: z.string().min(1).max(1000),
-    levels: z.array(z.string().min(1).max(120)).min(2).max(255),
+    instructions: z.string().min(1).max(1000),
+    criteria: z.array(z.string().min(1).max(500)).min(2).max(255),
   })
   .strict();
 
@@ -43,8 +39,7 @@ export const DecisionQuestionSchema = z.discriminatedUnion('type', [
 export const NoulAnswerSchema = z
   .object({
     type: z.literal('noul'),
-    id: z.string().min(1).max(100),
-    probability: ProbabilitySchema,
+    noul: ProbabilitySchema,
     confidence: ProbabilitySchema,
   })
   .strict();
@@ -52,8 +47,7 @@ export const NoulAnswerSchema = z
 export const ChoiceAnswerSchema = z
   .object({
     type: z.literal('choice'),
-    id: z.string().min(1).max(100),
-    selectedOption: z.string().min(1).max(120),
+    choice: z.string().min(1).max(120),
     probabilities: z.record(z.string(), ProbabilitySchema),
     confidence: ProbabilitySchema,
   })
@@ -62,10 +56,9 @@ export const ChoiceAnswerSchema = z
 export const ScoreAnswerSchema = z
   .object({
     type: z.literal('score'),
-    id: z.string().min(1).max(100),
-    expectedScore: z.number().finite().nonnegative(),
-    probabilities: z.array(ProbabilitySchema).min(2).max(255),
-    legend: z.array(z.string().min(1).max(120)).min(2).max(255),
+    score: z.number().finite().nonnegative(),
+    probabilities: z.record(z.string(), ProbabilitySchema),
+    legend: z.record(z.string(), z.string()),
     confidence: ProbabilitySchema,
   })
   .strict();
@@ -79,7 +72,12 @@ export const DecisionAnswerSchema = z.discriminatedUnion('type', [
 export const DecisionsBatchRequestSchema = z
   .object({
     context: z.string().min(1).max(100_000),
-    questions: z.array(DecisionQuestionSchema).min(1).max(1000),
+    questions: z
+      .record(z.string().min(1).max(100), DecisionQuestionSchema)
+      .refine((rec) => {
+        const len = Object.keys(rec).length;
+        return len >= 1 && len <= 1000;
+      }, 'Questions must contain between 1 and 1000 entries.'),
     timeoutMs: z.number().int().min(500).max(60_000).optional(),
   })
   .strict();

@@ -180,3 +180,18 @@ This file is a genuine, chronological record of AI-assisted development for **Me
   - `pnpm run test` → PASSED (14/14 incl. `router.test.ts`).
   - `pnpm run build` → PASSED (14/14 incl. `next build`).
 - **Known Limitations:** Automated tests use deterministic mocks; live Gemini/Groq/Prompt Guard smoke tests await API keys.
+
+---
+
+## Entry 010 — Live Fix & Verification: Gemini Decision 2 Official Schema (`MEERO-011` → `DONE`)
+
+- **Date:** 2026-12-19
+- **Task:** `MEERO-011`
+- **Prompt / Instruction Summary:** Align the Decisions API REST adapter with the official schema (keyed `questions` object, `instructions`, `criteria`, keyed `answers` for `noul`/`choice`/`score`), run live tests for all 3 types, verify end-to-end hybrid decision evaluation, and update the Project Tracker.
+- **Problems Discovered & Fixed:**
+  - Live probe confirmed `questions` is a keyed object with `instructions` and `criteria` (record for `choice`, array for `score`), and `answers` is a keyed object returning `noul`/`choice`/`score` + `probabilities`/`legend` + `usage.total_output_tokens: 0`.
+  - Added `fetch: 'readonly'` to `scripts/**/*.mjs` globals in `eslint.config.mjs`.
+- **Tests and Actual Results:**
+  - Live `noul`/`choice`/`score` probe: **HTTP 200** (`402ms`, `320` in / `0` out).
+  - Live end-to-end hybrid evaluation: **PASS** (`764ms`, `470` in / `0` out → `request_info` / `UNVERIFIED_AUTHORITY_CLAIM`, `simulatedAction: skipped`).
+  - Workspace `typecheck` (22/22), `lint` (0 errors), `test` (14/14), `build` (14/14) all **PASSED**.

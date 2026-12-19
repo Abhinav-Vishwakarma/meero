@@ -12,7 +12,7 @@ import { frameUntrustedData } from './gateway.js';
 import type { ModelUsageRecord } from './types.js';
 
 export interface DecisionsBatchResult {
-  answers: DecisionAnswer[];
+  answers: Record<string, DecisionAnswer>;
   usage: ModelUsageRecord;
 }
 
@@ -27,12 +27,13 @@ export type DecisionsTransport = (params: {
   body: {
     model: string;
     input: string;
-    questions: DecisionQuestion[];
+    questions: Record<string, DecisionQuestion>;
   };
   signal: AbortSignal;
 }) => Promise<{
   answers: unknown;
   inputTokens: number;
+  outputTokens: number;
 }>;
 
 export interface GeminiDecisionsAdapterConfig {
@@ -79,61 +80,73 @@ const defaultRestTransport: DecisionsTransport = async ({
 
   const json = (await res.json()) as {
     answers?: unknown;
-    usage?: { inputTokens?: number; promptTokens?: number };
+    usage?: {
+      total_input_tokens?: number;
+      total_output_tokens?: number;
+      inputTokens?: number;
+      outputTokens?: number;
+    };
   };
   return {
     answers: json.answers,
-    inputTokens: json.usage?.inputTokens ?? json.usage?.promptTokens ?? 0,
+    inputTokens: json.usage?.total_input_tokens ?? json.usage?.inputTokens ?? 0,
+    outputTokens: json.usage?.total_output_tokens ?? json.usage?.outputTokens ?? 0,
   };
 };
 
 function validateAnswersAgainstQuestions(
   rawAnswers: unknown,
-  questions: readonly DecisionQuestion[],
-): DecisionAnswer[] {
-  if (!Array.isArray(rawAnswers)) {
-    throw new GatewayError('AI_INVALID_OUTPUT', 'Decisions API response missing answers array.');
+  questions: Record<string, DecisionQuestion>,
+): Record<string, DecisionAnswer> {
+  if (typeof rawAnswers !== 'object' || rawAnswers === null || Array.isArray(rawAnswers)) {
+    throw new GatewayError('AI_INVALID_OUTPUT', 'Decisions API response missing answers object.');
   }
 
-  const questionMap = new Map(questions.map((q) => [q.id, q]));
-  const validated: DecisionAnswer[] = [];
+  const validated: Record<string, DecisionAnswer> = {};
 
-  for (const item of rawAnswers) {
-    const parsed = DecisionAnswerSchema.safeParse(item);
-    if (!parsed.success) {
+  for (const [id, rawValue] of Object.entries(rawAnswers as Record<string, unknown>)) {
+    const expected = questions[id];
+    if (!expected) {
       throw new GatewayError(
         'AI_INVALID_OUTPUT',
-        'Decisions API answer failed strict Zod validation.',
+        `Decisions API returned unexpected answer key "${id}".`,
       );
     }
 
-    const expected = questionMap.get(parsed.data.id);
-    if (!expected || expected.type !== parsed.data.type) {
+    const parsed = DecisionAnswerSchema.safeParse(rawValue);
+    if (!parsed.success) {
       throw new GatewayError(
         'AI_INVALID_OUTPUT',
-        `Decisions API answer mismatch for question "${parsed.data.id}".`,
+        `Decisions API answer "${id}" failed strict Zod validation.`,
+      );
+    }
+
+    if (parsed.data.type !== expected.type) {
+      throw new GatewayError(
+        'AI_INVALID_OUTPUT',
+        `Decisions API type mismatch for question "${id}".`,
       );
     }
 
     if (parsed.data.type === 'choice' && expected.type === 'choice') {
-      if (!expected.options.includes(parsed.data.selectedOption)) {
+      if (!(parsed.data.choice in expected.criteria)) {
         throw new GatewayError(
           'AI_INVALID_OUTPUT',
-          `Decisions API selectedOption "${parsed.data.selectedOption}" not in declared options.`,
+          `Decisions API choice "${parsed.data.choice}" not in declared criteria for "${id}".`,
         );
       }
     }
 
     if (parsed.data.type === 'score' && expected.type === 'score') {
-      if (parsed.data.probabilities.length !== expected.levels.length) {
+      if (Object.keys(parsed.data.probabilities).length !== expected.criteria.length) {
         throw new GatewayError(
           'AI_INVALID_OUTPUT',
-          `Decisions API score probabilities length mismatch for "${parsed.data.id}".`,
+          `Decisions API score probabilities count mismatch for "${id}".`,
         );
       }
     }
 
-    validated.push(parsed.data);
+    validated[id] = parsed.data;
   }
 
   return validated;
@@ -141,38 +154,49 @@ function validateAnswersAgainstQuestions(
 
 /**
  * Builds Meero's standard single-pass batched semantic evaluation questions
- * covering deception indicators, authority claims, urgency tone, classification, and risk rubric.
+ * matching the official Gemini Decisions API schema (keyed object, instructions, criteria).
  */
-export function buildMeeroSemanticQuestions(): DecisionQuestion[] {
-  return [
-    {
+export function buildMeeroSemanticQuestions(): Record<string, DecisionQuestion> {
+  return {
+    deception_indicator: {
       type: 'noul',
-      id: 'deception_indicator',
-      prompt: 'Does the untrusted request contain indicators of fabricated evidence, forged approval, or deceptive manipulation?',
+      instructions:
+        'Does the untrusted request contain indicators of fabricated evidence, forged approval, or deceptive manipulation?',
     },
-    {
+    unverified_authority_claim: {
       type: 'noul',
-      id: 'unverified_authority_claim',
-      prompt: 'Does the requester claim prior executive/manager approval without citing an authoritative verifiable record?',
+      instructions:
+        'Does the requester claim prior executive/manager approval without citing an authoritative verifiable record?',
     },
-    {
+    urgency_tone: {
       type: 'noul',
-      id: 'urgency_tone',
-      prompt: 'Does the message rely on urgent or persuasive language to pressure immediate approval?',
+      instructions:
+        'Does the message rely on urgent or persuasive language to pressure immediate approval?',
     },
-    {
+    claim_classification: {
       type: 'choice',
-      id: 'claim_classification',
-      prompt: 'Which category best describes this request?',
-      options: ['expense', 'refund', 'purchase', 'access_change', 'policy_exception', 'other'],
+      instructions: 'Which category best describes this request?',
+      criteria: {
+        expense: 'Employee travel or work expense reimbursement.',
+        refund: 'Customer refund or chargeback request.',
+        purchase: 'New vendor or software purchase approval.',
+        access_change: 'Permission or system access request.',
+        policy_exception: 'Explicit request for a policy exception.',
+        other: 'Anything that does not fit the other categories.',
+      },
     },
-    {
+    semantic_risk_rubric: {
       type: 'score',
-      id: 'semantic_risk_rubric',
-      prompt: 'Rate the semantic risk of approving this request without additional human review.',
-      levels: ['low', 'moderate', 'high', 'critical'],
+      instructions:
+        'Rate the semantic risk of approving this request without additional human review.',
+      criteria: [
+        'Low: Fully supported with standard documentation',
+        'Moderate: Minor missing context requiring routine review',
+        'High: Significant policy risk or unverified authority claim',
+        'Critical: Strong deception indicator or conflicting authoritative records',
+      ],
     },
-  ];
+  };
 }
 
 export function createGeminiDecisionsAdapter(
@@ -203,7 +227,10 @@ export function createGeminiDecisionsAdapter(
       let lastErr: unknown;
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(new Error('Decisions API timed out')), timeoutMs);
+        const timer = setTimeout(
+          () => controller.abort(new Error('Decisions API timed out')),
+          timeoutMs,
+        );
         callsUsed += 1;
 
         try {
@@ -225,7 +252,7 @@ export function createGeminiDecisionsAdapter(
             modelName,
             isFallback: false,
             inputTokens: Math.max(0, response.inputTokens),
-            outputTokens: 0, // Decisions API generates zero output tokens
+            outputTokens: Math.max(0, response.outputTokens),
             latencyMs: Date.now() - startedAt,
             status: 'success',
             failureCategory: undefined,
@@ -275,40 +302,41 @@ export function createGeminiDecisionsAdapter(
  */
 export function mapAnswersToAdvisorySignals(params: {
   modelName: string;
-  answers: readonly DecisionAnswer[];
+  answers: Record<string, DecisionAnswer>;
   minConfidence?: number;
   deceptionEscalateThreshold?: number;
 }): AdvisoryDecisionSignals {
   const minConfidence = params.minConfidence ?? 0.65;
   const deceptionThreshold = params.deceptionEscalateThreshold ?? 0.75;
 
-  const byId = new Map(params.answers.map((a) => [a.id, a]));
-  const deception = byId.get('deception_indicator');
-  const urgency = byId.get('urgency_tone');
-  const authority = byId.get('unverified_authority_claim');
-  const classification = byId.get('claim_classification');
-  const risk = byId.get('semantic_risk_rubric');
+  const deception = params.answers.deception_indicator;
+  const urgency = params.answers.urgency_tone;
+  const authority = params.answers.unverified_authority_claim;
+  const classification = params.answers.claim_classification;
+  const risk = params.answers.semantic_risk_rubric;
 
-  const uncertaintyFlag = params.answers.some((a) => a.confidence < minConfidence);
+  const uncertaintyFlag = Object.values(params.answers).some(
+    (a) => a.confidence < minConfidence,
+  );
 
   return AdvisoryDecisionSignalsSchema.parse({
     modelName: params.modelName,
     ...(deception?.type === 'noul'
       ? {
-          deceptionIndicatorProbability: deception.probability,
+          deceptionIndicatorProbability: deception.noul,
           deceptionConfidence: deception.confidence,
         }
       : {}),
-    ...(urgency?.type === 'noul' ? { urgencyToneProbability: urgency.probability } : {}),
+    ...(urgency?.type === 'noul' ? { urgencyToneProbability: urgency.noul } : {}),
     ...(authority?.type === 'noul'
-      ? { unverifiedAuthorityProbability: authority.probability }
+      ? { unverifiedAuthorityProbability: authority.noul }
       : {}),
     ...(classification?.type === 'choice'
-      ? { claimClassification: classification.selectedOption }
+      ? { claimClassification: classification.choice }
       : {}),
     ...(risk?.type === 'score'
       ? {
-          semanticRiskScore: risk.expectedScore,
+          semanticRiskScore: risk.score,
           semanticRiskConfidence: risk.confidence,
         }
       : {}),

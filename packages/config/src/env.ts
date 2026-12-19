@@ -29,7 +29,7 @@ export const ApiEnvSchema = CoreEnvSchema.extend({
   CLERK_SECRET_KEY: z.string().min(1),
   CLERK_ISSUER: z.string().url(),
   AI_PRIMARY_PROVIDER: z.literal('gemini').default('gemini'),
-  AI_PRIMARY_MODEL: z.string().min(1).default('gemini-2.5-flash'),
+  AI_PRIMARY_MODEL: z.string().min(1).default('gemini-3.5-flash-lite'),
   GOOGLE_GENERATIVE_AI_API_KEY: z.string().min(1),
   AI_FALLBACK_PROVIDER: z.literal('groq').default('groq'),
   AI_FALLBACK_MODEL: z.string().min(1).default('llama-3.3-70b-versatile'),

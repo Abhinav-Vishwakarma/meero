@@ -4,6 +4,22 @@ Newest entry on top. Keep concise, factual, and grounded in actual executed chec
 
 ---
 
+## Handoff 010 — Live Integration Verified (`MEERO-011` → `DONE`)
+
+- **Date:** 2026-12-19
+- **Previous Agent Attempted:** Fix `MEERO-011` Gemini Decision 2 REST adapter to match the official Decisions API schema (`questions` keyed object, `instructions`, `criteria`, keyed `answers` with `noul`/`choice`/`score`), run live API tests for all 3 types, and verify end-to-end hybrid decision evaluation.
+- **Actually Changed:**
+  - `packages/contracts/src/decisions-api.ts` — keyed `questions`/`answers` schema, `instructions`, `criteria` (`choice` record, `score` array), `noul`/`choice`/`score` response fields, `legend` & `probabilities` records.
+  - `packages/model-gateway/src/decisions-adapter.ts` + `decisions-adapter.test.ts` — aligned REST payload/parser/validators + mock fixtures.
+  - `scripts/smoke-decisions-live.mjs`, `scripts/smoke-hybrid-live.mjs`, `scripts/smoke-models.mjs`, `eslint.config.mjs` (added `fetch` readonly global for `scripts/**/*.mjs`).
+- **Commands & Actual Results:**
+  - `node scripts/smoke-decisions-live.mjs` → **HTTP 200** (`402ms`, all 3 types `noul`/`choice`/`score`, `total_output_tokens: 0`).
+  - `node scripts/smoke-hybrid-live.mjs` → **PASS** (`764ms`, `470` in / `0` out, `unverifiedAuthorityProbability: 0.9914`, `claimClassification: "refund"`, `semanticRiskScore: 2.082`, final decision **`request_info`**, reason **`UNVERIFIED_AUTHORITY_CLAIM`**, `simulatedAction: skipped`).
+  - `pnpm run typecheck` (22/22), `pnpm run lint` (0 errors), `pnpm run test` (14/14), `pnpm run build` (14/14) → all **PASSED**.
+- **Suggested Commit Message:** `fix(ai): align Gemini Decision 2 adapter with official Decisions API schema and verify live`
+
+---
+
 ## Handoff 009 — Enhancement Verified (`MEERO-012`: Multi-Model Routing, Quotas, CB & Prompt Guard)
 
 - **Date:** 2026-12-19

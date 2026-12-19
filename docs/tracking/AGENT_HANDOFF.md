@@ -4,6 +4,27 @@ Newest entry on top. Keep concise, factual, and grounded in actual executed chec
 
 ---
 
+## Handoff 005 — Phase 5 Complete (`MEERO-006`)
+
+- **Date:** 2026-12-19
+- **Previous Agent Attempted:** Implement the approved `MEERO-006` plan (`@meero/observability`, `@meero/events`, `@meero/api` Fastify v5 + Swagger UI + SSE + AuthN/AuthZ + rate limit + correlation IDs + health/metrics), strictly excluding blocked `MEERO-005` / `ISS-001`.
+- **Actually Changed:**
+  - `@meero/config`: Added `PORT`, `ENABLE_SWAGGER_UI`, `CORS_ALLOWED_ORIGINS`.
+  - `@meero/observability`: Pino logger with strict top-level & nested secret redaction, `MetricsCollector`, re-exported `type Logger`, 2 tests.
+  - `@meero/events`: `RunEventStore` interface + `InMemoryRunEventStore` + `RunEventHub` (monotonic `sequenceNo`, `ExecutionEventSchema` validation, `Last-Event-ID` replay, unsubscribe cleanup, `AbortController` cancellation), 3 tests.
+  - `@meero/api` (`apps/api`): Modular Fastify v5 `buildApp(deps)` + `server.ts`, Swagger OpenAPI 3.1 UI (production-gated), Helmet/CORS/rate-limit, `X-Request-Id`, consistent `ErrorEnvelopeSchema`, `/health/live`, `/health/ready`, `/api/v1/auth/me`, `/api/v1/decisions/evaluate`, `/api/v1/runs/:runId/events` (SSE), `/api/v1/runs/:runId/cancel`, `/api/v1/metrics`, 4 `.inject()` integration/security tests.
+- **Commands & Actual Results:**
+  - `node scripts/check-boundaries.mjs` → PASSED (12 workspace packages verified, 0 cycles).
+  - `node scripts/check-docs-links.mjs` → PASSED (189 files scanned, 0 legacy brand references).
+  - `pnpm run typecheck` → PASSED (12/12 packages).
+  - `pnpm run lint` → PASSED (0 errors, 0 warnings).
+  - `pnpm run test` → PASSED (46/46 tests across 12 packages).
+  - `pnpm run build` → PASSED (12/12 packages).
+- **Recommended Next Action:** Plan and implement `MEERO-007` (Web Design Tokens, Shells, AI Elements Chat & Activity UI), now `READY`.
+- **Suggested Commit Message:** `feat(api): add modular Fastify platform API, Swagger UI, SSE event hub, and observability`
+
+---
+
 ## Handoff 004 — Phase 3 Complete (`MEERO-004`)
 
 - **Date:** 2026-12-19

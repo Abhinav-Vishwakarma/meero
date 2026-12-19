@@ -17,6 +17,9 @@ export const CoreEnvSchema = z.object({
 });
 
 export const ApiEnvSchema = CoreEnvSchema.extend({
+  PORT: z.coerce.number().int().min(1).max(65535).default(3001),
+  ENABLE_SWAGGER_UI: BooleanStringSchema.optional(),
+  CORS_ALLOWED_ORIGINS: z.string().optional(),
   DB_DRIVER: DbDriverSchema,
   DATABASE_URL: z.string().min(1),
   CACHE_DRIVER: CacheDriverSchema,

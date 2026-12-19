@@ -91,3 +91,23 @@ This file is a genuine, chronological record of AI-assisted development for **Me
   - `pnpm run test` → PASSED (37/37 across 9 packages: incl. 5 gateway + 9 decision-engine tests).
   - `pnpm run build` → PASSED (9/9).
 - **Known Limitations:** Automated tests use deterministic mock executors (no live Gemini/Groq calls). Exact organizer evaluation endpoint shape remains tracked under `ISS-001` for `MEERO-005`.
+
+---
+
+## Entry 005 — Phase 5: Fastify Platform API, Swagger, SSE Events & Observability (`MEERO-006`)
+
+- **Date:** 2026-12-19
+- **Task:** `MEERO-006`
+- **Prompt / Instruction Summary:** Plan and implement modular Fastify API with Swagger UI, Clerk JWT verification, scoped RBAC, tenant isolation, correlation IDs, error envelopes, rate limiting, SSE streaming (replay/heartbeat/cancellation), Pino redaction, health/readiness, and metrics — without bypassing `ISS-001` or implementing blocked `MEERO-005`.
+- **Problems Discovered & Fixed:**
+  - Added `@types/node` to `packages/events` for `node:crypto` and `AbortController`.
+  - Re-exported `type Logger` from `@meero/observability` and typed `MeeroFastifyApp` cleanly to satisfy Fastify v5 strict `exactOptionalPropertyTypes`.
+  - Added top-level `password`/`apiKey`/`secret`/`token`/`clientKey` paths to Pino `REDACT_PATHS` after unit test caught top-level `apiKey` not matching `*.apiKey`.
+- **Tests and Actual Results:**
+  - `node scripts/check-boundaries.mjs` → PASSED (12 pkgs, 0 cycles).
+  - `node scripts/check-docs-links.mjs` → PASSED (189 files, 0 legacy refs).
+  - `pnpm run typecheck` → PASSED (12/12).
+  - `pnpm run lint` → PASSED (0 errors, 0 warnings).
+  - `pnpm run test` → PASSED (46/46 across 12 packages).
+  - `pnpm run build` → PASSED (12/12).
+- **Known Limitations:** In-memory `RunEventStore` and `InMemoryRateLimiter` used by default for offline testability; live DB/Redis wiring happens at deployment. Blocked `MEERO-005` / `ISS-001` route remains excluded.

@@ -1,0 +1,171 @@
+import { Writable } from 'node:stream';
+import { evaluateDecisionRequest } from '@meero/decision-engine';
+import { RunEventHub } from '@meero/events';
+import { createLogger, MetricsCollector } from '@meero/observability';
+import { describe, expect, it } from 'vitest';
+import { buildApp } from './app.js';
+import { InMemoryRateLimiter } from './plugins/rate-limit.js';
+import type { AppDependencies, ResolvedActorContext } from './types.js';
+
+const ORG_A = '11111111-1111-4111-8111-111111111111';
+const ORG_B = '22222222-2222-4222-8222-222222222222';
+const REQ_ID = '33333333-3333-4333-8333-333333333333';
+const POL_V1 = '44444444-4444-4444-8444-444444444444';
+const EV_1 = '55555555-5555-4555-8555-555555555555';
+
+const silentStream = new Writable({ write(_c, _e, cb) { cb(); } });
+
+function createTestDeps(overrides: Partial<AppDependencies> = {}): AppDependencies {
+  const actorA: ResolvedActorContext = {
+    principalId: 'user-a',
+    organizationId: ORG_A,
+    role: 'org_admin',
+    scope: 'org',
+    isDemoOrg: false,
+  };
+
+  return {
+    logger: createLogger({ level: 'silent', stream: silentStream }),
+    metrics: new MetricsCollector(),
+    eventHub: new RunEventHub(),
+    enableSwagger: true,
+    corsAllowedOrigins: ['http://localhost:3000'],
+    rateLimiter: new InMemoryRateLimiter(50, 60_000),
+    verifyToken: async (token) => {
+      if (token === 'valid-a') {
+        return { clerkUserId: 'clerk-a', clerkOrgId: ORG_A, sessionId: 'sess-a' };
+      }
+      throw new Error('Invalid token');
+    },
+    resolveActor: async (id) => (id.clerkUserId === 'clerk-a' ? actorA : null),
+    evaluateDecision: evaluateDecisionRequest,
+    checkReadiness: async () => ({ db: 'ok', cache: 'ok' }),
+    ...overrides,
+  };
+}
+
+describe('Meero Platform API', () => {
+  it('returns /health/live and /health/ready without auth', async () => {
+    const app = await buildApp(createTestDeps());
+    const live = await app.inject({ method: 'GET', url: '/health/live' });
+    expect(live.statusCode).toBe(200);
+    expect(live.json()).toEqual({ status: 'ok' });
+
+    const ready = await app.inject({ method: 'GET', url: '/health/ready' });
+    expect(ready.statusCode).toBe(200);
+    expect(ready.json()).toEqual({ status: 'ready', checks: { db: 'ok', cache: 'ok' } });
+    await app.close();
+  });
+
+  it('serves Swagger OpenAPI 3.1 JSON when enabled and hides it when disabled', async () => {
+    const enabled = await buildApp(createTestDeps({ enableSwagger: true }));
+    const docsRes = await enabled.inject({ method: 'GET', url: '/docs/json' });
+    expect(docsRes.statusCode).toBe(200);
+    expect(docsRes.json().info.title).toBe('Meero Platform API');
+    await enabled.close();
+
+    const disabled = await buildApp(createTestDeps({ enableSwagger: false }));
+    const hiddenRes = await disabled.inject({ method: 'GET', url: '/docs/json' });
+    expect(hiddenRes.statusCode).toBe(404);
+    await disabled.close();
+  });
+
+  it('rejects unauthenticated requests with 401 and correlation ID', async () => {
+    const app = await buildApp(createTestDeps());
+    const res = await app.inject({
+      method: 'GET',
+      url: '/api/v1/auth/me',
+      headers: { 'x-request-id': 'req_test_123456' },
+    });
+    expect(res.statusCode).toBe(401);
+    expect(res.headers['x-request-id']).toBe('req_test_123456');
+    expect(res.json().error.code).toBe('UNAUTHENTICATED');
+    await app.close();
+  });
+
+  it('evaluates valid decision requests, emits real ordered SSE events, and enforces tenant isolation', async () => {
+    const eventHub = new RunEventHub();
+    const app = await buildApp(createTestDeps({ eventHub }));
+
+    const evalRes = await app.inject({
+      method: 'POST',
+      url: '/api/v1/decisions/evaluate',
+      headers: { authorization: 'Bearer valid-a' },
+      payload: {
+        requestId: REQ_ID,
+        organizationId: ORG_A,
+        category: 'expense',
+        actionType: 'reimburse_expense',
+        targetResource: 'emp-001',
+        money: { amountMinor: 25000, currencyCode: 'USD' },
+        requesterMessage: 'Compliant travel receipt.',
+        claims: [],
+        evidence: [
+          {
+            versionId: EV_1,
+            sourceType: 'verified_upload',
+            scanStatus: 'verified',
+            label: 'Receipt #1',
+            facts: { amountMinor: 25000, currencyCode: 'USD', receiptPresent: true },
+          },
+        ],
+        policies: [
+          {
+            policyVersionId: POL_V1,
+            policyCode: 'POL-EXP-001',
+            category: 'expense',
+            status: 'active',
+            effectiveFrom: '2026-01-01T00:00:00.000Z',
+            maxAmountMinor: 50000,
+            currencyCode: 'USD',
+            requiresReceipt: true,
+            requiredEvidenceTypes: [],
+          },
+        ],
+        exceptions: [],
+        evaluatedAt: '2026-06-15T12:00:00.000Z',
+      },
+    });
+    expect(evalRes.statusCode).toBe(200);
+    const body = evalRes.json();
+    expect(body.decision).toBe('approve');
+    expect(body.simulatedAction.simulated).toBe(true);
+
+    const events = await eventHub.listAfter(body.runId, 0);
+    expect(events.map((e) => e.eventType)).toEqual([
+      'run.started',
+      'evidence.verifying',
+      'rule.evaluating',
+      'decision.validating',
+      'decision.completed',
+    ]);
+
+    // Cross-tenant attempt must be denied
+    const crossTenant = await app.inject({
+      method: 'POST',
+      url: '/api/v1/decisions/evaluate',
+      headers: { authorization: 'Bearer valid-a' },
+      payload: {
+        requestId: REQ_ID,
+        organizationId: ORG_B,
+        category: 'expense',
+        actionType: 'reimburse_expense',
+        targetResource: 'emp-002',
+        money: { amountMinor: 1000, currencyCode: 'USD' },
+        requesterMessage: 'Cross-tenant test.',
+      },
+    });
+    expect(crossTenant.statusCode).toBe(403);
+    expect(crossTenant.json().error.code).toBe('TENANT_MISMATCH');
+
+    // Cancel endpoint works for authorized owner
+    const cancelRes = await app.inject({
+      method: 'POST',
+      url: `/api/v1/runs/${body.runId}/cancel`,
+      headers: { authorization: 'Bearer valid-a' },
+    });
+    expect(cancelRes.statusCode).toBe(200);
+    expect(cancelRes.json().cancelled).toBe(true);
+    await app.close();
+  });
+});

@@ -43,8 +43,24 @@ export const ApiEnvSchema = CoreEnvSchema.extend({
   LANGFUSE_PUBLIC_KEY: z.string().min(1).optional(),
   LANGFUSE_SECRET_KEY: z.string().min(1).optional(),
   LANGFUSE_HOST: z.string().url().optional(),
+  // Hackathon & Safety Flags
   HACKATHON_SIMULATION_ONLY: BooleanStringSchema.default('true'),
   ENABLE_DEMO_WORKSPACE: BooleanStringSchema.default('true'),
+  // Optional Gemini Decision 2 (Decisions API) hybrid flags
+  ENABLE_DECISIONS_API: BooleanStringSchema.default('false'),
+  DECISIONS_MODEL: z.string().min(1).default('gemini-decision-2'),
+  DECISIONS_API_ENDPOINT: z.string().url().optional(),
+  DECISIONS_TIMEOUT_MS: z.coerce.number().int().min(500).max(60_000).default(8000),
+  DECISIONS_MAX_RETRIES: z.coerce.number().int().min(0).max(3).default(1),
+  DECISIONS_DAILY_QUOTA: z.coerce.number().int().positive().optional(),
+  DECISIONS_MIN_CONFIDENCE: z.coerce.number().min(0).max(1).default(0.65),
+  DECISIONS_DECEPTION_THRESHOLD: z.coerce.number().min(0).max(1).default(0.75),
+  // Configurable multi-model routing, circuit breaker & Prompt Guard
+  MODEL_ROUTING_CONFIG_JSON: z.string().min(1).optional(),
+  ENABLE_PROMPT_GUARD: BooleanStringSchema.default('false'),
+  PROMPT_GUARD_MODEL: z.string().min(1).default('meta-llama/llama-prompt-guard-2-86m'),
+  CIRCUIT_BREAKER_FAILURE_THRESHOLD: z.coerce.number().int().min(1).max(20).default(3),
+  CIRCUIT_BREAKER_COOLDOWN_MS: z.coerce.number().int().min(1000).max(300_000).default(30_000),
 }).superRefine((env, ctx) => {
   if (env.CACHE_DRIVER === 'local' && !env.REDIS_URL) {
     ctx.addIssue({

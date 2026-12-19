@@ -1,6 +1,7 @@
 import {
   DecisionEvaluationOutputSchema,
   DecisionRequestInputSchema,
+  type AdvisoryDecisionSignals,
   type DecisionEvaluationOutput,
   type DecisionRequestInput,
 } from '@meero/contracts';
@@ -13,8 +14,12 @@ import { simulateAction } from '../simulator/action-simulator.js';
 /**
  * Pure, deterministic end-to-end decision evaluation pipeline.
  * Runs with zero DB, Auth, Redis, or LLM dependencies.
+ * Optionally accepts advisory signals from Gemini Decision 2 without ever surrendering final authority.
  */
-export function evaluateDecisionRequest(rawInput: DecisionRequestInput): DecisionEvaluationOutput {
+export function evaluateDecisionRequest(
+  rawInput: DecisionRequestInput,
+  advisorySignals?: AdvisoryDecisionSignals,
+): DecisionEvaluationOutput {
   const input = DecisionRequestInputSchema.parse(rawInput);
   const now = input.evaluatedAt ? new Date(input.evaluatedAt) : new Date();
 
@@ -34,7 +39,11 @@ export function evaluateDecisionRequest(rawInput: DecisionRequestInput): Decisio
     hasViolation: policyResult.hasViolation,
     hasMissingInfo: policyResult.hasMissingInfo,
   });
-  const synthesized = synthesizeDecision({ policyResult, riskResult });
+  const synthesized = synthesizeDecision({
+    policyResult,
+    riskResult,
+    ...(advisorySignals ? { advisorySignals } : {}),
+  });
   const simulatedAction = simulateAction({
     decision: synthesized.decision,
     actionType: input.actionType,

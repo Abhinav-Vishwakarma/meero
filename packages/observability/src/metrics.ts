@@ -16,6 +16,7 @@ export interface MetricsSnapshot {
   modelFallbacksTotal: number;
   totalInputTokens: number;
   totalOutputTokens: number;
+  models?: readonly unknown[];
 }
 
 export class MetricsCollector {
@@ -29,6 +30,11 @@ export class MetricsCollector {
   private modelFallbacksTotal = 0;
   private totalInputTokens = 0;
   private totalOutputTokens = 0;
+  private latestModelSnapshots: readonly unknown[] | undefined;
+
+  setModelHealthSnapshots(snapshots: readonly unknown[]): void {
+    this.latestModelSnapshots = snapshots;
+  }
 
   recordRequest(route: string, statusCode: number, durationMs: number): void {
     this.requestsTotal += 1;
@@ -62,6 +68,7 @@ export class MetricsCollector {
       modelFallbacksTotal: this.modelFallbacksTotal,
       totalInputTokens: this.totalInputTokens,
       totalOutputTokens: this.totalOutputTokens,
+      ...(this.latestModelSnapshots ? { models: this.latestModelSnapshots } : {}),
     };
   }
 }

@@ -43,24 +43,31 @@ Actor → Action → Resource → Context → Policy → Evidence → Claims
 
 ## 3. Provider-Agnostic Model Gateway (`packages/model-gateway`)
 
-Meero uses **Google Gemini** as the primary AI provider and **Groq** as the fallback provider, accessed through the **Vercel AI SDK**.
+Meero routes generative requests through an **environment-driven, quota-aware, circuit-breaker-protected 5-model priority chain** plus dedicated specialized model lanes:
+
+### Generative Priority Chain (Default)
+1. **Gemini 3.5 Flash Lite** (`gemini-3.5-flash-lite`) — Gemini primary
+2. **Gemini 3.1 Flash Lite** (`gemini-3.1-flash-lite`) — Gemini secondary
+3. **`openai/gpt-oss-120b`** — Groq fallback 1
+4. **`qwen/qwen3.8-27b`** — Groq fallback 2
+5. **`openai/gpt-oss-20b`** — Groq fallback 3
+
+### Specialized Models
+- **`gemini-decision-2`** (`ENABLE_DECISIONS_API`) — batched `noul` / `choice` / `score` semantic checks, claim classification, deception indicators, and risk scoring (`0` output tokens).
+- **`meta-llama/llama-prompt-guard-2-86m`** (`ENABLE_PROMPT_GUARD`) — optional lightweight prompt-injection detection on untrusted input.
 
 ### Capabilities
-- **Environment-based configuration:** `AI_PRIMARY_PROVIDER=gemini`, `AI_PRIMARY_MODEL`, `AI_FALLBACK_PROVIDER=groq`, `AI_FALLBACK_MODEL`, per-stage overrides where needed.
-- **Automatic fallback:** Trigger fallback **only** on eligible provider failures:
-  - HTTP `429` / rate limit exhaustion
-  - `500` / `502` / `503` / `504` upstream outage
-  - Connection / request timeout
-  - Transient provider SDK error
+- **Environment-based configuration:** `MODEL_ROUTING_CONFIG_JSON` overrides default models & RPM/RPD/TPM/TPD limits without code changes.
+- **Distributed quota & rate-limit tracking:** `QuotaStore` interface (`InMemoryQuotaStore` + `createRedisQuotaStore` via `@meero/cache`) tracks RPM, RPD, TPM, TPD, and Groq `Retry-After` / `x-ratelimit-*` headers.
+- **Circuit breakers:** Per-model `closed` → `open` → `half_open` state machine prevents retry storms.
+- **Context & capability filtering:** Skips models lacking structured-output support or exceeding `maxContextTokens`.
+- **Automatic fallback:** Trigger fallback **only** on eligible provider failures (`429`, `5xx`, timeout, transient error, quota exhaustion).
 - **Non-eligible fallback triggers (NEVER fallback for these):**
   - Authorization or tenant-isolation denial
   - Invalid decision outcome (e.g., model returned a valid `reject` or `escalate`)
-  - Input validation failure
-  - Prompt-injection block
-- **Capability detection:** Declare structured-output, streaming, tool-calling, and token-limit support per provider/model adapter.
-- **Budgets & limits:** Configurable max retries, per-call timeout, per-run iteration cap, and token/cost budget.
-- **Observability:** Record `provider`, `model_name`, `is_fallback`, `input_tokens`, `output_tokens`, `estimated_cost_microusd`, `latency_ms`, and `status` in `model_usage` and redacted Langfuse traces.
-- **Zero business coupling:** Domain engines never import Gemini or Groq SDKs directly.
+  - Input/output Zod validation failure (`AI_INVALID_OUTPUT`)
+- **Graceful exhaustion:** Throws typed `ALL_MODELS_EXHAUSTED` — **never** fabricates a decision.
+- **Observability:** Safe aggregate availability, remaining quotas, circuit states, latency, and fallback counts exposed via `MetricsCollector` / `GET /api/v1/metrics` (`audit:read` required).
 
 ## 4. Runtime Guardrails & Tool Execution
 

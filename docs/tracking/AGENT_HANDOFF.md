@@ -4,6 +4,48 @@ Newest entry on top. Keep concise, factual, and grounded in actual executed chec
 
 ---
 
+## Handoff 009 — Enhancement Verified (`MEERO-012`: Multi-Model Routing, Quotas, CB & Prompt Guard)
+
+- **Date:** 2026-12-19
+- **Previous Agent Attempted:** Implement the approved `MEERO-012` plan (env-driven 5-model priority chain, Redis-compatible RPM/RPD/TPM/TPD `QuotaStore`, Groq `Retry-After`/`x-ratelimit-*` parsing, circuit breakers, optional Prompt Guard `meta-llama/llama-prompt-guard-2-86m`, graceful `ALL_MODELS_EXHAUSTED`, safe dashboard health snapshots).
+- **Actually Changed:**
+  - `@meero/contracts`: `src/model-routing.ts` (re-exported in `src/index.ts`).
+  - `@meero/config` & `.env.example`: `MODEL_ROUTING_CONFIG_JSON`, `ENABLE_PROMPT_GUARD`, `PROMPT_GUARD_MODEL`, `CIRCUIT_BREAKER_FAILURE_THRESHOLD`, `CIRCUIT_BREAKER_COOLDOWN_MS`.
+  - `@meero/model-gateway`: `model-registry.ts`, `quota-store.ts`, `rate-limit-headers.ts`, `circuit-breaker.ts`, `prompt-guard.ts`, `router.ts`, `error-classifier.ts` (`ALL_MODELS_EXHAUSTED`), and `router.test.ts` (7 tests).
+  - `@meero/observability`: Extended `MetricsCollector` with `setModelHealthSnapshots` / `models`.
+  - Docs: Updated `docs/architecture/AGENT_ARCHITECTURE.md` and registered `MEERO-012` in `PROJECT_TRACKER.md`.
+- **Commands & Actual Results:**
+  - `node scripts/check-boundaries.mjs` → PASSED (14 pkgs, 0 cycles).
+  - `node scripts/check-docs-links.mjs` → PASSED (238 files, 0 legacy refs).
+  - `pnpm run typecheck` → PASSED (14/14).
+  - `pnpm run lint` → PASSED (0 errors, 0 warnings).
+  - `pnpm run test` → PASSED (14/14 packages incl. `router.test.ts`).
+  - `pnpm run build` → PASSED (14/14 incl. `next build`).
+- **Suggested Commit Message:** `feat(ai): add 5-model quota-aware routing, circuit breakers, and Prompt Guard`
+
+---
+
+## Handoff 008 — Enhancement Verified (`MEERO-011`: Gemini Decision 2 Hybrid Adapter)
+
+- **Date:** 2026-12-19
+- **Previous Agent Attempted:** Implement the approved `MEERO-011` plan (optional feature-flagged `gemini-decision-2` Decisions API REST adapter, typed `noul`/`choice`/`score` Zod validation, batched semantic checks, quota/timeout/retry guards, hybrid fusion preserving deterministic policy authority, and benchmark tests). Completed tasks `MEERO-001`–`MEERO-008` were left untouched.
+- **Actually Changed:**
+  - `@meero/contracts`: `src/decisions-api.ts` (re-exported in `src/index.ts`).
+  - `@meero/config` & `.env.example`: Optional `ENABLE_DECISIONS_API=false`, `DECISIONS_MODEL=gemini-decision-2`, endpoint, timeout, retries, quota, min-confidence, and deception-threshold flags.
+  - `@meero/model-gateway`: `src/decisions-adapter.ts` + `src/decisions-adapter.test.ts` (zero output tokens, `<untrusted_data>` framing, strict answer-to-question validation, quota guard).
+  - `@meero/decision-engine`: Optional `advisorySignals` in `synthesizer.ts` & `evaluate-request.ts` + `src/hybrid-benchmark.test.ts`.
+- **Commands & Actual Results:**
+  - `node scripts/check-boundaries.mjs` → PASSED (14 pkgs, 0 cycles).
+  - `node scripts/check-docs-links.mjs` → PASSED (230 files, 0 legacy refs).
+  - `pnpm run typecheck` → PASSED (14/14).
+  - `pnpm run lint` → PASSED (0 errors, 0 warnings).
+  - `pnpm run test` → PASSED (14/14 packages incl. Decisions adapter + hybrid benchmark).
+  - `pnpm run build` → PASSED (14/14 incl. `next build`).
+- **Pending:** Optional live smoke check against AI Studio Decisions API endpoint/key.
+- **Suggested Commit Message:** `feat(ai): add optional Gemini Decision 2 adapter and hybrid advisory signal fusion`
+
+---
+
 ## Handoff 007 — Phase 7 Verified (`MEERO-008`)
 
 - **Date:** 2026-12-19

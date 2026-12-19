@@ -146,3 +146,37 @@ This file is a genuine, chronological record of AI-assisted development for **Me
   - `pnpm run test` → PASSED (14/14 incl. `axe-core` + WCAG AA contrast).
   - `pnpm run build` → PASSED (14/14 incl. `next build` 16 pages).
 - **Known Limitations:** Live AWS Amplify, Railway, Neon, Upstash, and Blomp provisioning require user credentials and explicit release authorization. `MEERO-008` is marked `VERIFIED` (not `DONE`) until live URLs exist.
+
+---
+
+## Entry 008 — Enhancement: Gemini Decision 2 Hybrid Decisions API Adapter (`MEERO-011`)
+
+- **Date:** 2026-12-19
+- **Task:** `MEERO-011`
+- **Prompt / Instruction Summary:** Plan and implement an optional, feature-flagged Gemini Decision 2 (`gemini-decision-2`) Decisions API adapter supporting `noul`/`choice`/`score`, batched checks, calibrated thresholds, quota/timeout/retry guards, preserving Gemini Flash Lite + Groq fallback and keeping the deterministic policy engine as final authority. Register without modifying completed tasks.
+- **Problems Discovered & Fixed:**
+  - Zod `z.discriminatedUnion` requires `ZodObject` options directly; moved `.refine()` uniqueness check onto the `options` array inside `ChoiceQuestionSchema`.
+- **Tests and Actual Results:**
+  - `node scripts/check-boundaries.mjs` → PASSED (14 pkgs, 0 cycles).
+  - `node scripts/check-docs-links.mjs` → PASSED (230 files, 0 legacy refs).
+  - `pnpm run typecheck` → PASSED (14/14).
+  - `pnpm run lint` → PASSED (0 errors, 0 warnings).
+  - `pnpm run test` → PASSED (14/14 incl. `decisions-adapter.test.ts` + `hybrid-benchmark.test.ts`).
+  - `pnpm run build` → PASSED (14/14 incl. `next build`).
+- **Known Limitations:** Automated tests use deterministic injectable mock transports (zero live API calls). Live AI Studio Decisions API endpoint/key smoke check pending user credentials.
+
+---
+
+## Entry 009 — Enhancement: Multi-Model Routing, Quotas, Circuit Breakers & Prompt Guard (`MEERO-012`)
+
+- **Date:** 2026-12-19
+- **Task:** `MEERO-012`
+- **Prompt / Instruction Summary:** Plan and implement configurable 5-model priority routing (`gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `openai/gpt-oss-120b` → `qwen/qwen3.8-27b` → `openai/gpt-oss-20b`), specialized `gemini-decision-2` & optional `meta-llama/llama-prompt-guard-2-86m`, Redis-compatible RPM/RPD/TPM/TPD quotas, Groq rate-limit/`Retry-After` parsing, circuit breakers, context-limit filtering, dashboard metrics, and graceful exhaustion.
+- **Tests and Actual Results:**
+  - `node scripts/check-boundaries.mjs` → PASSED (14 pkgs, 0 cycles).
+  - `node scripts/check-docs-links.mjs` → PASSED (238 files, 0 legacy refs).
+  - `pnpm run typecheck` → PASSED (14/14).
+  - `pnpm run lint` → PASSED (0 errors, 0 warnings).
+  - `pnpm run test` → PASSED (14/14 incl. `router.test.ts`).
+  - `pnpm run build` → PASSED (14/14 incl. `next build`).
+- **Known Limitations:** Automated tests use deterministic mocks; live Gemini/Groq/Prompt Guard smoke tests await API keys.

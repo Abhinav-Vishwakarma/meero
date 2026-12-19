@@ -40,10 +40,14 @@ export function isEligibleForFallback(error: unknown): boolean {
 }
 
 export class GatewayError extends Error {
-  public readonly code: 'AI_INVALID_OUTPUT' | 'AI_TIMEOUT' | 'AI_PROVIDER_ERROR';
+  public readonly code:
+    | 'AI_INVALID_OUTPUT'
+    | 'AI_TIMEOUT'
+    | 'AI_PROVIDER_ERROR'
+    | 'ALL_MODELS_EXHAUSTED';
 
   constructor(
-    code: 'AI_INVALID_OUTPUT' | 'AI_TIMEOUT' | 'AI_PROVIDER_ERROR',
+    code: 'AI_INVALID_OUTPUT' | 'AI_TIMEOUT' | 'AI_PROVIDER_ERROR' | 'ALL_MODELS_EXHAUSTED',
     message: string,
   ) {
     super(message);

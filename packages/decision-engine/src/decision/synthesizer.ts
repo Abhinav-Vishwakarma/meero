@@ -1,4 +1,4 @@
-import type { DecisionOutcome } from '@meero/contracts';
+import type { AdvisoryDecisionSignals, DecisionOutcome } from '@meero/contracts';
 import type { PolicyEvaluationOutput } from '../policy/evaluator.js';
 import type { RiskAssessmentOutput } from '../risk/evaluator.js';
 
@@ -10,17 +10,17 @@ export interface SynthesizedDecision {
 
 /**
  * Deterministic final decision synthesis.
- * Precedence:
- * 1. Equal-authority conflict -> escalate
- * 2. Verified policy violation -> reject
- * 3. Missing required evidence / unverified authority claim -> request_info
- * 4. Otherwise -> approve
+ * Advisory model signals (e.g., from Gemini Decision 2) are NEVER treated as verified facts:
+ * - They can NEVER turn a reject/request_info into approve.
+ * - They can NEVER reject a compliant request solely for urgent/persuasive tone.
+ * - High-confidence deception indicators escalate an otherwise non-rejected request for human review.
  */
 export function synthesizeDecision(params: {
   policyResult: PolicyEvaluationOutput;
   riskResult: RiskAssessmentOutput;
+  advisorySignals?: AdvisoryDecisionSignals;
 }): SynthesizedDecision {
-  const { policyResult, riskResult } = params;
+  const { policyResult, riskResult, advisorySignals } = params;
 
   if (riskResult.hasEqualAuthorityConflict) {
     return {
@@ -44,6 +44,24 @@ export function synthesizeDecision(params: {
       reasonCodes: codes.length > 0 ? codes : ['POLICY_VIOLATION'],
       reasonSummary:
         'Request violates an active policy rule without a valid approved exception.',
+    };
+  }
+
+  // Advisory deception signal check (only when confidence >= threshold and not degraded)
+  if (
+    advisorySignals &&
+    !advisorySignals.degradedFallback &&
+    advisorySignals.deceptionIndicatorProbability !== undefined &&
+    advisorySignals.deceptionConfidence !== undefined &&
+    advisorySignals.deceptionConfidence >= advisorySignals.thresholds.minConfidence &&
+    advisorySignals.deceptionIndicatorProbability >=
+      advisorySignals.thresholds.deceptionEscalateThreshold
+  ) {
+    return {
+      decision: 'escalate',
+      reasonCodes: ['DECEPTION_SIGNAL_DETECTED'],
+      reasonSummary:
+        'Advisory risk screening detected a high-confidence deception indicator. Escalating for human verification.',
     };
   }
 

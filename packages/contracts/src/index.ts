@@ -69,3 +69,42 @@ export {
   type DecisionRequestInput,
   type DecisionEvaluationOutput,
 } from './decision-pipeline.js';
+
+export {
+  ProbabilitySchema,
+  NoulQuestionSchema,
+  ChoiceQuestionSchema,
+  ScoreQuestionSchema,
+  DecisionQuestionSchema,
+  NoulAnswerSchema,
+  ChoiceAnswerSchema,
+  ScoreAnswerSchema,
+  DecisionAnswerSchema,
+  DecisionsBatchRequestSchema,
+  AdvisoryDecisionSignalsSchema,
+  type NoulQuestion,
+  type ChoiceQuestion,
+  type ScoreQuestion,
+  type DecisionQuestion,
+  type NoulAnswer,
+  type ChoiceAnswer,
+  type ScoreAnswer,
+  type DecisionAnswer,
+  type DecisionsBatchRequest,
+  type AdvisoryDecisionSignals,
+} from './decisions-api.js';
+
+export {
+  ModelRoleSchema,
+  CircuitStateSchema,
+  ModelQuotaConfigSchema,
+  ModelSpecSchema,
+  ModelHealthSnapshotSchema,
+  PromptGuardResultSchema,
+  type ModelRole,
+  type CircuitState,
+  type ModelQuotaConfig,
+  type ModelSpec,
+  type ModelHealthSnapshot,
+  type PromptGuardResult,
+} from './model-routing.js';

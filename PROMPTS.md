@@ -195,3 +195,13 @@ This file is a genuine, chronological record of AI-assisted development for **Me
   - Live `noul`/`choice`/`score` probe: **HTTP 200** (`402ms`, `320` in / `0` out).
   - Live end-to-end hybrid evaluation: **PASS** (`764ms`, `470` in / `0` out → `request_info` / `UNVERIFIED_AUTHORITY_CLAIM`, `simulatedAction: skipped`).
   - Workspace `typecheck` (22/22), `lint` (0 errors), `test` (14/14), `build` (14/14) all **PASSED**.
+
+---
+
+## Entry 011 — UI Redesign Phase A: Audit & Design Specifications (`MEERO-013`)
+
+- **Date:** 2026-12-19
+- **Task:** `MEERO-013`
+- **Prompt / Instruction Summary:** Audit existing `apps/web` & `packages/ui`, plan premium Galxe/Gemini/Linear-inspired redesign with role-based navigation and animated landing page, create/update design docs, and register tasks in `PROJECT_TRACKER.md`.
+- **Changes:** Created `ROLE_NAVIGATION.md`, `UI_FLOW_REGISTRY.md`, `MOTION_GUIDELINES.md`, `LANDING_PAGE_SPEC.md`; updated `DESIGN_SYSTEM.md`, `PAGE_REGISTRY.md`, and registered `MEERO-013`–`MEERO-017` in `PROJECT_TRACKER.md`.
+- **Checks:** `check:boundaries` and `check:docs` passed. No implementation code modified in Phase A.

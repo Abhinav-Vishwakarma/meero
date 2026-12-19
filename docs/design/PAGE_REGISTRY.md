@@ -6,8 +6,10 @@ Authoritative inventory of Meero pages, routes, shells, permissions, states, and
 
 | Page | Route | Shell | Intended Roles | Permission(s) | Primary Actions | Key States (Load / Empty / Error) | Priority |
 |---|---|---|---|---|---|---|---|
-| Landing Page | `/` | Public | All | Public | Explore Meero, launch Demo, Sign in, open Fumadocs | Static fast render | P0 |
-| Public Docs | `/docs/*` | Public (Fumadocs) | All | Public | Search guides, API integration docs, examples | Fumadocs search & fallback | P0 |
+| Landing Page | `/` | Public | All | Public | Explore Meero, launch Demo, Sign in, open docs | Static fast render (see `LANDING_PAGE_SPEC.md`) | P0 |
+| Overview Dashboard | `/overview` | Management | OWN, ADM, MGR, POL, REV, AUD, DEMO | `audit:read` / mgr | View KPI summary, recent escalations, active policies | Card skeletons, empty, error | P1 |
+| Model Usage & Health | `/model-usage` | Management | OWN, ADM, AUD, DEV, DEMO | `audit:read` | Inspect 5-model priority chain quotas, circuit state, latency & fallbacks (`GET /api/v1/metrics`) | Table skeletons, empty, error | P1 |
+| Public Docs | `/docs/*` | Public | All | Public | Search guides, API integration docs, examples | Search & fallback | P0 |
 | Demo Workspace | `/demo` | Demo | Evaluator, DEMO | Demo session | Run scenario presets, upload fictional evidence, switch demo role, inspect decision | Skeleton, preset picker, safe retry | P0 |
 | Employee Assistant | `/assistant` | Conversational | EMP, MGR, OWN, ADM, POL, REV, DEV, DEMO | `request:create` | Start request, attach evidence, answer clarifications, view decision & timeline | Streaming cursor, welcome suggestions, error + retry | P0 |
 | Conversation History | `/conversations` | Conversational | Signed-in (scoped) | `request:read` | Search, filter, resume, rename thread | List skeletons, empty prompt CTA, error retry | P0 |

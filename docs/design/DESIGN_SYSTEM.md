@@ -67,3 +67,4 @@ All Meero UI colors, spacing, typography, radii, shadows, and animation timings 
 - **Respect `prefers-reduced-motion`:** Disable decorative gradients, shimmer, and non-essential transforms when reduced motion is requested.
 - **Truthful motion:** AI processing glow and activity animations run **only** while genuine backend execution events are active. Never delay responses to show animation.
 - Centralize Motion presets in `packages/ui/src/motion.ts`.
+- Full surface direction (Galxe-inspired landing, Gemini-inspired assistant, Linear-inspired governance), motion rules, and role navigation live in [`LANDING_PAGE_SPEC.md`](LANDING_PAGE_SPEC.md), [`MOTION_GUIDELINES.md`](MOTION_GUIDELINES.md), [`ROLE_NAVIGATION.md`](ROLE_NAVIGATION.md), and [`UI_FLOW_REGISTRY.md`](UI_FLOW_REGISTRY.md).

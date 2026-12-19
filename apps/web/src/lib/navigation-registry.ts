@@ -1,6 +1,6 @@
 import type { Permission, RoleKey } from '@meero/contracts';
 
-export type NavGroupId = 'workspace' | 'governance' | 'observability' | 'resources';
+export type NavGroupId = 'workspace' | 'governance' | 'observability' | 'admin' | 'resources';
 
 export interface NavItem {
   id: string;
@@ -14,7 +14,22 @@ export interface NavItem {
     | 'sparkles'
     | 'book'
     | 'home'
-    | 'plus';
+    | 'plus'
+    | 'dashboard'
+    | 'folder'
+    | 'scroll'
+    | 'check'
+    | 'alert'
+    | 'workflow'
+    | 'flask'
+    | 'chart'
+    | 'users'
+    | 'bot'
+    | 'activity'
+    | 'code'
+    | 'clipboard'
+    | 'bell'
+    | 'settings';
   group: NavGroupId;
   requiredPermission?: Permission;
   allowedRoles?: readonly RoleKey[];
@@ -29,15 +44,22 @@ export interface NavGroupMeta {
 export const NAV_GROUPS: readonly NavGroupMeta[] = [
   { id: 'workspace', label: 'Workspace' },
   { id: 'governance', label: 'Governance' },
+  { id: 'observability', label: 'Insights & AI' },
+  { id: 'admin', label: 'Organization' },
   { id: 'resources', label: 'Resources' },
 ];
 
-/**
- * Centralized, permission-aware navigation registry matching docs/design/ROLE_NAVIGATION.md.
- * Contains ONLY currently implemented, working routes (zero dead links).
- * Backend RBAC remains strictly authoritative.
- */
 export const NAVIGATION_REGISTRY: readonly NavItem[] = [
+  // Workspace
+  {
+    id: 'overview',
+    label: 'Overview',
+    href: '/overview',
+    icon: 'dashboard',
+    group: 'workspace',
+    requiredPermission: 'request:read',
+    keywords: ['dashboard', 'home', 'summary', 'metrics'],
+  },
   {
     id: 'assistant',
     label: 'Assistant',
@@ -58,39 +80,170 @@ export const NAVIGATION_REGISTRY: readonly NavItem[] = [
   },
   {
     id: 'requests',
-    label: 'My Requests',
+    label: 'Requests',
     href: '/requests',
     icon: 'file',
     group: 'workspace',
     requiredPermission: 'request:read',
-    keywords: ['submissions', 'decisions', 'status'],
+    keywords: ['submissions', 'status', 'my requests'],
+  },
+  {
+    id: 'decisions',
+    label: 'Decisions',
+    href: '/decisions',
+    icon: 'check',
+    group: 'workspace',
+    requiredPermission: 'request:read',
+    keywords: ['outcomes', 'approve', 'reject', 'escalate'],
   },
   {
     id: 'evidence',
-    label: 'My Evidence',
+    label: 'Evidence',
     href: '/evidence',
     icon: 'shield',
     group: 'workspace',
     requiredPermission: 'evidence:read',
-    keywords: ['uploads', 'receipts', 'documents', 'invoices'],
+    keywords: ['uploads', 'receipts', 'invoices', 'verify'],
   },
+  {
+    id: 'notifications',
+    label: 'Notifications',
+    href: '/notifications',
+    icon: 'bell',
+    group: 'workspace',
+    keywords: ['alerts', 'inbox', 'updates'],
+  },
+
+  // Governance
+  {
+    id: 'documents',
+    label: 'Company Documents',
+    href: '/documents',
+    icon: 'folder',
+    group: 'governance',
+    requiredPermission: 'policy:read',
+    keywords: ['knowledge base', 'handbook', 'upload', 'pdf', 'docx'],
+  },
+  {
+    id: 'policies',
+    label: 'Policies',
+    href: '/policies',
+    icon: 'scroll',
+    group: 'governance',
+    requiredPermission: 'policy:read',
+    keywords: ['rules', 'limits', 'publish', 'versions'],
+  },
+  {
+    id: 'approvals',
+    label: 'Approval Inbox',
+    href: '/approvals',
+    icon: 'check',
+    group: 'governance',
+    requiredPermission: 'request:review',
+    keywords: ['review', 'queue', 'escalated', 'sod'],
+  },
+  {
+    id: 'exceptions',
+    label: 'Exceptions',
+    href: '/exceptions',
+    icon: 'alert',
+    group: 'governance',
+    requiredPermission: 'policy:read',
+    keywords: ['waiver', 'override', 'temporary'],
+  },
+  {
+    id: 'workflows',
+    label: 'Workflows',
+    href: '/workflows',
+    icon: 'workflow',
+    group: 'governance',
+    requiredPermission: 'policy:read',
+    keywords: ['automation', 'pipeline', 'react flow'],
+  },
+  {
+    id: 'simulations',
+    label: 'Simulation Lab',
+    href: '/simulations',
+    icon: 'flask',
+    group: 'governance',
+    requiredPermission: 'simulation:execute',
+    keywords: ['paired case', 'sandbox', 'test', 'adversarial'],
+  },
+
+  // Insights & AI
+  {
+    id: 'analytics',
+    label: 'Analytics',
+    href: '/analytics',
+    icon: 'chart',
+    group: 'observability',
+    requiredPermission: 'request:read',
+    keywords: ['charts', 'trends', 'reports'],
+  },
+  {
+    id: 'model-usage',
+    label: 'Model Usage',
+    href: '/model-usage',
+    icon: 'activity',
+    group: 'observability',
+    requiredPermission: 'audit:read',
+    keywords: ['gemini', 'groq', 'decision 2', 'quotas', 'latency'],
+  },
+  {
+    id: 'audit',
+    label: 'Audit Logs',
+    href: '/audit',
+    icon: 'clipboard',
+    group: 'observability',
+    requiredPermission: 'audit:read',
+    keywords: ['compliance', 'export', 'csv', 'trail'],
+  },
+
+  // Organization & Developer
+  {
+    id: 'members',
+    label: 'Members & Roles',
+    href: '/members',
+    icon: 'users',
+    group: 'admin',
+    requiredPermission: 'organization:manage',
+    keywords: ['team', 'invitations', 'departments', 'permissions'],
+  },
+  {
+    id: 'agents',
+    label: 'AI Agents',
+    href: '/agents',
+    icon: 'bot',
+    group: 'admin',
+    requiredPermission: 'agent:manage',
+    keywords: ['service accounts', 'bots', 'tools'],
+  },
+  {
+    id: 'developer',
+    label: 'Developer Console',
+    href: '/developer',
+    icon: 'code',
+    group: 'admin',
+    requiredPermission: 'agent:manage',
+    keywords: ['api keys', 'webhooks', 'swagger', 'playground'],
+  },
+  {
+    id: 'settings',
+    label: 'Settings',
+    href: '/settings',
+    icon: 'settings',
+    group: 'admin',
+    keywords: ['preferences', 'org', 'theme', 'onboarding'],
+  },
+
+  // Resources
   {
     id: 'demo',
     label: 'Demo Workspace',
     href: '/demo',
     icon: 'sparkles',
-    group: 'governance',
-    allowedRoles: [
-      'demo_superuser',
-      'org_owner',
-      'org_admin',
-      'dept_manager',
-      'policy_manager',
-      'reviewer',
-      'employee',
-      'developer',
-    ],
-    keywords: ['sandbox', 'fictional', 'simulation', 'scenarios'],
+    group: 'resources',
+    keywords: ['sandbox', 'fictional', 'try'],
   },
   {
     id: 'docs',
@@ -98,7 +251,7 @@ export const NAVIGATION_REGISTRY: readonly NavItem[] = [
     href: '/docs',
     icon: 'book',
     group: 'resources',
-    keywords: ['guides', 'api', 'swagger', 'reference', 'help'],
+    keywords: ['guides', 'api', 'reference', 'help'],
   },
   {
     id: 'home',
@@ -128,11 +281,13 @@ const ROLE_PERMISSION_HINTS: Readonly<Record<RoleKey, readonly Permission[]>> = 
   platform_super_admin: ['organization:manage'],
   org_owner: [
     'policy:read',
+    'policy:create',
     'request:create',
     'request:read',
     'request:review',
     'evidence:read',
     'evidence:upload',
+    'evidence:verify',
     'audit:read',
     'organization:manage',
     'agent:manage',
@@ -140,11 +295,13 @@ const ROLE_PERMISSION_HINTS: Readonly<Record<RoleKey, readonly Permission[]>> = 
   ],
   org_admin: [
     'policy:read',
+    'policy:create',
     'request:create',
     'request:read',
     'request:review',
     'evidence:read',
     'evidence:upload',
+    'evidence:verify',
     'audit:read',
     'organization:manage',
     'agent:manage',
@@ -157,21 +314,56 @@ const ROLE_PERMISSION_HINTS: Readonly<Record<RoleKey, readonly Permission[]>> = 
     'request:review',
     'evidence:read',
     'audit:read',
+    'simulation:execute',
   ],
-  policy_manager: ['policy:read', 'request:create', 'request:read', 'evidence:read', 'audit:read'],
-  reviewer: ['policy:read', 'request:create', 'request:read', 'request:review', 'evidence:read'],
-  employee: ['policy:read', 'request:create', 'request:read', 'evidence:read', 'evidence:upload'],
-  auditor: ['policy:read', 'request:read', 'evidence:read', 'audit:read'],
-  developer: ['policy:read', 'request:create', 'request:read', 'evidence:read', 'agent:manage', 'audit:read'],
-  service_account: ['policy:read', 'request:create', 'request:read', 'evidence:read'],
-  demo_superuser: [
+  policy_manager: [
+    'policy:read',
+    'policy:create',
+    'request:create',
+    'request:read',
+    'evidence:read',
+    'audit:read',
+    'simulation:execute',
+  ],
+  reviewer: [
     'policy:read',
     'request:create',
     'request:read',
     'request:review',
     'evidence:read',
+    'evidence:verify',
+    'simulation:execute',
+  ],
+  employee: [
+    'policy:read',
+    'request:create',
+    'request:read',
+    'evidence:read',
     'evidence:upload',
+    'simulation:execute',
+  ],
+  auditor: ['policy:read', 'request:read', 'evidence:read', 'audit:read'],
+  developer: [
+    'policy:read',
+    'request:create',
+    'request:read',
+    'evidence:read',
+    'agent:manage',
     'audit:read',
+    'simulation:execute',
+  ],
+  service_account: ['policy:read', 'request:create', 'request:read', 'evidence:read'],
+  demo_superuser: [
+    'policy:read',
+    'policy:create',
+    'request:create',
+    'request:read',
+    'request:review',
+    'evidence:read',
+    'evidence:upload',
+    'evidence:verify',
+    'audit:read',
+    'organization:manage',
     'agent:manage',
     'simulation:execute',
   ],

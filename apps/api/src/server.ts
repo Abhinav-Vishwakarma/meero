@@ -1,4 +1,7 @@
+import path from 'node:path';
+import { createCacheClient } from '@meero/cache';
 import { ApiEnvSchema, parseEnv } from '@meero/config';
+import { createDatabaseClient, sql } from '@meero/database';
 import { evaluateDecisionRequest } from '@meero/decision-engine';
 import { RunEventHub } from '@meero/events';
 import { verifyClerkSessionToken } from '@meero/identity';
@@ -8,7 +11,10 @@ import {
   mapAnswersToAdvisorySignals,
 } from '@meero/model-gateway';
 import { createLogger, MetricsCollector } from '@meero/observability';
+import { createBlompStorageAdapter, createLocalDevStorageAdapter } from '@meero/storage';
 import { buildApp } from './app.js';
+import { createManagedStorageService } from './lib/storage-service.js';
+import { resolveDbClerkActor } from './plugins/auth.js';
 import { InMemoryRateLimiter } from './plugins/rate-limit.js';
 
 async function start() {
@@ -17,10 +23,49 @@ async function start() {
   const metrics = new MetricsCollector();
   const eventHub = new RunEventHub();
 
+  const { db, close: closeDb } = createDatabaseClient({
+    driver: env.DB_DRIVER,
+    url: env.DATABASE_URL,
+  });
+
+  const cache =
+    env.CACHE_DRIVER === 'upstash' && env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN
+      ? createCacheClient({
+          driver: 'upstash',
+          upstashUrl: env.UPSTASH_REDIS_REST_URL,
+          upstashToken: env.UPSTASH_REDIS_REST_TOKEN,
+        })
+      : createCacheClient({
+          driver: 'local',
+          redisUrl: env.REDIS_URL ?? 'redis://localhost:6379',
+        });
+
+  const blompAdapter = createBlompStorageAdapter({
+    endpoint: env.BLOMP_ENDPOINT,
+    region: env.BLOMP_REGION,
+    bucket: env.BLOMP_BUCKET,
+    accessKeyId: env.BLOMP_ACCESS_KEY_ID,
+    secretAccessKey: env.BLOMP_SECRET_ACCESS_KEY,
+    forcePathStyle: env.BLOMP_FORCE_PATH_STYLE,
+  });
+
+  const storage = createManagedStorageService({
+    primary: blompAdapter,
+    ...(env.NODE_ENV !== 'production'
+      ? {
+          localDevFallback: createLocalDevStorageAdapter(
+            path.resolve(process.cwd(), '.meero-private-storage'),
+          ),
+        }
+      : {}),
+    logger,
+    allowLocalFallback: env.NODE_ENV !== 'production',
+  });
+
   const enableSwagger = env.ENABLE_SWAGGER_UI ?? env.NODE_ENV !== 'production';
   const corsAllowedOrigins = env.CORS_ALLOWED_ORIGINS
     ? env.CORS_ALLOWED_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean)
-    : [env.APP_URL];
+    : [env.APP_URL, 'http://localhost:3000', 'http://127.0.0.1:3000'];
 
   const decisionsAdapter = createGeminiDecisionsAdapter({
     enabled: env.ENABLE_DECISIONS_API,
@@ -42,12 +87,17 @@ async function start() {
     enableSwagger,
     corsAllowedOrigins,
     rateLimiter: new InMemoryRateLimiter(),
+    db,
+    cache,
+    storage,
+    enableDemoWorkspace: env.ENABLE_DEMO_WORKSPACE,
+    demoOrgSlug: 'meero-demo',
     verifyToken: (token) =>
       verifyClerkSessionToken(token, {
         secretKey: env.CLERK_SECRET_KEY,
         issuer: env.CLERK_ISSUER,
       }),
-    resolveActor: async () => null, // Wired to DB membership repository when live DB auth is configured
+    resolveActor: (identity) => resolveDbClerkActor(db, identity.clerkUserId),
     evaluateDecision: evaluateDecisionRequest,
     ...(env.ENABLE_DECISIONS_API
       ? {
@@ -66,11 +116,27 @@ async function start() {
           },
         }
       : {}),
-    checkReadiness: async () => ({ db: 'ok', cache: 'ok' }),
+    checkReadiness: async () => {
+      let dbStatus: 'ok' | 'degraded' = 'ok';
+      let cacheStatus: 'ok' | 'degraded' = 'ok';
+      try {
+        await db.execute(sql`SELECT 1`);
+      } catch {
+        dbStatus = 'degraded';
+      }
+      try {
+        await cache.ping();
+      } catch {
+        cacheStatus = 'degraded';
+      }
+      return { db: dbStatus, cache: cacheStatus };
+    },
   });
 
   const close = async () => {
     await app.close();
+    await cache.disconnect();
+    await closeDb();
     process.exit(0);
   };
   process.on('SIGINT', () => void close());

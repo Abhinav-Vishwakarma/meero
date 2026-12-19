@@ -13,22 +13,29 @@
   "dependencies": {
     "@fastify/cors": "^10.0.2",
     "@fastify/helmet": "^13.0.1",
+    "@fastify/multipart": "^10.1.10",
     "@fastify/swagger": "^9.4.2",
     "@fastify/swagger-ui": "^5.2.1",
     "@meero/authorization": "workspace:*",
+    "@meero/cache": "workspace:*",
     "@meero/config": "workspace:*",
     "@meero/contracts": "workspace:*",
+    "@meero/database": "workspace:*",
     "@meero/decision-engine": "workspace:*",
     "@meero/events": "workspace:*",
     "@meero/identity": "workspace:*",
     "@meero/model-gateway": "workspace:*",
     "@meero/observability": "workspace:*",
+    "@meero/storage": "workspace:*",
     "fastify": "^5.2.1",
     "fastify-type-provider-zod": "^4.0.2",
+    "mammoth": "^1.13.1",
+    "pdf-parse": "^2.4.5",
     "zod": "^3.24.2"
   },
   "devDependencies": {
     "@types/node": "^22.13.5",
+    "@types/pdf-parse": "^1.1.5",
     "tsx": "^4.19.3"
   }
 }

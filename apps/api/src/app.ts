@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
+import multipart from '@fastify/multipart';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import type { Logger } from '@meero/observability';
@@ -11,12 +12,27 @@ import {
   validatorCompiler,
 } from 'fastify-type-provider-zod';
 import { registerCorrelationAndErrors } from './plugins/correlation-and-errors.js';
+import { registerAnalyticsRoutes } from './routes/analytics.js';
+import { registerApprovalRoutes } from './routes/approvals.js';
+import { registerAuditRoutes } from './routes/audit.js';
 import { registerAuthRoutes } from './routes/auth.js';
+import { registerConversationRoutes } from './routes/conversations.js';
 import { registerDecisionRoutes } from './routes/decisions.js';
 import { registerDemoRoutes } from './routes/demo.js';
+import { registerDeveloperRoutes } from './routes/developer.js';
+import { registerDocumentRoutes } from './routes/documents.js';
+import { registerEvidenceRoutes } from './routes/evidence.js';
+import { registerExceptionRoutes } from './routes/exceptions.js';
 import { registerHealthRoutes } from './routes/health.js';
 import { registerMetricsRoutes } from './routes/metrics.js';
+import { registerNotificationRoutes } from './routes/notifications.js';
+import { registerOrganizationRoutes } from './routes/organizations.js';
+import { registerPlatformRoutes } from './routes/platform.js';
+import { registerPolicyRoutes } from './routes/policies.js';
+import { registerRequestRoutes } from './routes/requests.js';
 import { registerRunRoutes } from './routes/runs.js';
+import { registerSimulationRoutes } from './routes/simulations.js';
+import { registerWorkflowRoutes } from './routes/workflows.js';
 import type { AppDependencies } from './types.js';
 
 export type MeeroFastifyApp = FastifyInstance<
@@ -40,6 +56,22 @@ export async function buildApp(deps: AppDependencies): Promise<MeeroFastifyApp> 
   await app.register(cors, {
     origin: deps.corsAllowedOrigins.length > 0 ? [...deps.corsAllowedOrigins] : false,
     credentials: true,
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'X-Request-Id',
+      'X-Meero-Demo-Mode',
+      'X-Meero-Demo-Role',
+      'Last-Event-ID',
+    ],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  });
+
+  await app.register(multipart, {
+    limits: {
+      fileSize: 10 * 1024 * 1024, // 10 MB per file
+      files: 5,
+    },
   });
 
   if (deps.enableSwagger) {
@@ -49,7 +81,7 @@ export async function buildApp(deps: AppDependencies): Promise<MeeroFastifyApp> 
         info: {
           title: 'Meero Platform API',
           description: 'Multi-source Evidence Evaluation and Risk Orchestration — Verify before you act.',
-          version: '0.1.0',
+          version: '0.2.0',
         },
         components: {
           securitySchemes: {
@@ -80,6 +112,25 @@ export async function buildApp(deps: AppDependencies): Promise<MeeroFastifyApp> 
   registerDecisionRoutes(app, deps);
   registerRunRoutes(app, deps);
   registerMetricsRoutes(app, deps);
+  registerSimulationRoutes(app, deps);
+
+  // Full database-backed platform modules
+  if (deps.db) {
+    registerOrganizationRoutes(app, deps);
+    registerDocumentRoutes(app, deps);
+    registerPolicyRoutes(app, deps);
+    registerEvidenceRoutes(app, deps);
+    registerConversationRoutes(app, deps);
+    registerRequestRoutes(app, deps);
+    registerApprovalRoutes(app, deps);
+    registerExceptionRoutes(app, deps);
+    registerWorkflowRoutes(app, deps);
+    registerAnalyticsRoutes(app, deps);
+    registerDeveloperRoutes(app, deps);
+    registerAuditRoutes(app, deps);
+    registerNotificationRoutes(app, deps);
+    registerPlatformRoutes(app, deps);
+  }
 
   return app;
 }

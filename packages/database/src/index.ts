@@ -12,3 +12,5 @@ export {
   findActiveMembership,
   listActivePoliciesForOrg,
 } from './repositories/tenant-scope.js';
+
+export { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';

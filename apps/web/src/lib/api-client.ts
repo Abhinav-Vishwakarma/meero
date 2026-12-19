@@ -1,4 +1,5 @@
 import { ErrorEnvelopeSchema, type ErrorEnvelope } from '@meero/contracts';
+import { useUiStore } from '@/stores/ui-store';
 
 export class ApiClientError extends Error {
   constructor(
@@ -19,13 +20,10 @@ export interface ApiRequestOptions {
   signal?: AbortSignal;
 }
 
-const API_BASE_URL =
+export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') ?? 'http://localhost:3001';
 
-export async function apiFetch<TResponse>(
-  path: string,
-  options: ApiRequestOptions = {},
-): Promise<TResponse> {
+function buildBaseHeaders(token?: string | null): Record<string, string> {
   const correlationId =
     typeof crypto !== 'undefined' && 'randomUUID' in crypto
       ? `req_${crypto.randomUUID()}`
@@ -34,11 +32,50 @@ export async function apiFetch<TResponse>(
   const headers: Record<string, string> = {
     'X-Request-Id': correlationId,
   };
+
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  } else {
+    // Default isolated demo session header strictly scoped on backend to isDemo=true org
+    headers['X-Meero-Demo-Mode'] = 'true';
+    try {
+      const role = useUiStore.getState().activeDemoRole;
+      if (role && role !== 'platform_super_admin') {
+        headers['X-Meero-Demo-Role'] = role;
+      }
+    } catch {
+      // Ignore outside browser/store context
+    }
+  }
+
+  return headers;
+}
+
+async function handleErrorResponse(res: Response, fallbackCorrelationId?: string): Promise<never> {
+  let parsedError: ErrorEnvelope | null = null;
+  try {
+    const json: unknown = await res.json();
+    const check = ErrorEnvelopeSchema.safeParse(json);
+    if (check.success) parsedError = check.data;
+  } catch {
+    // Non-JSON error body
+  }
+
+  throw new ApiClientError(
+    res.status,
+    parsedError?.error.code ?? 'INTERNAL_ERROR',
+    parsedError?.error.message ?? `Request failed with status ${res.status}.`,
+    parsedError?.error.correlationId ?? fallbackCorrelationId,
+  );
+}
+
+export async function apiFetch<TResponse>(
+  path: string,
+  options: ApiRequestOptions = {},
+): Promise<TResponse> {
+  const headers = buildBaseHeaders(options.token);
   if (options.body !== undefined) {
     headers['Content-Type'] = 'application/json';
-  }
-  if (options.token) {
-    headers['Authorization'] = `Bearer ${options.token}`;
   }
 
   const res = await fetch(`${API_BASE_URL}${path}`, {
@@ -49,22 +86,49 @@ export async function apiFetch<TResponse>(
   });
 
   if (!res.ok) {
-    let parsedError: ErrorEnvelope | null = null;
-    try {
-      const json: unknown = await res.json();
-      const check = ErrorEnvelopeSchema.safeParse(json);
-      if (check.success) parsedError = check.data;
-    } catch {
-      // Non-JSON error body; fall through to safe generic message.
-    }
+    return handleErrorResponse(res, headers['X-Request-Id']);
+  }
 
-    throw new ApiClientError(
-      res.status,
-      parsedError?.error.code ?? 'INTERNAL_ERROR',
-      parsedError?.error.message ?? `Request failed with status ${res.status}.`,
-      parsedError?.error.correlationId ?? correlationId,
-    );
+  if (res.status === 204) {
+    return undefined as TResponse;
   }
 
   return (await res.json()) as TResponse;
+}
+
+export async function apiUpload<TResponse>(
+  path: string,
+  formData: FormData,
+  options: { token?: string | null; signal?: AbortSignal } = {},
+): Promise<TResponse> {
+  const headers = buildBaseHeaders(options.token);
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    method: 'POST',
+    headers,
+    body: formData,
+    signal: options.signal,
+  });
+
+  if (!res.ok) {
+    return handleErrorResponse(res, headers['X-Request-Id']);
+  }
+
+  return (await res.json()) as TResponse;
+}
+
+export async function apiDownload(path: string, fallbackFilename: string): Promise<void> {
+  const headers = buildBaseHeaders();
+  const res = await fetch(`${API_BASE_URL}${path}`, { method: 'GET', headers });
+  if (!res.ok) {
+    return handleErrorResponse(res, headers['X-Request-Id']);
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fallbackFilename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }

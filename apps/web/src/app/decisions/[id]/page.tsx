@@ -1,56 +1,59 @@
-import { DecisionSummaryCard, PolicyEvaluationCard } from '@meero/ui';
+'use client';
+
+import type { ExecutionEvent } from '@meero/contracts';
+import { DecisionSummaryCard } from '@meero/ui';
+import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import React from 'react';
 import { AgentActivityTimeline } from '@/components/agent-activity-timeline';
+import { ErrorState, LoadingState } from '@/components/shared-ui';
 import { DashboardShell } from '@/components/shells';
-import { DEMO_SCENARIOS } from '@/lib/demo-scenarios';
+import { apiFetch } from '@/lib/api-client';
+import { queryKeys } from '@/lib/query-keys';
 
-export default async function DecisionDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}): Promise<React.ReactElement> {
-  const { id } = await params;
-  const scenario = DEMO_SCENARIOS.find((s) => s.id === id) ?? DEMO_SCENARIOS[0];
+interface DecisionDetail {
+  id: string;
+  outcome: 'approve' | 'reject' | 'request_info' | 'escalate';
+  reasonSummary: string;
+  reasonCodesJson: string[];
+  riskLevel: 'low' | 'medium' | 'high' | 'critical';
+  policyVersionIdsJson: string[];
+  evidenceVersionIdsJson: string[];
+  eventsJson: ExecutionEvent[];
+  correlationId: string;
+  createdAt: string;
+}
 
-  if (!scenario) {
-    return (
-      <DashboardShell title="Decision Not Found">
-        <p style={{ color: 'var(--text-secondary)' }}>Decision record not found.</p>
-      </DashboardShell>
-    );
+export default function DecisionDetailPage(): React.ReactElement {
+  const { id } = useParams<{ id: string }>();
+  const query = useQuery({
+    queryKey: queryKeys.decisions.detail('active', id),
+    queryFn: () => apiFetch<DecisionDetail>(`/api/v1/decisions/${id}`),
+  });
+
+  if (query.isLoading) return <DashboardShell title="Decision"><LoadingState /></DashboardShell>;
+  if (query.isError || !query.data) {
+    return <DashboardShell title="Decision"><ErrorState message="Decision record not found." /></DashboardShell>;
   }
 
+  const dec = query.data;
   return (
-    <DashboardShell title={`Decision · ${scenario.label}`}>
+    <DashboardShell title="Decision Detail">
       <div className="space-y-4">
-        <Link
-          href="/requests"
-          className="inline-block text-xs font-medium underline"
-          style={{ color: 'var(--accent-primary)' }}
-        >
-          ← Back to My Requests
+        <Link href="/decisions" className="inline-block text-xs underline" style={{ color: 'var(--accent-primary)' }}>
+          ← Back to Decisions
         </Link>
-
         <DecisionSummaryCard
-          decision={scenario.result.decision}
-          reasonSummary={scenario.result.reasonSummary}
-          reasonCodes={scenario.result.reasonCodes}
-          riskLevel={scenario.result.riskLevel}
-          policyVersionIds={scenario.result.policyVersionIds}
-          evidenceVersionIds={scenario.result.evidenceVersionIds}
-          simulated={scenario.result.simulatedAction.simulated}
+          decision={dec.outcome}
+          reasonSummary={dec.reasonSummary}
+          reasonCodes={dec.reasonCodesJson}
+          riskLevel={dec.riskLevel}
+          policyVersionIds={dec.policyVersionIdsJson}
+          evidenceVersionIds={dec.evidenceVersionIdsJson}
+          simulated
         />
-
-        <AgentActivityTimeline events={scenario.events} defaultExpanded />
-
-        {scenario.result.ruleEvaluations.length > 0 && (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {scenario.result.ruleEvaluations.map((ev) => (
-              <PolicyEvaluationCard key={`${ev.policyCode}-${ev.ruleCode}`} evaluation={ev} />
-            ))}
-          </div>
-        )}
+        {dec.eventsJson.length > 0 && <AgentActivityTimeline events={dec.eventsJson} defaultExpanded />}
       </div>
     </DashboardShell>
   );

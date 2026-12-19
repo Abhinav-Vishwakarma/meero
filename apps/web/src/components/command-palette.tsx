@@ -2,17 +2,32 @@
 
 import { MEERO_MOTION } from '@meero/ui';
 import {
+  Activity,
+  AlertTriangle,
   ArrowRight,
+  BarChart3,
+  Bell,
   BookOpen,
+  Bot,
+  CheckCircle2,
+  ClipboardList,
+  Code2,
   FileText,
+  FlaskConical,
+  FolderOpen,
+  GitBranch,
   History,
   Home,
+  LayoutDashboard,
   MessageSquare,
   Moon,
+  ScrollText,
   Search,
+  Settings,
   ShieldCheck,
   Sparkles,
   Sun,
+  Users,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useRouter } from 'next/navigation';
@@ -42,6 +57,36 @@ export function NavIcon({
       return <BookOpen className={className} aria-hidden="true" />;
     case 'home':
       return <Home className={className} aria-hidden="true" />;
+    case 'dashboard':
+      return <LayoutDashboard className={className} aria-hidden="true" />;
+    case 'folder':
+      return <FolderOpen className={className} aria-hidden="true" />;
+    case 'scroll':
+      return <ScrollText className={className} aria-hidden="true" />;
+    case 'check':
+      return <CheckCircle2 className={className} aria-hidden="true" />;
+    case 'alert':
+      return <AlertTriangle className={className} aria-hidden="true" />;
+    case 'workflow':
+      return <GitBranch className={className} aria-hidden="true" />;
+    case 'flask':
+      return <FlaskConical className={className} aria-hidden="true" />;
+    case 'chart':
+      return <BarChart3 className={className} aria-hidden="true" />;
+    case 'users':
+      return <Users className={className} aria-hidden="true" />;
+    case 'bot':
+      return <Bot className={className} aria-hidden="true" />;
+    case 'activity':
+      return <Activity className={className} aria-hidden="true" />;
+    case 'code':
+      return <Code2 className={className} aria-hidden="true" />;
+    case 'clipboard':
+      return <ClipboardList className={className} aria-hidden="true" />;
+    case 'bell':
+      return <Bell className={className} aria-hidden="true" />;
+    case 'settings':
+      return <Settings className={className} aria-hidden="true" />;
     default:
       return <MessageSquare className={className} aria-hidden="true" />;
   }

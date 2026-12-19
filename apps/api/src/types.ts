@@ -1,12 +1,15 @@
 import type { ActorContext } from '@meero/authorization';
+import type { CacheClient } from '@meero/cache';
 import type {
   AdvisoryDecisionSignals,
   DecisionEvaluationOutput,
   DecisionRequestInput,
 } from '@meero/contracts';
+import type { MeeroDatabase } from '@meero/database';
 import type { RunEventHub } from '@meero/events';
 import type { VerifiedClerkIdentity } from '@meero/identity';
 import type { Logger, MetricsCollector, ModelUsageRecord } from '@meero/observability';
+import type { ManagedStorageService } from './lib/storage-service.js';
 
 export interface ReadinessProbeResult {
   db: 'ok' | 'degraded';
@@ -19,6 +22,9 @@ export interface RateLimiter {
 
 export interface ResolvedActorContext extends ActorContext {
   isDemoOrg: boolean;
+  displayName?: string;
+  email?: string;
+  organizationName?: string;
 }
 
 export interface SemanticSignalsResult {
@@ -40,5 +46,15 @@ export interface AppDependencies {
     advisorySignals?: AdvisoryDecisionSignals,
   ) => DecisionEvaluationOutput;
   evaluateSemanticSignals?: (context: string) => Promise<SemanticSignalsResult>;
+  generatePolicyDraft?: (input: {
+    title: string;
+    category: string;
+    sourceText: string;
+  }) => Promise<{ contentMarkdown: string; rules: Record<string, unknown>; modelUsed: string }>;
   checkReadiness: () => Promise<ReadinessProbeResult>;
+  db?: MeeroDatabase;
+  cache?: CacheClient;
+  storage?: ManagedStorageService;
+  enableDemoWorkspace?: boolean;
+  demoOrgSlug?: string;
 }

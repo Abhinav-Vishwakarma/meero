@@ -1,12 +1,16 @@
 import React from 'react';
-import { ChatWorkbench } from '@/components/chat-workbench';
+import { LiveAssistant } from '@/components/live-assistant';
 import { ConversationalShell } from '@/components/shells';
-import { DEMO_SCENARIOS } from '@/lib/demo-scenarios';
 
-export default function AssistantPage(): React.ReactElement {
+export default async function AssistantPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ conversationId?: string }>;
+}): Promise<React.ReactElement> {
+  const { conversationId } = await searchParams;
   return (
     <ConversationalShell title="Employee Assistant">
-      <ChatWorkbench scenarios={DEMO_SCENARIOS} />
+      <LiveAssistant {...(conversationId ? { initialConversationId: conversationId } : {})} />
     </ConversationalShell>
   );
 }

@@ -1,53 +1,118 @@
+'use client';
+
+import type { ColumnDef } from '@tanstack/react-table';
+import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import React from 'react';
+import {
+  DataTable,
+  ErrorState,
+  LoadingState,
+  PageHeader,
+  StatusBadge,
+  formatMoney,
+} from '@/components/shared-ui';
 import { DashboardShell } from '@/components/shells';
-import { DEMO_SCENARIOS } from '@/lib/demo-scenarios';
+import { apiFetch } from '@/lib/api-client';
+import { queryKeys } from '@/lib/query-keys';
+
+interface RequestRow {
+  id: string;
+  title: string;
+  category: string;
+  amountMinor: number;
+  currencyCode: string;
+  status: string;
+  createdAt: string;
+  currentDecision: { id: string; outcome: string; riskLevel: string } | null;
+}
+
+const columns: ColumnDef<RequestRow, unknown>[] = [
+  {
+    accessorKey: 'title',
+    header: 'Request',
+    cell: ({ row }) => (
+      <Link
+        href={`/requests/${row.original.id}`}
+        className="font-medium hover:underline"
+        style={{ color: 'var(--text-primary)' }}
+      >
+        {row.original.title}
+      </Link>
+    ),
+  },
+  {
+    accessorKey: 'category',
+    header: 'Category',
+    cell: ({ row }) => (
+      <span className="capitalize text-xs" style={{ color: 'var(--text-secondary)' }}>
+        {row.original.category}
+      </span>
+    ),
+  },
+  {
+    accessorKey: 'amountMinor',
+    header: 'Amount',
+    cell: ({ row }) => (
+      <span className="font-mono text-xs" style={{ color: 'var(--text-primary)' }}>
+        {formatMoney(row.original.amountMinor, row.original.currencyCode)}
+      </span>
+    ),
+  },
+  {
+    accessorKey: 'status',
+    header: 'Status',
+    cell: ({ row }) => <StatusBadge status={row.original.status} />,
+  },
+  {
+    id: 'actions',
+    header: 'Action',
+    cell: ({ row }) => (
+      <Link
+        href={`/requests/${row.original.id}`}
+        className="text-xs font-medium underline"
+        style={{ color: 'var(--accent-primary)' }}
+      >
+        Inspect
+      </Link>
+    ),
+  },
+];
 
 export default function RequestsPage(): React.ReactElement {
+  const query = useQuery({
+    queryKey: queryKeys.requests.all(),
+    queryFn: () => apiFetch<{ items: RequestRow[] }>('/api/v1/requests'),
+  });
+
   return (
-    <DashboardShell title="My Requests">
-      <div
-        className="overflow-x-auto rounded-[var(--radius-lg)] border"
-        style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
-      >
-        <table className="w-full text-left text-sm">
-          <thead
-            className="border-b text-xs uppercase"
-            style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
+    <DashboardShell title="Requests">
+      <PageHeader
+        title="Requests"
+        description="Track submitted requests, decisions, missing information, and approval status."
+        actions={
+          <Link
+            href="/assistant"
+            className="rounded-full px-4 py-2 text-xs font-semibold text-white"
+            style={{ backgroundColor: 'var(--accent-primary)' }}
           >
-            <tr>
-              <th className="px-4 py-3 font-medium">Scenario / Request</th>
-              <th className="px-4 py-3 font-medium">Decision</th>
-              <th className="px-4 py-3 font-medium">Risk</th>
-              <th className="px-4 py-3 font-medium">Action</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y" style={{ borderColor: 'var(--border)' }}>
-            {DEMO_SCENARIOS.map((item) => (
-              <tr key={item.id}>
-                <td className="px-4 py-3 font-medium" style={{ color: 'var(--text-primary)' }}>
-                  {item.label}
-                </td>
-                <td className="px-4 py-3 font-mono text-xs" style={{ color: 'var(--text-secondary)' }}>
-                  {item.result.decision}
-                </td>
-                <td className="px-4 py-3 font-mono text-xs uppercase" style={{ color: 'var(--text-secondary)' }}>
-                  {item.result.riskLevel}
-                </td>
-                <td className="px-4 py-3">
-                  <Link
-                    href={`/decisions/${item.id}`}
-                    className="text-xs font-medium underline"
-                    style={{ color: 'var(--accent-primary)' }}
-                  >
-                    Inspect
-                  </Link>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            New Request
+          </Link>
+        }
+      />
+      {query.isLoading ? (
+        <LoadingState />
+      ) : query.isError ? (
+        <ErrorState message="Failed to load requests." onRetry={() => void query.refetch()} />
+      ) : (
+        <DataTable
+          data={query.data?.items ?? []}
+          columns={columns}
+          searchPlaceholder="Search requests…"
+          emptyTitle="No requests submitted yet"
+          emptyDescription="Submit your first request in the Employee Assistant."
+        />
+      )}
     </DashboardShell>
   );
 }

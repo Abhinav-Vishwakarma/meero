@@ -391,25 +391,23 @@ export function ConversationalShell({
           </div>
 
           <div className="flex items-center gap-2">
-            {isDemo && (
-              <select
-                value={activeRole}
-                onChange={(e) => setActiveDemoRole(e.target.value as RoleKey)}
-                aria-label="Switch demo role"
-                className="meero-focus-ring hidden sm:inline-block rounded-[var(--radius-md)] border px-2 py-1 text-xs font-medium"
-                style={{
-                  borderColor: 'var(--border)',
-                  backgroundColor: 'var(--surface-elevated)',
-                  color: 'var(--text-primary)',
-                }}
-              >
-                {DEMO_SWITCH_ROLES.map((r) => (
-                  <option key={r} value={r}>
-                    {ROLE_DISPLAY_LABELS[r]}
-                  </option>
-                ))}
-              </select>
-            )}
+            <select
+              value={activeRole}
+              onChange={(e) => setActiveDemoRole(e.target.value as RoleKey)}
+              aria-label="Switch workspace role preview"
+              className="meero-focus-ring hidden sm:inline-block rounded-[var(--radius-md)] border px-2 py-1 text-xs font-medium"
+              style={{
+                borderColor: 'var(--border)',
+                backgroundColor: 'var(--surface-elevated)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              {DEMO_SWITCH_ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {ROLE_DISPLAY_LABELS[r]}
+                </option>
+              ))}
+            </select>
 
             <button
               type="button"

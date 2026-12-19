@@ -247,3 +247,24 @@ This file is a genuine, chronological record of AI-assisted development for **Me
   - `pnpm run test` → **PASSED** (`14/14`, incl. new Fastify `.inject()` demo route tests).
   - `pnpm run build` → **PASSED** (`14/14`, incl. `next build` `16/16` pages).
 - **Known Limitations:** `server.ts` still has placeholder `checkReadiness` and `resolveActor` until P0.4; real Blomp evidence upload (`POST /api/v1/evidence`), interactive `/evidence`, inline `request_info` form, and `/conversations`/`/requests` persistence remain for P0.2–P0.3. Live Docker PG/Redis + browser smoke testing remain for P0.4.
+
+---
+
+## Entry 015 — Complete End-to-End Meero Product Implementation (`MEERO-018`, `MEERO-019`)
+
+- **Date:** 2026-12-19
+- **Task:** `MEERO-018` (`DONE`), `MEERO-019` (`VERIFIED`)
+- **Prompt / Instruction Summary:** Complete Meero as a fully functional, multi-tenant AI decision firewall end-to-end in one pass: organization onboarding, company document upload/parsing (PDF/DOCX/MD/TXT/CSV/JSON/images via Blomp S3), policy management, evidence verification, persistent AI assistant with real attachments & org policies, requests/decisions/missing-info resubmit, human approvals with SoD, exceptions, React Flow workflows, paired-case Simulation Lab, real DB analytics (Recharts), AI agents, model usage, developer API keys/webhooks, immutable audit trail, notifications, settings, auth/legal drafts, and live runtime verification against Docker PostgreSQL & Redis.
+- **Problems Discovered & Fixed:**
+  - `@tanstack/react-table` resolved to v9 alpha by default; pinned stable `@tanstack/react-table@8.21.2`.
+  - Drizzle union `.returning({ ... })` failed TS check in `developer.ts`; switched to `.returning()` and mapped explicit fields.
+  - Re-exported Drizzle helpers (`and`, `asc`, `desc`, `eq`, `inArray`, `isNull`, `sql`) from `@meero/database` so `apps/api` respects clean module boundaries.
+  - Aligned `sourceType` mapping (`mapEvidenceSourceType`) and `ApprovedExceptionInput` fields with shared `@meero/contracts` Zod schemas.
+  - Removed 1 unused import (`queryKeys`) in `apps/web/src/app/model-usage/page.tsx`.
+- **Pre-built / Third-Party Components Disclosed:** `@fastify/multipart`, `mammoth`, `pdf-parse`, `@tanstack/react-table` v8, `recharts`, `@xyflow/react` (plus existing `lucide-react`, `motion`, `@tanstack/react-query`, `zustand`, `zod`).
+- **Tests and Actual Results:**
+  - `db:generate` / `db:migrate` / `db:seed` → **PASSED** (28 tables migrated + demo org seeded).
+  - `check:boundaries` (`14` pkgs, `0` cycles) & `check:docs` (`303` files, `0` legacy refs) → **PASSED**.
+  - `typecheck` (`26/26`), `lint` (`0` errors, `0` warnings), `test` (`14/14`), `build` (`14/14`, Next.js `40/40` pages) → **PASSED**.
+  - Live E2E (`scripts/verify-e2e-live.mjs` against running API, Docker PG16, Redis7, Blomp S3) → **PASSED** (11/11 checks incl. real Blomp upload `driver=blomp`, doc approve, policy publish, `request_info` → verified receipt → `approve`, paired-case diff, `401`/`403` isolation).
+- **Known Limitations:** Privacy & Terms pages are clearly marked draft pending legal review; `/sign-in` and `/sign-up` bridge directly to Demo Workspace & onboarding until production Clerk hosted domain is configured; external actions remain simulated (`HACKATHON_SIMULATION_ONLY=true`); live cloud provisioning (Amplify, Railway, Neon, Upstash) awaits release authorization.

@@ -13,3 +13,4 @@ export {
   type S3StorageConfig,
   type ObjectStorageAdapter,
 } from './s3-adapter.js';
+export { createLocalDevStorageAdapter } from './local-dev-adapter.js';

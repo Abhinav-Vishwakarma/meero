@@ -11,6 +11,7 @@ import {
   extractDocumentText,
   extractPolicyCandidatesFromText,
 } from '../lib/document-parser.js';
+import { deactivateKnowledgeSource, indexDocumentVersion } from '../lib/knowledge-service.js';
 import { authenticateRequest, enforcePermission } from '../plugins/auth.js';
 import { ApiHttpError } from '../plugins/correlation-and-errors.js';
 import type { AppDependencies } from '../types.js';
@@ -295,6 +296,32 @@ export function registerDocumentRoutes(app: MeeroFastifyApp, deps: AppDependenci
         .returning();
       if (!updated) throw new ApiHttpError(404, 'NOT_FOUND', 'Document not found.');
 
+      // Index approved document version into hybrid RAG store
+      if (updated.currentVersionId) {
+        const [ver] = await db
+          .select()
+          .from(documentVersions)
+          .where(eq(documentVersions.id, updated.currentVersionId))
+          .limit(1);
+        if (ver && ver.extractedText.trim()) {
+          await indexDocumentVersion(db, deps.embeddings, {
+            organizationId: actor.organizationId,
+            documentId: updated.id,
+            versionId: ver.id,
+            versionNumber: ver.versionNumber,
+            departmentId: updated.departmentId,
+            category: updated.category,
+            title: updated.title,
+            extractedText: ver.extractedText,
+          }).catch((err: unknown) => {
+            req.log.warn(
+              { errName: err instanceof Error ? err.name : 'UnknownError' },
+              'Document indexing skipped after approval',
+            );
+          });
+        }
+      }
+
       await recordAuditEvent(db, {
         organizationId: actor.organizationId,
         correlationId: req.correlationId,
@@ -330,6 +357,9 @@ export function registerDocumentRoutes(app: MeeroFastifyApp, deps: AppDependenci
         )
         .returning();
       if (!updated) throw new ApiHttpError(404, 'NOT_FOUND', 'Document not found.');
+      await deactivateKnowledgeSource(db, actor.organizationId, 'document', updated.id).catch(
+        () => undefined,
+      );
       return updated;
     },
   );

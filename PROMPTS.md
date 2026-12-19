@@ -268,3 +268,19 @@ This file is a genuine, chronological record of AI-assisted development for **Me
   - `typecheck` (`26/26`), `lint` (`0` errors, `0` warnings), `test` (`14/14`), `build` (`14/14`, Next.js `40/40` pages) → **PASSED**.
   - Live E2E (`scripts/verify-e2e-live.mjs` against running API, Docker PG16, Redis7, Blomp S3) → **PASSED** (11/11 checks incl. real Blomp upload `driver=blomp`, doc approve, policy publish, `request_info` → verified receipt → `approve`, paired-case diff, `401`/`403` isolation).
 - **Known Limitations:** Privacy & Terms pages are clearly marked draft pending legal review; `/sign-in` and `/sign-up` bridge directly to Demo Workspace & onboarding until production Clerk hosted domain is configured; external actions remain simulated (`HACKATHON_SIMULATION_ONLY=true`); live cloud provisioning (Amplify, Railway, Neon, Upstash) awaits release authorization.
+
+
+---
+
+## Entry 016 — Conversational Company Knowledge Retrieval / RAG (`MEERO-020`)
+
+- **Date:** 2026-12-19
+- **Task:** `MEERO-020` (`VERIFIED`)
+- **Prompt / Instruction Summary:** Audit and implement conversational company knowledge retrieval (intent routing between knowledge Q&A, decision evaluation, follow-ups, and general chat; Gemini Embedding 2 + pgvector HNSW + FTS hybrid search; chunking with section/page citations; conversation memory; tenant/role scoping; missing/conflict responses; natural Gemini/Groq replies).
+- **Problems Discovered & Fixed:**
+  - `docker-compose.yml` used `postgres:16-alpine` without `pgvector`; updated to `pgvector/pgvector:pg16` (volume preserved) and wrote additive `0002_knowledge_pgvector.sql`.
+  - Fixed `GatewayError` 2-arg constructor signature, `ModelUsageRecord.status` (`'success' | 'failed'`), and `exactOptionalPropertyTypes` on `failureCategory`.
+  - Added `FormData` and `Blob` readonly globals to `eslint.config.mjs` for `scripts/**/*.mjs`.
+- **Tests and Actual Results:**
+  - `check:boundaries` (`14` pkgs, `0` cycles), `check:docs` (`316` files, `0` legacy refs), `typecheck` (`26/26`), `lint` (`0` errors, `0` warnings), `test` (`14/14` incl. `chunker.test.ts`, `intent-router.test.ts`, `embeddings-adapter.test.ts`), `build` (`14/14`, Next.js `40/40` pages) all **PASSED**.
+- **Known Limitations:** Recreating the local Postgres container with `pgvector/pgvector:pg16`, applying `0002_knowledge_pgvector.sql`, and running `POST /api/v1/knowledge/reindex` remain pending user execution in Docker.

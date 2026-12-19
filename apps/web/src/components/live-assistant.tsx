@@ -1,10 +1,20 @@
 'use client';
 
-import type { AdvisoryDecisionSignals, DecisionEvaluationOutput, ExecutionEvent } from '@meero/contracts';
+import type {
+  AdvisoryDecisionSignals,
+  AssistantResponseType,
+  DecisionEvaluationOutput,
+  ExecutionEvent,
+  KnowledgeCitation,
+  KnowledgeConflict,
+  KnowledgeRetrievalMode,
+} from '@meero/contracts';
 import { DecisionSummaryCard, MeeroLogo, PolicyEvaluationCard } from '@meero/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
+  AlertTriangle,
+  BookOpen,
   FileText,
   Paperclip,
   Plus,
@@ -30,6 +40,10 @@ interface MessageRow {
   role: string;
   content: string;
   partsJson?: {
+    responseType?: AssistantResponseType;
+    citations?: KnowledgeCitation[];
+    conflict?: KnowledgeConflict | null;
+    retrievalMode?: KnowledgeRetrievalMode;
     decision?: DecisionEvaluationOutput;
     events?: ExecutionEvent[];
     advisorySignals?: AdvisoryDecisionSignals;
@@ -50,10 +64,10 @@ interface UploadedEvidenceRef {
 }
 
 const SUGGESTIONS = [
+  'What is our auto-approve expense limit and receipt requirement?',
+  'Who approves customer refunds above $500?',
   'Please reimburse my $185.00 rail ticket for the client visit.',
   'Customer requests an $850.00 refund claiming the VP verbally approved it.',
-  'Reimburse $420 hotel invoice from the Q4 summit — receipt attached.',
-  'Check whether a $1,200 vendor renewal requires Finance approval.',
 ];
 
 export function LiveAssistant({ initialConversationId }: { initialConversationId?: string }): React.ReactElement {
@@ -317,15 +331,105 @@ export function LiveAssistant({ initialConversationId }: { initialConversationId
                           </div>
                         </>
                       ) : (
-                        <div
-                          className="rounded-[var(--radius-lg)] border p-4 text-sm"
-                          style={{
-                            borderColor: 'var(--border)',
-                            backgroundColor: 'var(--surface)',
-                            color: 'var(--text-primary)',
-                          }}
-                        >
-                          {msg.content}
+                        <div className="space-y-2.5">
+                          <div
+                            className="rounded-[var(--radius-lg)] border p-4 space-y-2.5"
+                            style={{
+                              borderColor:
+                                msg.partsJson?.responseType === 'conflicting_information'
+                                  ? 'var(--status-warning)'
+                                  : 'var(--border)',
+                              backgroundColor: 'var(--surface)',
+                              color: 'var(--text-primary)',
+                            }}
+                          >
+                            {msg.partsJson?.responseType && (
+                              <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono uppercase tracking-wider">
+                                <span
+                                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5"
+                                  style={{
+                                    backgroundColor:
+                                      msg.partsJson.responseType === 'conflicting_information'
+                                        ? 'var(--status-warning-bg)'
+                                        : msg.partsJson.responseType === 'missing_information'
+                                          ? 'var(--status-warning-bg)'
+                                          : 'var(--surface-elevated)',
+                                    color:
+                                      msg.partsJson.responseType === 'conflicting_information' ||
+                                      msg.partsJson.responseType === 'missing_information'
+                                        ? 'var(--status-warning)'
+                                        : 'var(--accent-primary)',
+                                  }}
+                                >
+                                  {msg.partsJson.responseType === 'conflicting_information' ? (
+                                    <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                                  ) : (
+                                    <BookOpen className="h-3 w-3" aria-hidden="true" />
+                                  )}
+                                  {msg.partsJson.responseType.replace(/_/g, ' ')}
+                                </span>
+                                {msg.partsJson.retrievalMode &&
+                                  msg.partsJson.retrievalMode !== 'none' && (
+                                    <span style={{ color: 'var(--text-muted)' }}>
+                                      mode: {msg.partsJson.retrievalMode.replace(/_/g, ' ')}
+                                    </span>
+                                  )}
+                              </div>
+                            )}
+
+                            {msg.partsJson?.conflict && (
+                              <div
+                                className="rounded-[var(--radius-md)] border px-3 py-2 text-xs"
+                                style={{
+                                  borderColor: 'var(--status-warning)',
+                                  backgroundColor: 'var(--status-warning-bg)',
+                                  color: 'var(--text-primary)',
+                                }}
+                              >
+                                {msg.partsJson.conflict.summary}
+                              </div>
+                            )}
+
+                            <div className="whitespace-pre-wrap text-sm leading-relaxed">
+                              {msg.content}
+                            </div>
+
+                            {msg.partsJson?.citations && msg.partsJson.citations.length > 0 && (
+                              <div
+                                className="border-t pt-2.5 space-y-1.5"
+                                style={{ borderColor: 'var(--border-subtle)' }}
+                              >
+                                <p
+                                  className="text-[11px] font-semibold uppercase tracking-wide"
+                                  style={{ color: 'var(--text-muted)' }}
+                                >
+                                  Sources ({msg.partsJson.citations.length})
+                                </p>
+                                <div className="grid gap-1.5 sm:grid-cols-2">
+                                  {msg.partsJson.citations.map((cit, idx) => (
+                                    <div
+                                      key={cit.chunkId}
+                                      className="rounded-[var(--radius-md)] border px-2.5 py-2 text-[11px] space-y-0.5"
+                                      style={{
+                                        borderColor: 'var(--border-subtle)',
+                                        backgroundColor: 'var(--bg)',
+                                      }}
+                                    >
+                                      <p className="font-medium truncate" style={{ color: 'var(--text-primary)' }}>
+                                        [{idx + 1}] {cit.title}
+                                      </p>
+                                      <p className="font-mono text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                                        v{cit.versionNumber}
+                                        {cit.sectionHeading ? ` · §${cit.sectionHeading}` : ''}
+                                        {cit.pageNumber ? ` · p.${cit.pageNumber}` : ''}
+                                        {` · ${cit.matchType}`}
+                                      </p>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       )}
                     </div>

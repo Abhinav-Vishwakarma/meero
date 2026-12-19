@@ -151,3 +151,20 @@ export {
   type WorkflowStatus,
   type DecisionOutcomeType,
 } from './platform.js';
+
+export {
+  AssistantIntentSchema,
+  AssistantResponseTypeSchema,
+  KnowledgeSourceTypeSchema,
+  KnowledgeMatchTypeSchema,
+  KnowledgeCitationSchema,
+  KnowledgeConflictSchema,
+  KnowledgeRetrievalModeSchema,
+  type AssistantIntent,
+  type AssistantResponseType,
+  type KnowledgeSourceType,
+  type KnowledgeMatchType,
+  type KnowledgeCitation,
+  type KnowledgeConflict,
+  type KnowledgeRetrievalMode,
+} from './knowledge.js';

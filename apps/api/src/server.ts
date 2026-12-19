@@ -7,7 +7,9 @@ import { RunEventHub } from '@meero/events';
 import { verifyClerkSessionToken } from '@meero/identity';
 import {
   buildMeeroSemanticQuestions,
+  createConversationalResponder,
   createGeminiDecisionsAdapter,
+  createGeminiEmbeddingsAdapter,
   mapAnswersToAdvisorySignals,
 } from '@meero/model-gateway';
 import { createLogger, MetricsCollector } from '@meero/observability';
@@ -80,6 +82,21 @@ async function start() {
     onUsage: (u) => metrics.recordModelUsage(u),
   });
 
+  const embeddings = createGeminiEmbeddingsAdapter({
+    enabled: env.ENABLE_EMBEDDINGS,
+    apiKey: env.GOOGLE_GENERATIVE_AI_API_KEY,
+    modelName: env.EMBEDDING_MODEL,
+    dimensions: env.EMBEDDING_DIMENSIONS,
+    onUsage: (u) => metrics.recordModelUsage(u),
+  });
+
+  const chatResponder = createConversationalResponder({
+    geminiApiKey: env.GOOGLE_GENERATIVE_AI_API_KEY,
+    groqApiKey: env.GROQ_API_KEY,
+    primaryModel: env.AI_PRIMARY_MODEL,
+    onUsage: (u) => metrics.recordModelUsage(u),
+  });
+
   const app = await buildApp({
     logger,
     metrics,
@@ -90,6 +107,10 @@ async function start() {
     db,
     cache,
     storage,
+    embeddings,
+    chatResponder,
+    ragTopK: env.RAG_TOP_K,
+    ragMinSimilarity: env.RAG_MIN_SIMILARITY,
     enableDemoWorkspace: env.ENABLE_DEMO_WORKSPACE,
     demoOrgSlug: 'meero-demo',
     verifyToken: (token) =>

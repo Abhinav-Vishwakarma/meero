@@ -8,6 +8,7 @@ import type {
 import type { MeeroDatabase } from '@meero/database';
 import type { RunEventHub } from '@meero/events';
 import type { VerifiedClerkIdentity } from '@meero/identity';
+import type { ConversationalResponder, EmbeddingsAdapter } from '@meero/model-gateway';
 import type { Logger, MetricsCollector, ModelUsageRecord } from '@meero/observability';
 import type { ManagedStorageService } from './lib/storage-service.js';
 
@@ -57,4 +58,8 @@ export interface AppDependencies {
   storage?: ManagedStorageService;
   enableDemoWorkspace?: boolean;
   demoOrgSlug?: string;
+  embeddings?: EmbeddingsAdapter;
+  chatResponder?: ConversationalResponder;
+  ragTopK?: number;
+  ragMinSimilarity?: number;
 }

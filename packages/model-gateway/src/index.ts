@@ -51,6 +51,22 @@ export {
   type RoutedGenerationRequest,
 } from './router.js';
 
+export {
+  createGeminiEmbeddingsAdapter,
+  type EmbeddingsAdapter,
+  type EmbeddingsTransport,
+  type EmbeddingsTransportResponse,
+  type GeminiEmbeddingsAdapterConfig,
+} from './embeddings-adapter.js';
+
+export {
+  createConversationalResponder,
+  type ConversationalRequest,
+  type ConversationalResult,
+  type ConversationalResponder,
+  type ConversationalResponderConfig,
+} from './chat-adapter.js';
+
 export type {
   ModelProviderId,
   ProviderModelConfig,

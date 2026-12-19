@@ -4,6 +4,31 @@ Newest entry on top. Keep concise, factual, and grounded in actual executed chec
 
 ---
 
+## Handoff 016 — Conversational Company Knowledge Retrieval / RAG (`MEERO-020`)
+
+- **Date:** 2026-12-19
+- **Previous Agent Attempted:** Implement approved `MEERO-020` plan — dual-mode assistant (intent routing, `gemini-embedding-2` 768-dim MRL + `pgvector` HNSW + FTS hybrid RRF search, version-aware chunking with section/page citations, conversation memory, tenant/role scoping, missing/conflict handling, natural Gemini/Groq replies, UI citations).
+- **Actually Changed:**
+  - `docker-compose.yml` — switched Postgres image to `pgvector/pgvector:pg16` (volume preserved).
+  - `packages/config/src/env.ts` — added `ENABLE_EMBEDDINGS`, `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS`, `RAG_TOP_K`, `RAG_MIN_SIMILARITY`.
+  - `packages/contracts/src/knowledge.ts` + `index.ts` — shared Zod schemas for intents, response types, citations, conflicts, retrieval mode.
+  - `packages/database/src/schema/knowledge.ts` + `drizzle/0002_knowledge_pgvector.sql` — `knowledge_chunks` table with `vector(768)`, HNSW cosine index, and English `tsvector` GIN index.
+  - `packages/model-gateway/src/{embeddings-adapter,chat-adapter,embeddings-adapter.test}.ts` — official Gemini Embedding 2 REST adapter (`outputDimensionality: 768`) and Vercel AI SDK `generateText` Gemini→Groq conversational responder with `<untrusted_data>` framing.
+  - `apps/api/src/lib/{chunker,intent-router,knowledge-service}.ts` (+ unit tests) — heading/page-preserving chunker, deterministic intent router, tenant/role-scoped hybrid RRF retrieval with numeric conflict detection and keyword-only fallback.
+  - `apps/api/src/routes/{knowledge,documents,policies,conversations}.ts`, `types.ts`, `app.ts`, `server.ts` — auto-indexing on doc approve / policy publish, deactivate on archive/retire, `/api/v1/knowledge/{search,reindex}`, and dual-mode conversations (memory + Q&A without forced `decision_requests`).
+  - `apps/web/src/components/live-assistant.tsx` — response-type badges, conflict warning banner, expandable source citation cards, and Q&A + decision suggested prompts.
+- **Commands & Actual Results:**
+  - `node scripts/check-boundaries.mjs` → **PASSED** (`14` pkgs, `0` cycles).
+  - `node scripts/check-docs-links.mjs` → **PASSED** (`316` files, `0` legacy refs).
+  - `pnpm run typecheck` → **PASSED** (`26/26`).
+  - `pnpm run lint` → **PASSED** (`0` errors, `0` warnings).
+  - `pnpm run test` → **PASSED** (`14/14` incl. chunker, intent-router, embeddings-adapter).
+  - `pnpm run build` → **PASSED** (`14/14`, Next.js `40/40` pages).
+- **Recommended Next Action:** Recreate local Postgres container with `pgvector/pgvector:pg16`, apply `0002_knowledge_pgvector.sql`, call `POST /api/v1/knowledge/reindex`, and test Q&A + follow-ups in `/assistant`.
+- **Suggested Commit Message:** `feat(rag): add conversational company knowledge retrieval with Gemini Embedding 2, pgvector, and intent routing`
+
+---
+
 ## Handoff 015 — Complete Product Implementation & Live E2E Verification (`MEERO-018`, `MEERO-019`)
 
 - **Date:** 2026-12-19

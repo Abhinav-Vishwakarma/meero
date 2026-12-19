@@ -8,6 +8,7 @@ import {
 import { and, desc, eq, policies, policyVersions } from '@meero/database';
 import type { MeeroFastifyApp } from '../app.js';
 import { createNotification, isUuid, recordAuditEvent, requireDatabase } from '../lib/audit.js';
+import { deactivateKnowledgeSource, indexPolicyVersion } from '../lib/knowledge-service.js';
 import { authenticateRequest, enforcePermission } from '../plugins/auth.js';
 import { ApiHttpError } from '../plugins/correlation-and-errors.js';
 import type { AppDependencies } from '../types.js';
@@ -256,6 +257,24 @@ export function registerPolicyRoutes(app: MeeroFastifyApp, deps: AppDependencies
         .where(eq(policies.id, pol.id))
         .returning();
 
+      await indexPolicyVersion(db, deps.embeddings, {
+        organizationId: actor.organizationId,
+        policyId: pol.id,
+        versionId: latest.id,
+        versionNumber: latest.versionNumber,
+        departmentId: pol.departmentId,
+        category: pol.category,
+        policyCode: pol.code,
+        title: pol.title,
+        contentMarkdown: latest.contentMarkdown,
+        rulesJson: latest.rulesJson,
+      }).catch((err: unknown) => {
+        req.log.warn(
+          { errName: err instanceof Error ? err.name : 'UnknownError' },
+          'Policy indexing skipped after publication',
+        );
+      });
+
       await recordAuditEvent(db, {
         organizationId: actor.organizationId,
         correlationId: req.correlationId,
@@ -296,6 +315,9 @@ export function registerPolicyRoutes(app: MeeroFastifyApp, deps: AppDependencies
         .where(and(eq(policies.id, req.params.id), eq(policies.organizationId, actor.organizationId)))
         .returning();
       if (!updated) throw new ApiHttpError(404, 'NOT_FOUND', 'Policy not found.');
+      await deactivateKnowledgeSource(db, actor.organizationId, 'policy', updated.id).catch(
+        () => undefined,
+      );
 
       await recordAuditEvent(db, {
         organizationId: actor.organizationId,

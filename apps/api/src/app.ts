@@ -24,6 +24,7 @@ import { registerDocumentRoutes } from './routes/documents.js';
 import { registerEvidenceRoutes } from './routes/evidence.js';
 import { registerExceptionRoutes } from './routes/exceptions.js';
 import { registerHealthRoutes } from './routes/health.js';
+import { registerKnowledgeRoutes } from './routes/knowledge.js';
 import { registerMetricsRoutes } from './routes/metrics.js';
 import { registerNotificationRoutes } from './routes/notifications.js';
 import { registerOrganizationRoutes } from './routes/organizations.js';
@@ -118,6 +119,7 @@ export async function buildApp(deps: AppDependencies): Promise<MeeroFastifyApp> 
   if (deps.db) {
     registerOrganizationRoutes(app, deps);
     registerDocumentRoutes(app, deps);
+    registerKnowledgeRoutes(app, deps);
     registerPolicyRoutes(app, deps);
     registerEvidenceRoutes(app, deps);
     registerConversationRoutes(app, deps);

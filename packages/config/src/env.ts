@@ -61,6 +61,12 @@ export const ApiEnvSchema = CoreEnvSchema.extend({
   PROMPT_GUARD_MODEL: z.string().min(1).default('meta-llama/llama-prompt-guard-2-86m'),
   CIRCUIT_BREAKER_FAILURE_THRESHOLD: z.coerce.number().int().min(1).max(20).default(3),
   CIRCUIT_BREAKER_COOLDOWN_MS: z.coerce.number().int().min(1000).max(300_000).default(30_000),
+  // Conversational RAG & Gemini Embedding 2
+  ENABLE_EMBEDDINGS: BooleanStringSchema.default('true'),
+  EMBEDDING_MODEL: z.string().min(1).default('gemini-embedding-2'),
+  EMBEDDING_DIMENSIONS: z.coerce.number().int().min(128).max(2000).default(768),
+  RAG_TOP_K: z.coerce.number().int().min(1).max(20).default(6),
+  RAG_MIN_SIMILARITY: z.coerce.number().min(0).max(1).default(0.35),
 }).superRefine((env, ctx) => {
   if (env.CACHE_DRIVER === 'local' && !env.REDIS_URL) {
     ctx.addIssue({

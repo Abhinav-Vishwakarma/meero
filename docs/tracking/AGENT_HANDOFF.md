@@ -4,6 +4,31 @@ Newest entry on top. Keep concise, factual, and grounded in actual executed chec
 
 ---
 
+## Handoff 002 — Phase 1 Complete (`MEERO-002`)
+
+- **Date:** 2026-12-19
+- **Previous Agent Attempted:** Scaffold pnpm + Turborepo monorepo, strict TypeScript configs, ESLint, dependency-boundary checks, `packages/config`, `packages/contracts`, `.env.example`, and GitHub Actions CI.
+- **Actually Changed:**
+  - Root tooling: `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `.gitignore`, `.editorconfig`, `tsconfig.base.json`, `eslint.config.mjs`, `.env.example`, `pnpm-lock.yaml`.
+  - `packages/config`: `package.json`, `tsconfig.json`, `tsconfig/base.json`, `tsconfig/library.json`, `src/env.ts`, `src/index.ts`, `src/env.test.ts`.
+  - `packages/contracts`: `package.json`, `tsconfig.json`, `src/common.ts`, `src/decisions.ts`, `src/permissions.ts`, `src/errors.ts`, `src/events.ts`, `src/index.ts`, `src/contracts.test.ts`.
+  - Scripts & CI: `scripts/check-boundaries.mjs`, `scripts/check-docs-links.mjs`, `.github/workflows/ci.yml`.
+- **Commands & Actual Results:**
+  - `pnpm install` → exit 0 (157 packages, `esbuild` build script warning ignored).
+  - `node scripts/check-boundaries.mjs` → PASSED (2 workspace packages verified, 0 cycles).
+  - `node scripts/check-docs-links.mjs` → PASSED (109 files scanned, 0 legacy brand references).
+  - `pnpm run typecheck` → PASSED (2/2 packages).
+  - `pnpm run lint` → PASSED (0 errors, 0 warnings after adding `process`/`console` globals for `scripts/**/*.mjs`).
+  - `pnpm run test` → PASSED (`@meero/contracts`: 5/5, `@meero/config`: 2/2).
+  - `pnpm run build` → PASSED (2/2 packages).
+- **Unresolved Problems / Notes:**
+  - `eslint@9.39.5` printed a deprecation notice during install; functional and clean with zero warnings.
+  - `ISS-001` (exact hackathon API spec) and `ISS-002` (Blomp smoke test) remain open for later phases.
+- **Recommended Next Action:** Start `MEERO-003` (Database, Identity & Scoped Authorization) or `MEERO-004` (Gemini/Groq Model Gateway & Deterministic Decision Engine).
+- **Suggested Commit Message:** `chore(repo): scaffold monorepo, configs, contracts, and CI`
+
+---
+
 ## Handoff 001 — Phase 0 Complete (`MEERO-001`)
 
 - **Date:** 2026-12-19

@@ -31,3 +31,25 @@ This file is a genuine, chronological record of AI-assisted development for **Me
 - **Final Changes:** Created governance, architecture, security, design, engineering, product, tracking, ADR, Cursor rules, 22 reusable skills, and minimal SVG brand assets. Zero business features implemented.
 - **Pre-built Components Disclosed:** None used in Phase 0 (future phases will disclose shadcn/ui, Vercel AI Elements, Fumadocs, Lucide React, etc.).
 - **Known Limitations:** Monorepo scaffolding (`package.json`, `turbo.json`, `tsconfig.json`), automated dependency-boundary checks, CI workflows, and application code are intentionally deferred to Phase 1+.
+
+---
+
+## Entry 002 — Phase 1: Monorepo Scaffolding, Config & Contracts (`MEERO-002`)
+
+- **Date:** 2026-12-19
+- **Task:** `MEERO-002` — Scaffold pnpm + Turborepo monorepo, strict TypeScript configs, ESLint, dependency-boundary checks, `packages/config`, `packages/contracts`, `.env.example`, and GitHub Actions CI.
+- **Prompt / Instruction Summary:** Execute `MEERO-002` using Plan → Review → Implement → Validate → Document. Present implementation plan for approval before writing code. Keep foundation modular, lightweight, and extensible.
+- **Initial Approach:** Proposed plan with zero empty placeholder apps/packages, `@meero/config` (shared tsconfigs + Zod env loader), `@meero/contracts` (`zod`-only shared schemas), zero-dep boundary/docs scripts, and GitHub Actions CI. User approved plan.
+- **Problems Discovered:**
+  - First `eslint .` run reported `no-undef` for `process` and `console` in `scripts/*.mjs`.
+  - Fixed by adding a `files: ['scripts/**/*.mjs']` readonly globals block in `eslint.config.mjs`.
+- **Human Feedback:** Plan approved as proposed.
+- **Tests and Actual Results:**
+  - `node scripts/check-boundaries.mjs` → PASSED (2 workspace packages, 0 cycles).
+  - `node scripts/check-docs-links.mjs` → PASSED (109 files, 0 legacy brand refs).
+  - `pnpm run typecheck` → PASSED (2/2).
+  - `pnpm run lint` → PASSED (0 errors, 0 warnings).
+  - `pnpm run test` → PASSED (7/7: 5 in `@meero/contracts`, 2 in `@meero/config`).
+  - `pnpm run build` → PASSED (2/2).
+- **Final Changes:** Added root workspace tooling, `@meero/config`, `@meero/contracts`, verification scripts, and CI workflow; updated tracking docs.
+- **Known Limitations:** No database, auth, AI gateway, or web/api app code yet (scheduled for `MEERO-003`–`MEERO-007`).

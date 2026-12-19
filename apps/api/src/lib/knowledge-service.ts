@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type {
   KnowledgeCitation,
   KnowledgeConflict,
@@ -7,15 +8,19 @@ import type {
 import {
   and,
   companyDocuments,
+  desc,
+  documentIndexingState,
   documentVersions,
   eq,
+  inArray,
   knowledgeChunks,
   policies,
   policyVersions,
-  sql,
+  vectorSyncOutbox,
   type MeeroDatabase,
 } from '@meero/database';
 import type { EmbeddingsAdapter } from '@meero/model-gateway';
+import type { VectorStoreAdapter, VectorUpsertPoint } from '@meero/vector-store';
 import { chunkDocumentText } from './chunker.js';
 
 export interface KnowledgeRetrievalParams {
@@ -25,6 +30,7 @@ export interface KnowledgeRetrievalParams {
   actorDepartmentId?: string;
   topK?: number;
   minSimilarity?: number;
+  includeHistorical?: boolean;
 }
 
 export interface KnowledgeRetrievalResult {
@@ -33,18 +39,11 @@ export interface KnowledgeRetrievalResult {
   retrievalMode: KnowledgeRetrievalMode;
 }
 
-interface RawChunkRow {
-  id: string;
-  source_type: string;
-  source_id: string;
-  version_id: string;
-  version_number: number;
-  category: string;
-  title: string;
-  section_heading: string | null;
-  page_number: number | null;
-  content: string;
-  score: number;
+export interface IndexingResult {
+  status: 'indexed' | 'failed';
+  indexedChunkCount: number;
+  embeddedChunkCount: number;
+  error?: string;
 }
 
 const ADMIN_ALL_DEPT_ROLES = new Set<RoleKey>([
@@ -56,30 +55,103 @@ const ADMIN_ALL_DEPT_ROLES = new Set<RoleKey>([
   'demo_superuser',
 ]);
 
-async function tryEmbedBatch(
-  embeddings: EmbeddingsAdapter | undefined,
-  texts: string[],
-): Promise<Array<number[] | null>> {
-  if (!embeddings || !embeddings.enabled || texts.length === 0) {
-    return texts.map(() => null);
+async function upsertIndexingState(
+  db: MeeroDatabase,
+  params: {
+    organizationId: string;
+    sourceType: 'document' | 'policy';
+    sourceId: string;
+    versionId: string;
+    status: 'pending' | 'indexing' | 'indexed' | 'failed';
+    indexedChunkCount: number;
+    embeddedChunkCount: number;
+    lastError?: string | null;
+  },
+): Promise<void> {
+  const [existing] = await db
+    .select()
+    .from(documentIndexingState)
+    .where(
+      and(
+        eq(documentIndexingState.organizationId, params.organizationId),
+        eq(documentIndexingState.sourceType, params.sourceType),
+        eq(documentIndexingState.sourceId, params.sourceId),
+      ),
+    )
+    .limit(1);
+
+  if (existing) {
+    await db
+      .update(documentIndexingState)
+      .set({
+        versionId: params.versionId,
+        status: params.status,
+        indexedChunkCount: params.indexedChunkCount,
+        embeddedChunkCount: params.embeddedChunkCount,
+        lastIndexedAt: params.status === 'indexed' ? new Date() : existing.lastIndexedAt,
+        lastError: params.lastError ?? null,
+        retryCount: params.status === 'failed' ? existing.retryCount + 1 : existing.retryCount,
+        updatedAt: new Date(),
+      })
+      .where(eq(documentIndexingState.id, existing.id));
+    return;
   }
-  try {
-    const vecs = await embeddings.embedBatch(texts);
-    return vecs;
-  } catch {
-    return texts.map(() => null);
-  }
+
+  await db.insert(documentIndexingState).values({
+    organizationId: params.organizationId,
+    sourceType: params.sourceType,
+    sourceId: params.sourceId,
+    versionId: params.versionId,
+    status: params.status,
+    indexedChunkCount: params.indexedChunkCount,
+    embeddedChunkCount: params.embeddedChunkCount,
+    lastIndexedAt: params.status === 'indexed' ? new Date() : null,
+    lastError: params.lastError ?? null,
+    retryCount: params.status === 'failed' ? 1 : 0,
+  });
+}
+
+async function enqueueOutboxEvent(
+  db: MeeroDatabase,
+  params: {
+    organizationId: string;
+    eventType: 'upsert_version' | 'delete_document' | 'deactivate_version';
+    sourceType: 'document' | 'policy';
+    sourceId: string;
+    versionId?: string;
+  },
+): Promise<string> {
+  const [row] = await db
+    .insert(vectorSyncOutbox)
+    .values({
+      organizationId: params.organizationId,
+      eventType: params.eventType,
+      sourceType: params.sourceType,
+      sourceId: params.sourceId,
+      versionId: params.versionId ?? null,
+      status: 'pending',
+    })
+    .returning();
+  return row?.id ?? '';
 }
 
 export async function deactivateKnowledgeSource(
   db: MeeroDatabase,
+  vectorStore: VectorStoreAdapter | undefined,
   organizationId: string,
   sourceType: 'document' | 'policy',
   sourceId: string,
 ): Promise<void> {
+  const outboxId = await enqueueOutboxEvent(db, {
+    organizationId,
+    eventType: 'delete_document',
+    sourceType,
+    sourceId,
+  });
+
   await db
     .update(knowledgeChunks)
-    .set({ isActive: false })
+    .set({ isActive: false, approvalStatus: 'revoked' })
     .where(
       and(
         eq(knowledgeChunks.organizationId, organizationId),
@@ -87,11 +159,229 @@ export async function deactivateKnowledgeSource(
         eq(knowledgeChunks.sourceId, sourceId),
       ),
     );
+
+  if (vectorStore) {
+    try {
+      await vectorStore.deleteByDocument(organizationId, sourceId);
+      if (outboxId) {
+        await db
+          .update(vectorSyncOutbox)
+          .set({ status: 'completed', processedAt: new Date() })
+          .where(eq(vectorSyncOutbox.id, outboxId));
+      }
+    } catch (err: unknown) {
+      if (outboxId) {
+        await db
+          .update(vectorSyncOutbox)
+          .set({
+            status: 'failed',
+            attempts: 1,
+            lastError: err instanceof Error ? err.message : 'Qdrant delete failed',
+          })
+          .where(eq(vectorSyncOutbox.id, outboxId));
+      }
+    }
+  }
 }
 
-export async function indexDocumentVersion(
+async function indexSourceVersion(
   db: MeeroDatabase,
   embeddings: EmbeddingsAdapter | undefined,
+  vectorStore: VectorStoreAdapter | undefined,
+  params: {
+    organizationId: string;
+    sourceType: 'document' | 'policy';
+    sourceId: string;
+    versionId: string;
+    versionNumber: number;
+    departmentId: string | null;
+    category: string;
+    title: string;
+    text: string;
+    approvalStatus: 'approved' | 'active';
+    chunkSize?: number;
+    chunkOverlap?: number;
+  },
+): Promise<IndexingResult> {
+  const outboxId = await enqueueOutboxEvent(db, {
+    organizationId: params.organizationId,
+    eventType: 'upsert_version',
+    sourceType: params.sourceType,
+    sourceId: params.sourceId,
+    versionId: params.versionId,
+  });
+
+  await upsertIndexingState(db, {
+    organizationId: params.organizationId,
+    sourceType: params.sourceType,
+    sourceId: params.sourceId,
+    versionId: params.versionId,
+    status: 'indexing',
+    indexedChunkCount: 0,
+    embeddedChunkCount: 0,
+  });
+
+  try {
+    // Mark prior chunks inactive (historical) in Postgres
+    await db
+      .update(knowledgeChunks)
+      .set({ isActive: false, approvalStatus: 'historical' })
+      .where(
+        and(
+          eq(knowledgeChunks.organizationId, params.organizationId),
+          eq(knowledgeChunks.sourceType, params.sourceType),
+          eq(knowledgeChunks.sourceId, params.sourceId),
+        ),
+      );
+
+    // Clear old vectors in Qdrant so stale chunks never reappear
+    if (vectorStore) {
+      await vectorStore.deleteByDocument(params.organizationId, params.sourceId);
+    }
+
+    const chunks = chunkDocumentText(params.text, {
+      maxChars: params.chunkSize ?? 750,
+      overlapChars: params.chunkOverlap ?? 100,
+    });
+    if (chunks.length === 0) {
+      await upsertIndexingState(db, {
+        organizationId: params.organizationId,
+        sourceType: params.sourceType,
+        sourceId: params.sourceId,
+        versionId: params.versionId,
+        status: 'indexed',
+        indexedChunkCount: 0,
+        embeddedChunkCount: 0,
+      });
+      return { status: 'indexed', indexedChunkCount: 0, embeddedChunkCount: 0 };
+    }
+
+    const visibilityScope: 'org' | 'department' = params.departmentId ? 'department' : 'org';
+    const nowIso = new Date().toISOString();
+    let vectors: Array<number[] | null> = chunks.map(() => null);
+    let embeddedCount = 0;
+
+    if (embeddings && embeddings.enabled) {
+      try {
+        const inputs = chunks.map((c) => `${params.title}\n${c.sectionHeading ?? ''}\n${c.content}`);
+        vectors = await embeddings.embedBatch(inputs);
+      } catch {
+        vectors = chunks.map(() => null);
+      }
+    }
+
+    const pointsToUpsert: VectorUpsertPoint[] = [];
+
+    for (let i = 0; i < chunks.length; i++) {
+      const chunk = chunks[i];
+      if (!chunk) continue;
+      const chunkId = randomUUID();
+      const vec = vectors[i] ?? null;
+      if (vec) embeddedCount++;
+
+      await db.insert(knowledgeChunks).values({
+        id: chunkId,
+        organizationId: params.organizationId,
+        sourceType: params.sourceType,
+        sourceId: params.sourceId,
+        versionId: params.versionId,
+        versionNumber: params.versionNumber,
+        departmentId: params.departmentId,
+        category: params.category,
+        title: params.title,
+        sectionHeading: chunk.sectionHeading,
+        pageNumber: chunk.pageNumber,
+        chunkIndex: chunk.chunkIndex,
+        content: chunk.content,
+        contentHash: chunk.contentHash,
+        approvalStatus: params.approvalStatus,
+        visibilityScope,
+        embeddingModelVersion: vec && embeddings ? embeddings.modelName : null,
+        indexedAt: new Date(nowIso),
+        isActive: true,
+        metadataJson: { sourceType: params.sourceType },
+      });
+
+      if (vec && vectorStore) {
+        pointsToUpsert.push({
+          id: chunkId,
+          vector: vec,
+          payload: {
+            organizationId: params.organizationId,
+            documentId: params.sourceId,
+            documentVersionId: params.versionId,
+            chunkId,
+            sourceType: params.sourceType,
+            documentTitle: params.title,
+            documentCategory: params.category,
+            sectionTitle: chunk.sectionHeading,
+            pageNumber: chunk.pageNumber,
+            versionNumber: params.versionNumber,
+            approvalStatus: params.approvalStatus,
+            visibilityScope,
+            departmentId: params.departmentId,
+            contentHash: chunk.contentHash,
+            embeddingModelVersion: embeddings?.modelName ?? 'gemini-embedding-2',
+            indexedAt: nowIso,
+            isActive: true,
+            content: chunk.content,
+          },
+        });
+      }
+    }
+
+    if (vectorStore && pointsToUpsert.length > 0) {
+      await vectorStore.upsertChunksBatch(pointsToUpsert);
+    }
+
+    await upsertIndexingState(db, {
+      organizationId: params.organizationId,
+      sourceType: params.sourceType,
+      sourceId: params.sourceId,
+      versionId: params.versionId,
+      status: 'indexed',
+      indexedChunkCount: chunks.length,
+      embeddedChunkCount: embeddedCount,
+    });
+
+    if (outboxId) {
+      await db
+        .update(vectorSyncOutbox)
+        .set({ status: 'completed', processedAt: new Date() })
+        .where(eq(vectorSyncOutbox.id, outboxId));
+    }
+
+    return {
+      status: 'indexed',
+      indexedChunkCount: chunks.length,
+      embeddedChunkCount: embeddedCount,
+    };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Indexing failed.';
+    await upsertIndexingState(db, {
+      organizationId: params.organizationId,
+      sourceType: params.sourceType,
+      sourceId: params.sourceId,
+      versionId: params.versionId,
+      status: 'failed',
+      indexedChunkCount: 0,
+      embeddedChunkCount: 0,
+      lastError: message,
+    });
+    if (outboxId) {
+      await db
+        .update(vectorSyncOutbox)
+        .set({ status: 'failed', attempts: 1, lastError: message })
+        .where(eq(vectorSyncOutbox.id, outboxId));
+    }
+    return { status: 'failed', indexedChunkCount: 0, embeddedChunkCount: 0, error: message };
+  }
+}
+
+export function indexDocumentVersion(
+  db: MeeroDatabase,
+  embeddings: EmbeddingsAdapter | undefined,
+  vectorStore: VectorStoreAdapter | undefined,
   params: {
     organizationId: string;
     documentId: string;
@@ -102,49 +392,25 @@ export async function indexDocumentVersion(
     title: string;
     extractedText: string;
   },
-): Promise<{ indexedChunks: number; embeddedChunks: number }> {
-  await deactivateKnowledgeSource(db, params.organizationId, 'document', params.documentId);
-  const chunks = chunkDocumentText(params.extractedText);
-  if (chunks.length === 0) return { indexedChunks: 0, embeddedChunks: 0 };
-
-  const embedInputs = chunks.map(
-    (c) => `${params.title}\n${c.sectionHeading ?? ''}\n${c.content}`,
-  );
-  const vectors = await tryEmbedBatch(embeddings, embedInputs);
-  let embeddedChunks = 0;
-
-  for (let i = 0; i < chunks.length; i++) {
-    const chunk = chunks[i];
-    if (!chunk) continue;
-    const vec = vectors[i] ?? null;
-    if (vec) embeddedChunks++;
-
-    await db.insert(knowledgeChunks).values({
-      organizationId: params.organizationId,
-      sourceType: 'document',
-      sourceId: params.documentId,
-      versionId: params.versionId,
-      versionNumber: params.versionNumber,
-      departmentId: params.departmentId,
-      category: params.category,
-      title: params.title,
-      sectionHeading: chunk.sectionHeading,
-      pageNumber: chunk.pageNumber,
-      chunkIndex: chunk.chunkIndex,
-      content: chunk.content,
-      contentHash: chunk.contentHash,
-      embedding: vec,
-      isActive: true,
-      metadataJson: { sourceType: 'document' },
-    });
-  }
-
-  return { indexedChunks: chunks.length, embeddedChunks };
+): Promise<IndexingResult> {
+  return indexSourceVersion(db, embeddings, vectorStore, {
+    organizationId: params.organizationId,
+    sourceType: 'document',
+    sourceId: params.documentId,
+    versionId: params.versionId,
+    versionNumber: params.versionNumber,
+    departmentId: params.departmentId,
+    category: params.category,
+    title: params.title,
+    text: params.extractedText,
+    approvalStatus: 'approved',
+  });
 }
 
-export async function indexPolicyVersion(
+export function indexPolicyVersion(
   db: MeeroDatabase,
   embeddings: EmbeddingsAdapter | undefined,
+  vectorStore: VectorStoreAdapter | undefined,
   params: {
     organizationId: string;
     policyId: string;
@@ -157,9 +423,7 @@ export async function indexPolicyVersion(
     contentMarkdown: string;
     rulesJson: Record<string, unknown>;
   },
-): Promise<{ indexedChunks: number; embeddedChunks: number }> {
-  await deactivateKnowledgeSource(db, params.organizationId, 'policy', params.policyId);
-
+): Promise<IndexingResult> {
   const rulesSummary = [
     '## Structured Policy Rules',
     typeof params.rulesJson.maxAutoApproveMinor === 'number'
@@ -175,50 +439,31 @@ export async function indexPolicyVersion(
     .filter(Boolean)
     .join('\n');
 
-  const fullText = `${params.policyCode} — ${params.title}\n\n${params.contentMarkdown}\n\n${rulesSummary}`;
-  const chunks = chunkDocumentText(fullText);
-  if (chunks.length === 0) return { indexedChunks: 0, embeddedChunks: 0 };
-
-  const embedInputs = chunks.map(
-    (c) => `${params.policyCode} ${params.title}\n${c.sectionHeading ?? ''}\n${c.content}`,
-  );
-  const vectors = await tryEmbedBatch(embeddings, embedInputs);
-  let embeddedChunks = 0;
-
-  for (let i = 0; i < chunks.length; i++) {
-    const chunk = chunks[i];
-    if (!chunk) continue;
-    const vec = vectors[i] ?? null;
-    if (vec) embeddedChunks++;
-
-    await db.insert(knowledgeChunks).values({
-      organizationId: params.organizationId,
-      sourceType: 'policy',
-      sourceId: params.policyId,
-      versionId: params.versionId,
-      versionNumber: params.versionNumber,
-      departmentId: params.departmentId,
-      category: params.category,
-      title: `${params.policyCode} — ${params.title}`,
-      sectionHeading: chunk.sectionHeading,
-      pageNumber: chunk.pageNumber,
-      chunkIndex: chunk.chunkIndex,
-      content: chunk.content,
-      contentHash: chunk.contentHash,
-      embedding: vec,
-      isActive: true,
-      metadataJson: { sourceType: 'policy', policyCode: params.policyCode },
-    });
-  }
-
-  return { indexedChunks: chunks.length, embeddedChunks };
+  return indexSourceVersion(db, embeddings, vectorStore, {
+    organizationId: params.organizationId,
+    sourceType: 'policy',
+    sourceId: params.policyId,
+    versionId: params.versionId,
+    versionNumber: params.versionNumber,
+    departmentId: params.departmentId,
+    category: params.category,
+    title: `${params.policyCode} — ${params.title}`,
+    text: `${params.policyCode} — ${params.title}\n\n${params.contentMarkdown}\n\n${rulesSummary}`,
+    approvalStatus: 'active',
+  });
 }
 
 export async function reindexOrganizationKnowledge(
   db: MeeroDatabase,
   embeddings: EmbeddingsAdapter | undefined,
+  vectorStore: VectorStoreAdapter | undefined,
   organizationId: string,
-): Promise<{ documentsIndexed: number; policiesIndexed: number; totalChunks: number; embeddedChunks: number }> {
+): Promise<{
+  documentsIndexed: number;
+  policiesIndexed: number;
+  totalChunks: number;
+  embeddedChunks: number;
+}> {
   let documentsIndexed = 0;
   let policiesIndexed = 0;
   let totalChunks = 0;
@@ -237,7 +482,7 @@ export async function reindexOrganizationKnowledge(
       .where(eq(documentVersions.id, doc.currentVersionId))
       .limit(1);
     if (!ver || !ver.extractedText.trim()) continue;
-    const res = await indexDocumentVersion(db, embeddings, {
+    const res = await indexDocumentVersion(db, embeddings, vectorStore, {
       organizationId,
       documentId: doc.id,
       versionId: ver.id,
@@ -248,8 +493,8 @@ export async function reindexOrganizationKnowledge(
       extractedText: ver.extractedText,
     });
     documentsIndexed++;
-    totalChunks += res.indexedChunks;
-    embeddedChunks += res.embeddedChunks;
+    totalChunks += res.indexedChunkCount;
+    embeddedChunks += res.embeddedChunkCount;
   }
 
   const pols = await db
@@ -265,7 +510,7 @@ export async function reindexOrganizationKnowledge(
       .where(eq(policyVersions.id, pol.activeVersionId))
       .limit(1);
     if (!ver) continue;
-    const res = await indexPolicyVersion(db, embeddings, {
+    const res = await indexPolicyVersion(db, embeddings, vectorStore, {
       organizationId,
       policyId: pol.id,
       versionId: ver.id,
@@ -278,8 +523,8 @@ export async function reindexOrganizationKnowledge(
       rulesJson: ver.rulesJson,
     });
     policiesIndexed++;
-    totalChunks += res.indexedChunks;
-    embeddedChunks += res.embeddedChunks;
+    totalChunks += res.indexedChunkCount;
+    embeddedChunks += res.embeddedChunkCount;
   }
 
   return { documentsIndexed, policiesIndexed, totalChunks, embeddedChunks };
@@ -290,7 +535,7 @@ function detectNumericConflicts(citations: KnowledgeCitation[]): KnowledgeConfli
   const sourceThresholds = new Map<string, { citation: KnowledgeCitation; amounts: Set<string> }>();
 
   for (const cit of citations) {
-    const matches = cit.snippet.match(/\$\s?\d+(?:,\d{3})*(?:\.\d{2})?/g) ?? [];
+    const matches = cit.snippet.match(/(\$|₹)\s?\d+(?:,\d{3})*(?:\.\d{2})?/g) ?? [];
     if (matches.length === 0) continue;
     const key = `${cit.sourceType}:${cit.sourceId}`;
     const existing = sourceThresholds.get(key) ?? { citation: cit, amounts: new Set<string>() };
@@ -300,163 +545,177 @@ function detectNumericConflicts(citations: KnowledgeCitation[]): KnowledgeConfli
 
   const entries = Array.from(sourceThresholds.values());
   if (entries.length < 2) return null;
-
   const first = entries[0];
   const second = entries[1];
   if (!first || !second) return null;
-
-  const firstSameCategory = first.citation.category && first.citation.category === second.citation.category;
-  if (!firstSameCategory) return null;
+  if (!first.citation.category || first.citation.category !== second.citation.category) return null;
 
   const overlap = Array.from(first.amounts).some((a) => second.amounts.has(a));
   if (!overlap && first.amounts.size > 0 && second.amounts.size > 0) {
     return {
-      summary: `Potential policy threshold conflict detected between "${first.citation.title}" (${Array.from(first.amounts).join(', ')}) and "${second.citation.title}" (${Array.from(second.amounts).join(', ')}). Confirm with a Policy Manager before acting.`,
+      summary: `Potential threshold conflict between "${first.citation.title}" (${Array.from(first.amounts).join(', ')}) and "${second.citation.title}" (${Array.from(second.amounts).join(', ')}). Confirm with a Policy Manager.`,
       citations: [first.citation, second.citation],
     };
   }
-
   return null;
 }
 
+/**
+ * Retrieves relevant chunks from Qdrant (with mandatory orgId filter),
+ * REVALIDATES every hit against authoritative PostgreSQL tables,
+ * and falls back cleanly to Postgres keyword matching if Qdrant/embeddings are unavailable.
+ */
 export async function retrieveKnowledge(
   db: MeeroDatabase,
   embeddings: EmbeddingsAdapter | undefined,
+  vectorStore: VectorStoreAdapter | undefined,
   params: KnowledgeRetrievalParams,
 ): Promise<KnowledgeRetrievalResult> {
   const topK = params.topK ?? 6;
-  const minSimilarity = params.minSimilarity ?? 0.35;
-  const restrictDept = !ADMIN_ALL_DEPT_ROLES.has(params.actorRole);
+  const allowAllDepts = ADMIN_ALL_DEPT_ROLES.has(params.actorRole);
 
-  const deptFilter = restrictDept
-    ? params.actorDepartmentId
-      ? sql`AND (department_id IS NULL OR department_id = ${params.actorDepartmentId}::uuid)`
-      : sql`AND department_id IS NULL`
-    : sql``;
+  let qdrantHits: Array<{
+    chunkId: string;
+    sourceType: 'document' | 'policy';
+    sourceId: string;
+    versionId: string;
+    score: number;
+  }> = [];
 
-  // 1. Attempt semantic vector search via pgvector cosine similarity
-  let vectorRows: RawChunkRow[] = [];
-  let queryVec: number[] | null = null;
-  if (embeddings && embeddings.enabled) {
+  if (vectorStore && embeddings && embeddings.enabled) {
     try {
-      queryVec = await embeddings.embedText(params.query);
+      const qVec = await embeddings.embedText(params.query);
+      const rawHits = await vectorStore.searchSemantic({
+        organizationId: params.organizationId,
+        queryVector: qVec,
+        topK: topK * 2,
+        minScore: params.minSimilarity ?? 0.35,
+        includeHistorical: Boolean(params.includeHistorical),
+        allowAllDepartments: allowAllDepts,
+        allowedDepartmentId: params.actorDepartmentId ?? null,
+      });
+      qdrantHits = rawHits.map((h) => ({
+        chunkId: h.payload.chunkId,
+        sourceType: h.payload.sourceType,
+        sourceId: h.payload.documentId,
+        versionId: h.payload.documentVersionId,
+        score: h.score,
+      }));
     } catch {
-      queryVec = null;
+      qdrantHits = [];
     }
   }
 
-  if (queryVec && queryVec.length > 0) {
-    const vecLiteral = `[${queryVec.join(',')}]`;
-    const res = await db.execute(sql`
-      SELECT
-        id, source_type, source_id, version_id, version_number, category,
-        title, section_heading, page_number, content,
-        (1 - (embedding <=> ${vecLiteral}::vector))::float8 AS score
-      FROM knowledge_chunks
-      WHERE organization_id = ${params.organizationId}::uuid
-        AND is_active = true
-        AND embedding IS NOT NULL
-        ${deptFilter}
-        AND (1 - (embedding <=> ${vecLiteral}::vector)) >= ${minSimilarity}
-      ORDER BY embedding <=> ${vecLiteral}::vector ASC
-      LIMIT ${topK * 2}
-    `);
-    vectorRows = (res.rows ?? []) as unknown as RawChunkRow[];
-  }
+  // Revalidate Qdrant hits against authoritative PostgreSQL rows
+  const citations: KnowledgeCitation[] = [];
+  if (qdrantHits.length > 0) {
+    const chunkIds = qdrantHits.map((h) => h.chunkId);
+    const dbChunks = await db
+      .select()
+      .from(knowledgeChunks)
+      .where(
+        and(
+          eq(knowledgeChunks.organizationId, params.organizationId),
+          inArray(knowledgeChunks.id, chunkIds),
+          ...(params.includeHistorical ? [] : [eq(knowledgeChunks.isActive, true)]),
+        ),
+      );
 
-  // 2. Always run keyword full-text search (tsvector GIN)
-  const ftsRes = await db.execute(sql`
-    SELECT
-      id, source_type, source_id, version_id, version_number, category,
-      title, section_heading, page_number, content,
-      ts_rank_cd(
-        to_tsvector('english', title || ' ' || coalesce(section_heading, '') || ' ' || content),
-        websearch_to_tsquery('english', ${params.query})
-      )::float8 AS score
-    FROM knowledge_chunks
-    WHERE organization_id = ${params.organizationId}::uuid
-      AND is_active = true
-      ${deptFilter}
-      AND to_tsvector('english', title || ' ' || coalesce(section_heading, '') || ' ' || content)
-          @@ websearch_to_tsquery('english', ${params.query})
-    ORDER BY score DESC
-    LIMIT ${topK * 2}
-  `);
-  const ftsRows = (ftsRes.rows ?? []) as unknown as RawChunkRow[];
-
-  // 3. Fallback ILIKE match for short/exact codes (e.g. POL-EXP-001) if FTS returned nothing
-  let fallbackRows: RawChunkRow[] = [];
-  if (vectorRows.length === 0 && ftsRows.length === 0) {
-    const likePattern = `%${params.query.replace(/[%_]/g, '').trim()}%`;
-    if (likePattern.length >= 4) {
-      const fbRes = await db.execute(sql`
-        SELECT
-          id, source_type, source_id, version_id, version_number, category,
-          title, section_heading, page_number, content,
-          0.25::float8 AS score
-        FROM knowledge_chunks
-        WHERE organization_id = ${params.organizationId}::uuid
-          AND is_active = true
-          ${deptFilter}
-          AND (title ILIKE ${likePattern} OR content ILIKE ${likePattern})
-        LIMIT ${topK}
-      `);
-      fallbackRows = (fbRes.rows ?? []) as unknown as RawChunkRow[];
+    for (const hit of qdrantHits) {
+      const row = dbChunks.find((c) => c.id === hit.chunkId);
+      if (!row) continue;
+      if (!allowAllDepts && row.visibilityScope === 'department' && row.departmentId !== params.actorDepartmentId) {
+        continue;
+      }
+      citations.push({
+        chunkId: row.id,
+        sourceType: row.sourceType === 'policy' ? 'policy' : 'document',
+        sourceId: row.sourceId,
+        versionId: row.versionId,
+        versionNumber: row.versionNumber,
+        title: row.title,
+        category: row.category,
+        ...(row.sectionHeading ? { sectionHeading: row.sectionHeading } : {}),
+        ...(row.pageNumber ? { pageNumber: row.pageNumber } : {}),
+        approvalStatus: row.approvalStatus,
+        isHistorical: !row.isActive,
+        snippet: row.content.slice(0, 600),
+        score: Number(hit.score.toFixed(4)),
+        matchType: 'semantic',
+      });
     }
   }
 
-  // 4. Reciprocal Rank Fusion (RRF)
-  const fused = new Map<
-    string,
-    { row: RawChunkRow; rrfScore: number; inVec: boolean; inFts: boolean }
-  >();
-  const K = 60;
+  // PostgreSQL keyword fallback / hybrid enrichment
+  if (citations.length < topK) {
+    const allActive = await db
+      .select()
+      .from(knowledgeChunks)
+      .where(
+        and(
+          eq(knowledgeChunks.organizationId, params.organizationId),
+          ...(params.includeHistorical ? [] : [eq(knowledgeChunks.isActive, true)]),
+        ),
+      )
+      .orderBy(desc(knowledgeChunks.createdAt))
+      .limit(100);
 
-  vectorRows.forEach((row, idx) => {
-    const existing = fused.get(row.id);
-    if (existing) {
-      existing.rrfScore += 1 / (K + idx + 1);
-      existing.inVec = true;
-    } else {
-      fused.set(row.id, { row, rrfScore: 1 / (K + idx + 1), inVec: true, inFts: false });
+    const terms = params.query
+      .toLowerCase()
+      .split(/\W+/)
+      .filter((t) => t.length >= 3);
+
+    const existingIds = new Set(citations.map((c) => c.chunkId));
+    const scored = allActive
+      .filter((r) => !existingIds.has(r.id))
+      .filter(
+        (r) =>
+          allowAllDepts ||
+          r.visibilityScope === 'org' ||
+          r.departmentId === params.actorDepartmentId,
+      )
+      .map((r) => {
+        const hay = `${r.title} ${r.sectionHeading ?? ''} ${r.content}`.toLowerCase();
+        const hits = terms.filter((t) => hay.includes(t)).length;
+        return { row: r, score: terms.length > 0 ? hits / terms.length : 0 };
+      })
+      .filter((s) => s.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, topK - citations.length);
+
+    for (const s of scored) {
+      citations.push({
+        chunkId: s.row.id,
+        sourceType: s.row.sourceType === 'policy' ? 'policy' : 'document',
+        sourceId: s.row.sourceId,
+        versionId: s.row.versionId,
+        versionNumber: s.row.versionNumber,
+        title: s.row.title,
+        category: s.row.category,
+        ...(s.row.sectionHeading ? { sectionHeading: s.row.sectionHeading } : {}),
+        ...(s.row.pageNumber ? { pageNumber: s.row.pageNumber } : {}),
+        approvalStatus: s.row.approvalStatus,
+        isHistorical: !s.row.isActive,
+        snippet: s.row.content.slice(0, 600),
+        score: Number(s.score.toFixed(4)),
+        matchType: 'keyword',
+      });
     }
-  });
+  }
 
-  [...ftsRows, ...fallbackRows].forEach((row, idx) => {
-    const existing = fused.get(row.id);
-    if (existing) {
-      existing.rrfScore += 1 / (K + idx + 1);
-      existing.inFts = true;
-    } else {
-      fused.set(row.id, { row, rrfScore: 1 / (K + idx + 1), inVec: false, inFts: true });
-    }
-  });
-
-  const ranked = Array.from(fused.values())
-    .sort((a, b) => b.rrfScore - a.rrfScore)
-    .slice(0, topK);
-
-  const citations: KnowledgeCitation[] = ranked.map((entry) => ({
-    chunkId: entry.row.id,
-    sourceType: entry.row.source_type === 'policy' ? 'policy' : 'document',
-    sourceId: entry.row.source_id,
-    versionId: entry.row.version_id,
-    versionNumber: entry.row.version_number,
-    title: entry.row.title,
-    category: entry.row.category,
-    ...(entry.row.section_heading ? { sectionHeading: entry.row.section_heading } : {}),
-    ...(entry.row.page_number ? { pageNumber: entry.row.page_number } : {}),
-    snippet: entry.row.content.slice(0, 600),
-    score: Number(entry.rrfScore.toFixed(4)),
-    matchType:
-      entry.inVec && entry.inFts ? 'hybrid' : entry.inVec ? 'semantic' : 'keyword',
-  }));
-
+  const hasSemantic = citations.some((c) => c.matchType === 'semantic');
+  const hasKeyword = citations.some((c) => c.matchType === 'keyword');
   const retrievalMode: KnowledgeRetrievalMode =
-    citations.length === 0 ? 'none' : vectorRows.length > 0 ? 'hybrid' : 'keyword_only';
+    citations.length === 0
+      ? 'none'
+      : hasSemantic && hasKeyword
+        ? 'qdrant_hybrid'
+        : hasSemantic
+          ? 'qdrant_semantic'
+          : 'postgres_keyword';
 
   return {
-    citations,
+    citations: citations.slice(0, topK),
     conflict: detectNumericConflicts(citations),
     retrievalMode,
   };

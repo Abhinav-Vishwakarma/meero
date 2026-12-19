@@ -257,7 +257,7 @@ export function registerPolicyRoutes(app: MeeroFastifyApp, deps: AppDependencies
         .where(eq(policies.id, pol.id))
         .returning();
 
-      await indexPolicyVersion(db, deps.embeddings, {
+      await indexPolicyVersion(db, deps.embeddings, deps.vectorStore, {
         organizationId: actor.organizationId,
         policyId: pol.id,
         versionId: latest.id,
@@ -315,9 +315,13 @@ export function registerPolicyRoutes(app: MeeroFastifyApp, deps: AppDependencies
         .where(and(eq(policies.id, req.params.id), eq(policies.organizationId, actor.organizationId)))
         .returning();
       if (!updated) throw new ApiHttpError(404, 'NOT_FOUND', 'Policy not found.');
-      await deactivateKnowledgeSource(db, actor.organizationId, 'policy', updated.id).catch(
-        () => undefined,
-      );
+      await deactivateKnowledgeSource(
+        db,
+        deps.vectorStore,
+        actor.organizationId,
+        'policy',
+        updated.id,
+      ).catch(() => undefined);
 
       await recordAuditEvent(db, {
         organizationId: actor.organizationId,

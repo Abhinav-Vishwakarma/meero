@@ -10,11 +10,13 @@ import type { RunEventHub } from '@meero/events';
 import type { VerifiedClerkIdentity } from '@meero/identity';
 import type { ConversationalResponder, EmbeddingsAdapter } from '@meero/model-gateway';
 import type { Logger, MetricsCollector, ModelUsageRecord } from '@meero/observability';
+import type { VectorStoreAdapter } from '@meero/vector-store';
 import type { ManagedStorageService } from './lib/storage-service.js';
 
 export interface ReadinessProbeResult {
   db: 'ok' | 'degraded';
   cache: 'ok' | 'degraded';
+  qdrant?: 'ok' | 'degraded' | 'disabled';
 }
 
 export interface RateLimiter {
@@ -59,6 +61,7 @@ export interface AppDependencies {
   enableDemoWorkspace?: boolean;
   demoOrgSlug?: string;
   embeddings?: EmbeddingsAdapter;
+  vectorStore?: VectorStoreAdapter;
   chatResponder?: ConversationalResponder;
   ragTopK?: number;
   ragMinSimilarity?: number;

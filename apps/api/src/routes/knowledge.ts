@@ -8,6 +8,7 @@ import type { AppDependencies } from '../types.js';
 const SearchQuerySchema = z.object({
   q: z.string().min(1).max(1000),
   topK: z.coerce.number().int().min(1).max(20).optional(),
+  includeHistorical: z.coerce.boolean().optional(),
 });
 
 export function registerKnowledgeRoutes(app: MeeroFastifyApp, deps: AppDependencies): void {
@@ -17,13 +18,14 @@ export function registerKnowledgeRoutes(app: MeeroFastifyApp, deps: AppDependenc
     const db = requireDatabase(deps.db);
     const parsed = SearchQuerySchema.parse(req.query);
 
-    return retrieveKnowledge(db, deps.embeddings, {
+    return retrieveKnowledge(db, deps.embeddings, deps.vectorStore, {
       organizationId: actor.organizationId,
       query: parsed.q,
       actorRole: actor.role,
       ...(actor.departmentId ? { actorDepartmentId: actor.departmentId } : {}),
       topK: parsed.topK ?? deps.ragTopK ?? 6,
       minSimilarity: deps.ragMinSimilarity ?? 0.35,
+      includeHistorical: Boolean(parsed.includeHistorical),
     });
   });
 
@@ -32,9 +34,16 @@ export function registerKnowledgeRoutes(app: MeeroFastifyApp, deps: AppDependenc
     enforcePermission(actor, 'policy:publish', actor.organizationId, actor.isDemoOrg);
     const db = requireDatabase(deps.db);
 
-    const result = await reindexOrganizationKnowledge(db, deps.embeddings, actor.organizationId);
+    const result = await reindexOrganizationKnowledge(
+      db,
+      deps.embeddings,
+      deps.vectorStore,
+      actor.organizationId,
+    );
     return {
       ok: true,
+      vectorStore: deps.vectorStore ? 'qdrant' : 'disabled',
+      collection: deps.vectorStore?.collectionName ?? null,
       embeddingsEnabled: Boolean(deps.embeddings?.enabled),
       embeddingModel: deps.embeddings?.modelName ?? null,
       ...result,

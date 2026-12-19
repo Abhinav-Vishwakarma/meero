@@ -284,3 +284,18 @@ This file is a genuine, chronological record of AI-assisted development for **Me
 - **Tests and Actual Results:**
   - `check:boundaries` (`14` pkgs, `0` cycles), `check:docs` (`316` files, `0` legacy refs), `typecheck` (`26/26`), `lint` (`0` errors, `0` warnings), `test` (`14/14` incl. `chunker.test.ts`, `intent-router.test.ts`, `embeddings-adapter.test.ts`), `build` (`14/14`, Next.js `40/40` pages) all **PASSED**.
 - **Known Limitations:** Recreating the local Postgres container with `pgvector/pgvector:pg16`, applying `0002_knowledge_pgvector.sql`, and running `POST /api/v1/knowledge/reindex` remain pending user execution in Docker.
+
+
+---
+
+## Entry 017 — Qdrant-Based Organizational Knowledge & RAG (`MEERO-021`)
+
+- **Date:** 2026-12-19
+- **Task:** `MEERO-021` (`VERIFIED`)
+- **Prompt / Instruction Summary:** Replace `pgvector` with Qdrant (`@meero/vector-store` via `@qdrant/js-client-rest`), keep PostgreSQL purely relational with transactional outbox sync, add 13-field Qdrant payload + indexes, 9-intent router, PG revalidation before RAG context, UI indexing status/reindex controls, and 8-question live acceptance script.
+- **Problems Discovered & Fixed:**
+  - `@qdrant/js-client-rest` v1.17+ uses `client.query()` (modern Query API) rather than deprecated `.search()`; updated `qdrant-adapter.ts` cleanly.
+  - Removed deprecated `0002_knowledge_pgvector.sql` and restored `postgres:16-alpine` in `docker-compose.yml`.
+- **Tests and Actual Results:**
+  - `db:generate` + `db:migrate` (31 purely relational tables), `check:boundaries` (`15` pkgs, `0` cycles), `check:docs` (`322` files, `0` legacy refs), `typecheck` (`15/15`), `lint` (`0` errors, `0` warnings), `test` (`15/15`), `build` (`15/15`, Next.js `40/40` pages) all **PASSED**.
+- **Known Limitations:** Live Qdrant container startup (`docker compose up -d qdrant`) and live execution of `scripts/verify-qdrant-rag-live.mjs` are pending user run.

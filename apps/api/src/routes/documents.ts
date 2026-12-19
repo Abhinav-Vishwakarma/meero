@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { and, companyDocuments, desc, documentVersions, eq } from '@meero/database';
+import { and, companyDocuments, desc, documentIndexingState, documentVersions, eq } from '@meero/database';
 import {
   buildTenantObjectKey,
   sanitizeFilename,
@@ -37,6 +37,11 @@ export function registerDocumentRoutes(app: MeeroFastifyApp, deps: AppDependenci
         .where(eq(documentVersions.organizationId, actor.organizationId))
         .orderBy(desc(documentVersions.versionNumber));
 
+      const indexingStates = await db
+        .select()
+        .from(documentIndexingState)
+        .where(eq(documentIndexingState.organizationId, actor.organizationId));
+
       const q = req.query.q?.trim().toLowerCase() ?? '';
       const filtered = docs
         .filter((d) => (!req.query.category ? true : d.category === req.query.category))
@@ -46,6 +51,8 @@ export function registerDocumentRoutes(app: MeeroFastifyApp, deps: AppDependenci
           ...d,
           currentVersion: versions.find((v) => v.id === d.currentVersionId) ?? null,
           versionCount: versions.filter((v) => v.documentId === d.id).length,
+          indexingState:
+            indexingStates.find((s) => s.sourceType === 'document' && s.sourceId === d.id) ?? null,
         }));
 
       return { items: filtered };
@@ -304,7 +311,7 @@ export function registerDocumentRoutes(app: MeeroFastifyApp, deps: AppDependenci
           .where(eq(documentVersions.id, updated.currentVersionId))
           .limit(1);
         if (ver && ver.extractedText.trim()) {
-          await indexDocumentVersion(db, deps.embeddings, {
+          await indexDocumentVersion(db, deps.embeddings, deps.vectorStore, {
             organizationId: actor.organizationId,
             documentId: updated.id,
             versionId: ver.id,
@@ -357,9 +364,13 @@ export function registerDocumentRoutes(app: MeeroFastifyApp, deps: AppDependenci
         )
         .returning();
       if (!updated) throw new ApiHttpError(404, 'NOT_FOUND', 'Document not found.');
-      await deactivateKnowledgeSource(db, actor.organizationId, 'document', updated.id).catch(
-        () => undefined,
-      );
+      await deactivateKnowledgeSource(
+        db,
+        deps.vectorStore,
+        actor.organizationId,
+        'document',
+        updated.id,
+      ).catch(() => undefined);
       return updated;
     },
   );
@@ -409,6 +420,56 @@ export function registerDocumentRoutes(app: MeeroFastifyApp, deps: AppDependenci
         .returning();
 
       return updated;
+    },
+  );
+
+  app.post<{ Params: { id: string } }>(
+    '/api/v1/documents/:id/reindex',
+    { schema: { tags: ['documents'] } },
+    async (req) => {
+      const actor = await authenticateRequest(req, deps);
+      enforcePermission(actor, 'policy:publish', actor.organizationId, actor.isDemoOrg);
+      if (!isUuid(req.params.id)) throw new ApiHttpError(400, 'VALIDATION_ERROR', 'Invalid document ID.');
+      const db = requireDatabase(deps.db);
+
+      const [doc] = await db
+        .select()
+        .from(companyDocuments)
+        .where(
+          and(
+            eq(companyDocuments.id, req.params.id),
+            eq(companyDocuments.organizationId, actor.organizationId),
+          ),
+        )
+        .limit(1);
+      if (!doc || !doc.currentVersionId) throw new ApiHttpError(404, 'NOT_FOUND', 'Document not found.');
+      if (doc.status !== 'approved') {
+        throw new ApiHttpError(
+          400,
+          'VALIDATION_ERROR',
+          'Only approved company documents can be indexed as authoritative knowledge.',
+        );
+      }
+
+      const [ver] = await db
+        .select()
+        .from(documentVersions)
+        .where(eq(documentVersions.id, doc.currentVersionId))
+        .limit(1);
+      if (!ver || !ver.extractedText.trim()) {
+        throw new ApiHttpError(400, 'VALIDATION_ERROR', 'Document has no extracted text to index.');
+      }
+
+      return indexDocumentVersion(db, deps.embeddings, deps.vectorStore, {
+        organizationId: actor.organizationId,
+        documentId: doc.id,
+        versionId: ver.id,
+        versionNumber: ver.versionNumber,
+        departmentId: doc.departmentId,
+        category: doc.category,
+        title: doc.title,
+        extractedText: ver.extractedText,
+      });
     },
   );
 }

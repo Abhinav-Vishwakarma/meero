@@ -1,40 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { classifyAssistantIntent } from './intent-router.js';
 
-describe('classifyAssistantIntent', () => {
-  it('routes policy questions to knowledge_qa (NOT decision_evaluation)', () => {
+describe('classifyAssistantIntent (9 intents)', () => {
+  it.each([
+    ['Tell me about our company policies.', false, 'POLICY_QUERY'],
+    ['What is our reimbursement limit?', false, 'POLICY_QUERY'],
+    ['Explain the leave policy.', false, 'POLICY_QUERY'],
+    ['Who can approve my expenses?', false, 'POLICY_QUERY'],
+    ['Summarize the employee handbook.', false, 'DOCUMENT_SUMMARY'],
+    ['Show me the source of that policy.', true, 'FOLLOW_UP'],
+    ['What changed between two policy versions?', false, 'POLICY_COMPARISON'],
+    ['Am I eligible for reimbursement of ₹5,000?', false, 'DECISION_REQUEST'],
+    ['What is the status of my request?', false, 'REQUEST_STATUS'],
+    ['Hello!', false, 'GENERAL_CONVERSATION'],
+  ])('classifies "%s" -> %s', (message, hasPriorHistory, expected) => {
     const res = classifyAssistantIntent({
-      message: 'What is our auto-approve expense limit and receipt requirement?',
+      message,
       hasAttachments: false,
-      hasPriorHistory: false,
+      hasPriorHistory,
     });
-    expect(res.intent).toBe('knowledge_qa');
-  });
-
-  it('routes explicit reimbursement requests with amount to decision_evaluation', () => {
-    const res = classifyAssistantIntent({
-      message: 'Please reimburse my $185.00 rail ticket for the client visit.',
-      hasAttachments: false,
-      hasPriorHistory: false,
-    });
-    expect(res.intent).toBe('decision_evaluation');
-  });
-
-  it('routes greetings to general_conversation', () => {
-    const res = classifyAssistantIntent({
-      message: 'Hello!',
-      hasAttachments: false,
-      hasPriorHistory: false,
-    });
-    expect(res.intent).toBe('general_conversation');
-  });
-
-  it('routes short contextual questions to follow_up when history exists', () => {
-    const res = classifyAssistantIntent({
-      message: 'Does it require a receipt?',
-      hasAttachments: false,
-      hasPriorHistory: true,
-    });
-    expect(res.intent).toBe('follow_up');
+    expect(res.intent).toBe(expected);
   });
 });

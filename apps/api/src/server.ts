@@ -14,6 +14,7 @@ import {
 } from '@meero/model-gateway';
 import { createLogger, MetricsCollector } from '@meero/observability';
 import { createBlompStorageAdapter, createLocalDevStorageAdapter } from '@meero/storage';
+import { createQdrantVectorStore } from '@meero/vector-store';
 import { buildApp } from './app.js';
 import { createManagedStorageService } from './lib/storage-service.js';
 import { resolveDbClerkActor } from './plugins/auth.js';
@@ -97,6 +98,16 @@ async function start() {
     onUsage: (u) => metrics.recordModelUsage(u),
   });
 
+  const vectorStore = env.ENABLE_QDRANT
+    ? createQdrantVectorStore({
+        url: env.QDRANT_URL,
+        collectionName: env.QDRANT_COLLECTION,
+        dimensions: env.EMBEDDING_DIMENSIONS,
+        timeoutMs: env.QDRANT_TIMEOUT_MS,
+        ...(env.QDRANT_API_KEY ? { apiKey: env.QDRANT_API_KEY } : {}),
+      })
+    : undefined;
+
   const app = await buildApp({
     logger,
     metrics,
@@ -108,6 +119,7 @@ async function start() {
     cache,
     storage,
     embeddings,
+    ...(vectorStore ? { vectorStore } : {}),
     chatResponder,
     ragTopK: env.RAG_TOP_K,
     ragMinSimilarity: env.RAG_MIN_SIMILARITY,
@@ -150,7 +162,10 @@ async function start() {
       } catch {
         cacheStatus = 'degraded';
       }
-      return { db: dbStatus, cache: cacheStatus };
+      const qdrantStatus: 'ok' | 'degraded' | 'disabled' = vectorStore
+        ? await vectorStore.healthCheck()
+        : 'disabled';
+      return { db: dbStatus, cache: cacheStatus, qdrant: qdrantStatus };
     },
   });
 

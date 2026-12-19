@@ -4,6 +4,26 @@ Newest entry on top. Keep concise, factual, and grounded in actual executed chec
 
 ---
 
+## Handoff 017 — Qdrant-Based Organizational Knowledge & RAG (`MEERO-021`)
+
+- **Date:** 2026-12-19
+- **Previous Agent Attempted:** Replace `pgvector` draft with dedicated Qdrant vector database (`@meero/vector-store` using `@qdrant/js-client-rest`), pure relational outbox tables in PostgreSQL, 9-intent router, PG revalidation, and UI indexing controls.
+- **Actually Changed:**
+  - `docker-compose.yml` — restored `postgres:16-alpine` and added `qdrant/qdrant:latest` (`6333`/`6334`, `meero_qdrant_data`). Removed `0002_knowledge_pgvector.sql`.
+  - `packages/vector-store/` [NEW] — official `@qdrant/js-client-rest` Query API adapter, mandatory `organizationId` filter builder, payload indexes, retries, batch upserts, delete by doc/version, health check, unit tests (4/4 pass).
+  - `packages/config/src/env.ts` & `.env.example` — added `ENABLE_QDRANT`, `QDRANT_URL`, `QDRANT_API_KEY`, `QDRANT_COLLECTION`, `QDRANT_TIMEOUT_MS`, `CHUNK_SIZE_CHARS`, `CHUNK_OVERLAP_CHARS`.
+  - `packages/contracts/src/knowledge.ts` — expanded to all 9 assistant intents + Qdrant retrieval modes.
+  - `packages/database/src/schema/knowledge.ts` + `drizzle/0002_wild_galactus.sql` — 31 purely relational tables including `knowledge_chunks`, `document_indexing_state`, `vector_sync_outbox` (zero `pgvector`).
+  - `apps/api/src/lib/{intent-router,knowledge-service}.ts`, `routes/{knowledge,documents,policies,conversations}.ts`, `types.ts`, `server.ts` — 9-intent routing, transactional outbox indexing, Qdrant search with mandatory PostgreSQL revalidation, `/health/ready` Qdrant status, `POST /api/v1/documents/:id/reindex`.
+  - `apps/web/src/app/documents/page.tsx` — shows Qdrant indexing status, chunk/embedded counts, and **Reindex** button.
+  - `scripts/verify-qdrant-rag-live.mjs` [NEW] — live 8-question acceptance suite.
+- **Commands & Actual Results:**
+  - `db:generate` + `db:migrate` (31 tables), `check:boundaries` (15 pkgs, 0 cycles), `check:docs` (322 files, 0 legacy refs), `typecheck` (15/15), `lint` (0 errors), `test` (15/15), `build` (15/15 incl. Next.js 40/40 pages) → all **PASSED**.
+- **Recommended Next Action:** Run `docker compose up -d qdrant`, start API + Web, and execute `node scripts/verify-qdrant-rag-live.mjs`.
+- **Suggested Commit Message:** `feat(rag): replace pgvector with Qdrant @meero/vector-store, transactional outbox, and 9-intent router`
+
+---
+
 ## Handoff 016 — Conversational Company Knowledge Retrieval / RAG (`MEERO-020`)
 
 - **Date:** 2026-12-19

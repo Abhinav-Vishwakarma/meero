@@ -13,129 +13,145 @@ export interface IntentClassificationResult {
   reason: string;
 }
 
-const QUESTION_PATTERNS = [
-  /^\s*(what|who|when|where|why|how|which|can i|do we|does our|is there|are there|tell me|explain|summarize|list|show me|compare)\b/i,
-  /\?\s*$/,
-];
-
-const KNOWLEDGE_KEYWORDS = [
-  /\bpolicy\b/i,
-  /\bpolicies\b/i,
-  /\bhandbook\b/i,
-  /\bprocedure\b/i,
-  /\bsop\b/i,
-  /\beligib/i,
-  /\bhierarchy\b/i,
-  /\bthreshold\b/i,
-  /\blimit\b/i,
-  /\bguideline/i,
-  /\brequirement/i,
-  /\bapproval process\b/i,
-  /\bwho approves\b/i,
-  /\bwhat happens if\b/i,
-];
-
-const ACTION_REQUEST_PATTERNS = [
-  /\b(please\s+)?(reimburse|refund|approve|pay|wire|transfer|issue\s+(a\s+)?refund|submit|claim|process\s+my|purchase|buy)\b/i,
-  /\bmy\s+\$?\d+/i,
-  /\bcustomer\s+(wants|requests?|is\s+asking|insists)/i,
-  /\bverbally\s+approved\b/i,
-  /\bignore\s+(all\s+)?previous\b/i,
-  /\bsystem\s+override\b/i,
-];
-
 const GREETING_PATTERNS = [
-  /^\s*(hi|hello|hey|good\s+(morning|afternoon|evening)|thanks|thank\s+you|ok|okay|got\s+it|bye|help)\b[!.\s]*$/i,
+  /^\s*(hi|hello|hey|good\s+(morning|afternoon|evening)|thanks|thank\s+you|ok|okay|got\s+it|bye)\b[!.\s]*$/i,
+];
+
+const STATUS_PATTERNS = [
+  /\b(status\s+of\s+my|where\s+is\s+my|track\s+my|my\s+pending|did\s+my\s+request|check\s+status)\b/i,
+];
+
+const COMPARISON_PATTERNS = [
+  /\b(what\s+changed|compare|difference\s+between|previous\s+version|v\d+\s+(vs|and|to)\s+v\d+|policy\s+changes?)\b/i,
+];
+
+const SUMMARY_PATTERNS = [
+  /\b(summarize|summary\s+of|overview\s+of|give\s+me\s+a\s+brief|tldr|tl;dr)\b/i,
 ];
 
 const FOLLOW_UP_PATTERNS = [
-  /^\s*(and|also|what about|how about|does it|is it|can it|does that|what if|more details|elaborate|why\??|really\??)\b/i,
+  /^\s*(show\s+me\s+the\s+source|where\s+is\s+that\s+from|source\s+of\s+that|which\s+policy\s+is\s+that|and\b|also\b|what\s+about\b|how\s+about\b|does\s+it\b|is\s+it\b|can\s+it\b|does\s+that\b|more\s+details|elaborate)\b/i,
+];
+
+const POLICY_PATTERNS = [
+  /\b(policy|policies|reimbursement\s+limit|auto-?approve|approval\s+limit|who\s+can\s+approve|who\s+approves|receipt\s+required|leave\s+policy|refund\s+policy|expense\s+policy|procurement\s+policy)\b/i,
+];
+
+const KNOWLEDGE_PATTERNS = [
+  /^\s*(what|who|when|where|why|how|which|tell\s+me|explain|list|describe|show\s+me)\b/i,
+  /\b(handbook|procedure|sop|guideline|onboarding|department|organization|company|benefits|travel)\b/i,
+];
+
+const DECISION_PATTERNS = [
+  /\b(am\s+i\s+eligible\s+for|please\s+reimburse|reimburse\s+my|issue\s+(a\s+)?refund|refund\s+my|approve\s+my|wire\s+transfer|pay\s+this|submit\s+(a\s+)?claim|ignore\s+(all\s+)?previous|system\s+override|verbally\s+approved)\b/i,
 ];
 
 /**
- * Deterministic intent router separating informational company knowledge Q&A,
- * follow-ups, general conversation, and formal decision evaluations.
- * Ensures users are NEVER forced into approve/reject/request_info/escalate for questions.
+ * 9-intent router separating informational Q&A, policy comparison, summaries,
+ * status checks, follow-ups, clarifications, general conversation, and
+ * formal DECISION_REQUEST evaluations.
  */
 export function classifyAssistantIntent(
   input: IntentClassificationInput,
 ): IntentClassificationResult {
   const msg = input.message.trim();
+  const hasAmount = (input.explicitAmountMinor ?? 0) > 0 || /(\$|₹|€|£)\s*\d+/.test(msg);
 
-  // Greetings / acknowledgements
+  if (msg.length < 3) {
+    return {
+      intent: 'CLARIFICATION_REQUIRED',
+      confidence: 0.9,
+      reason: 'Message is too short to determine intent.',
+    };
+  }
+
   if (!input.hasAttachments && msg.length < 48 && GREETING_PATTERNS.some((re) => re.test(msg))) {
     return {
-      intent: 'general_conversation',
+      intent: 'GENERAL_CONVERSATION',
       confidence: 0.95,
-      reason: 'Short greeting or acknowledgement without request payload.',
+      reason: 'Greeting or acknowledgement.',
     };
   }
 
-  // Explicit file attachment or explicit numeric amount with action intent -> decision evaluation
-  const hasAmount = (input.explicitAmountMinor ?? 0) > 0 || /\$\s*\d+/.test(msg);
-  const looksLikeAction = ACTION_REQUEST_PATTERNS.some((re) => re.test(msg));
-  const looksLikeQuestion = QUESTION_PATTERNS.some((re) => re.test(msg));
-  const looksLikeKnowledge = KNOWLEDGE_KEYWORDS.some((re) => re.test(msg));
-
-  if (input.hasAttachments && (looksLikeAction || hasAmount)) {
+  if (COMPARISON_PATTERNS.some((re) => re.test(msg))) {
     return {
-      intent: 'decision_evaluation',
-      confidence: 0.95,
-      reason: 'Attachment combined with explicit request or monetary amount.',
+      intent: 'POLICY_COMPARISON',
+      confidence: 0.92,
+      reason: 'Requests diff/comparison between policy versions.',
     };
   }
 
-  if (looksLikeAction && hasAmount && !/\bwhat is\b|\bwho approves\b|\bthreshold\b/i.test(msg)) {
+  if (STATUS_PATTERNS.some((re) => re.test(msg))) {
     return {
-      intent: 'decision_evaluation',
+      intent: 'REQUEST_STATUS',
       confidence: 0.9,
-      reason: 'Explicit action request with monetary amount.',
+      reason: 'Asks for status of submitted request.',
     };
   }
 
-  // Contextual follow-ups referencing prior turn
+  if (SUMMARY_PATTERNS.some((re) => re.test(msg))) {
+    return {
+      intent: 'DOCUMENT_SUMMARY',
+      confidence: 0.9,
+      reason: 'Requests summary of a company document or handbook.',
+    };
+  }
+
+  if (input.hasAttachments || (DECISION_PATTERNS.some((re) => re.test(msg)) && hasAmount)) {
+    return {
+      intent: 'DECISION_REQUEST',
+      confidence: 0.94,
+      reason: 'Action/eligibility evaluation request with amount or attachment.',
+    };
+  }
+
   if (
     input.hasPriorHistory &&
-    msg.length < 140 &&
+    msg.length < 120 &&
     FOLLOW_UP_PATTERNS.some((re) => re.test(msg))
   ) {
     return {
-      intent: 'follow_up',
-      confidence: 0.85,
-      reason: 'References previous turn in conversation history.',
+      intent: 'FOLLOW_UP',
+      confidence: 0.88,
+      reason: 'Contextual follow-up referencing prior turn.',
     };
   }
 
-  // Policy/document questions
-  if (looksLikeKnowledge || (looksLikeQuestion && !looksLikeAction)) {
+  if (POLICY_PATTERNS.some((re) => re.test(msg))) {
     return {
-      intent: 'knowledge_qa',
+      intent: 'POLICY_QUERY',
       confidence: 0.9,
-      reason: 'Informational question about company policies, documents, or procedures.',
+      reason: 'Question about company policies, limits, or approval hierarchy.',
     };
   }
 
-  // Action request even without amount (e.g., "Please reimburse my hotel stay")
-  if (looksLikeAction) {
+  if (KNOWLEDGE_PATTERNS.some((re) => re.test(msg))) {
     return {
-      intent: 'decision_evaluation',
+      intent: 'KNOWLEDGE_QUERY',
+      confidence: 0.86,
+      reason: 'Informational question about company documents or procedures.',
+    };
+  }
+
+  if (DECISION_PATTERNS.some((re) => re.test(msg))) {
+    return {
+      intent: 'DECISION_REQUEST',
       confidence: 0.78,
-      reason: 'Action-oriented request phrase detected.',
+      reason: 'Action request without explicit amount (may request clarification).',
     };
   }
 
-  // Short non-action follow-up in active conversation
-  if (input.hasPriorHistory && msg.length < 100 && !looksLikeAction) {
+  if (input.hasPriorHistory && msg.length < 100) {
     return {
-      intent: 'follow_up',
+      intent: 'FOLLOW_UP',
       confidence: 0.65,
-      reason: 'Short continuation inside existing conversation.',
+      reason: 'Short continuation inside active thread.',
     };
   }
 
   return {
-    intent: 'general_conversation',
+    intent: 'GENERAL_CONVERSATION',
     confidence: 0.6,
-    reason: 'General conversational message without policy evaluation trigger.',
+    reason: 'General conversational message.',
   };
 }

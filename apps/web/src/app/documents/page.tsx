@@ -43,6 +43,13 @@ interface DocumentRow {
     };
     processingError: string | null;
   } | null;
+  indexingState?: {
+    status: string;
+    indexedChunkCount: number;
+    embeddedChunkCount: number;
+    lastIndexedAt: string | null;
+    lastError: string | null;
+  } | null;
 }
 
 const CATEGORIES = [
@@ -85,6 +92,10 @@ export default function DocumentsPage(): React.ReactElement {
   });
   const retryMutation = useMutation({
     mutationFn: (id: string) => apiFetch(`/api/v1/documents/${id}/retry`, { method: 'POST' }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.documents.all() }),
+  });
+  const reindexMutation = useMutation({
+    mutationFn: (id: string) => apiFetch(`/api/v1/documents/${id}/reindex`, { method: 'POST' }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.documents.all() }),
   });
 
@@ -255,6 +266,9 @@ export default function DocumentsPage(): React.ReactElement {
                         {doc.currentVersion
                           ? `${Math.max(1, Math.round(doc.currentVersion.byteSize / 1024))} KB · storage: ${doc.currentVersion.storageDriver}`
                           : 'No version'}
+                        {doc.indexingState
+                          ? ` · Qdrant: ${doc.indexingState.status} (${doc.indexingState.indexedChunkCount} chunks${doc.indexingState.embeddedChunkCount > 0 ? `, ${doc.indexingState.embeddedChunkCount} embedded` : ''})`
+                          : ''}
                       </p>
                     </div>
                   </div>
@@ -276,6 +290,19 @@ export default function DocumentsPage(): React.ReactElement {
                       }}
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" /> Approve
+                    </button>
+                  )}
+                  {doc.status === 'approved' && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        reindexMutation.mutate(doc.id);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-[var(--radius-md)] border px-2.5 py-1 text-xs font-medium"
+                      style={{ borderColor: 'var(--accent-primary)', color: 'var(--accent-primary)' }}
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" /> Reindex
                     </button>
                   )}
                   {doc.status === 'failed' && (

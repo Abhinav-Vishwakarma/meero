@@ -27,6 +27,7 @@
     "@meero/model-gateway": "workspace:*",
     "@meero/observability": "workspace:*",
     "@meero/storage": "workspace:*",
+    "@meero/vector-store": "workspace:*",
     "fastify": "^5.2.1",
     "fastify-type-provider-zod": "^4.0.2",
     "mammoth": "^1.13.1",

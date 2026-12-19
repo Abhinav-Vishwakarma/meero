@@ -1,0 +1,60 @@
+import { QueryClient } from '@tanstack/react-query';
+import { describe, expect, it } from 'vitest';
+import { clearTenantQueryCache, queryKeys } from './lib/query-keys.js';
+import { mergeExecutionEvents, parseSseEventData } from './lib/sse-client.js';
+import { useUiStore } from './stores/ui-store.js';
+
+describe('apps/web state & SSE client', () => {
+  it('scopes query keys by organizationId and clears cache on org switch/logout', () => {
+    expect(queryKeys.decisions.all('org-a')).toEqual(['org', 'org-a', 'decisions']);
+    expect(queryKeys.decisions.detail('org-a', 'dec-1')).toEqual([
+      'org',
+      'org-a',
+      'decisions',
+      'detail',
+      'dec-1',
+    ]);
+
+    const qc = new QueryClient();
+    qc.setQueryData(queryKeys.decisions.all('org-a'), [{ id: 'dec-1' }]);
+    expect(qc.getQueryData(queryKeys.decisions.all('org-a'))).toHaveLength(1);
+    clearTenantQueryCache(qc);
+    expect(qc.getQueryData(queryKeys.decisions.all('org-a'))).toBeUndefined();
+  });
+
+  it('manages strictly UI state in Zustand and resets cleanly', () => {
+    useUiStore.getState().setComposerDraft('draft text');
+    useUiStore.getState().setSidebarOpen(false);
+    expect(useUiStore.getState().composerDraft).toBe('draft text');
+    expect(useUiStore.getState().sidebarOpen).toBe(false);
+
+    useUiStore.getState().resetUiState();
+    expect(useUiStore.getState().composerDraft).toBe('');
+    expect(useUiStore.getState().sidebarOpen).toBe(true);
+  });
+
+  it('parses valid SSE events and deduplicates by monotonic sequenceNo', () => {
+    const raw = JSON.stringify({
+      eventId: '11111111-1111-4111-8111-111111111111',
+      runId: '22222222-2222-4222-8222-222222222222',
+      sequenceNo: 1,
+      eventType: 'run.started',
+      timestamp: '2026-12-19T03:00:00.000Z',
+      status: 'in_progress',
+      message: 'Started.',
+    });
+    const ev1 = parseSseEventData(raw);
+    expect(ev1).not.toBeNull();
+    if (!ev1) return;
+
+    const merged = mergeExecutionEvents([], ev1);
+    expect(merged).toHaveLength(1);
+
+    // Duplicate sequenceNo must be ignored
+    const deduped = mergeExecutionEvents(merged, ev1);
+    expect(deduped).toHaveLength(1);
+
+    // Invalid payload rejected
+    expect(parseSseEventData('{"bad":true}')).toBeNull();
+  });
+});

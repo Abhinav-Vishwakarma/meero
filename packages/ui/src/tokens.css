@@ -1,0 +1,76 @@
+:root {
+  /* Light theme — finalized Meero semantic tokens */
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-elevated: #F1F5F9;
+  --border: #E2E8F0;
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+  --accent-primary: #4F46E5;
+
+  /* Brand accents */
+  --brand-cyan: #49D8FF;
+  --brand-indigo: #818CF8;
+  --brand-violet: #C084FC;
+  --brand-midnight: #0B0D17;
+  --brand-gradient: linear-gradient(135deg, #49D8FF, #818CF8, #C084FC);
+
+  /* Accessible semantic status colors (light theme foreground variants) */
+  --status-approve: #15803D;
+  --status-approve-bg: rgba(34, 197, 94, 0.12);
+  --status-reject: #B91C1C;
+  --status-reject-bg: rgba(239, 68, 68, 0.12);
+  --status-pending: #B45309;
+  --status-pending-bg: rgba(245, 158, 11, 0.14);
+  --status-info: #1D4ED8;
+  --status-info-bg: rgba(59, 130, 246, 0.12);
+  --status-escalated: #7E22CE;
+  --status-escalated-bg: rgba(168, 85, 247, 0.12);
+
+  /* Radii & spacing scale base */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+}
+
+.dark {
+  /* Dark theme — finalized Meero semantic tokens */
+  --bg: #0B0D17;
+  --surface: #121522;
+  --surface-elevated: #1A1E2E;
+  --border: #282D40;
+  --text-primary: #F1F5F9;
+  --text-secondary: #B5B8CC;
+  --accent-primary: #818CF8;
+
+  /* Accessible semantic status colors (dark theme foreground variants) */
+  --status-approve: #4ADE80;
+  --status-approve-bg: rgba(34, 197, 94, 0.16);
+  --status-reject: #F87171;
+  --status-reject-bg: rgba(239, 68, 68, 0.16);
+  --status-pending: #FBBF24;
+  --status-pending-bg: rgba(245, 158, 11, 0.16);
+  --status-info: #60A5FA;
+  --status-info-bg: rgba(59, 130, 246, 0.16);
+  --status-escalated: #C084FC;
+  --status-escalated-bg: rgba(168, 85, 247, 0.18);
+}
+
+@keyframes meero-gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.meero-active-glow {
+  background: var(--brand-gradient);
+  background-size: 200% 200%;
+  animation: meero-gradient-shift 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meero-active-glow {
+    animation: none;
+  }
+}

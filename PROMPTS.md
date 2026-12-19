@@ -111,3 +111,20 @@ This file is a genuine, chronological record of AI-assisted development for **Me
   - `pnpm run test` → PASSED (46/46 across 12 packages).
   - `pnpm run build` → PASSED (12/12).
 - **Known Limitations:** In-memory `RunEventStore` and `InMemoryRateLimiter` used by default for offline testability; live DB/Redis wiring happens at deployment. Blocked `MEERO-005` / `ISS-001` route remains excluded.
+
+---
+
+## Entry 006 — Phase 6: Web Design Tokens, Shells, AI Elements Chat & Activity UI (`MEERO-007`)
+
+- **Date:** 2026-12-19
+- **Task:** `MEERO-007`
+- **Prompt / Instruction Summary:** Plan and implement `@meero/ui` design tokens/Motion/logo/cards and `apps/web` (Next.js 15, Tailwind v4, 6 shells, TanStack Query + Zustand separation, real SSE client & Activity Timeline, Gemini-inspired chat workbench, P0 routes).
+- **Pre-built / Third-Party Components Disclosed:** `lucide-react`, `motion`, `@tanstack/react-query`, `zustand`, `next/font/google` (`Geist` & `Geist_Mono`). Token-driven conversational primitives follow the Vercel AI Elements / shadcn/ui pattern cleanly without installing external registry boilerplate offline.
+- **Tests and Actual Results:**
+  - `node scripts/check-boundaries.mjs` → PASSED (14 pkgs, 0 cycles).
+  - `node scripts/check-docs-links.mjs` → PASSED (218 files, 0 legacy refs).
+  - `pnpm run typecheck` → PASSED (14/14).
+  - `pnpm run lint` → PASSED (0 errors).
+  - `pnpm run test` → PASSED (14/14 packages).
+  - `pnpm run build` → PASSED (14/14 incl. `next build` 9 routes).
+- **Known Limitations:** Live Clerk wrapper, Fumadocs public docs, and Playwright E2E/axe-core browser suite are scheduled for `MEERO-008`. Note `next build` logged a benign info warning that the Next.js ESLint plugin isn't installed in root ESLint config.

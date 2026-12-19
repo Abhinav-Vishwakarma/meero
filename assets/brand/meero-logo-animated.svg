@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Meero loading">
+  <defs>
+    <linearGradient id="meero-grad-anim" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#49D8FF"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#C084FC"/>
+    </linearGradient>
+    <style>
+      .meero-stroke {
+        stroke-dasharray: 120;
+        stroke-dashoffset: 0;
+        animation: meero-draw 1.8s ease-in-out infinite;
+      }
+      @keyframes meero-draw {
+        0%, 100% { stroke-dashoffset: 0; opacity: 1; }
+        50% { stroke-dashoffset: 36; opacity: 0.72; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .meero-stroke { animation: none; }
+      }
+    </style>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#meero-grad-anim)" fill-opacity="0.12" stroke="url(#meero-grad-anim)" stroke-width="2.5"/>
+  <path class="meero-stroke" d="M18 44V20L32 34L46 20V44" stroke="url(#meero-grad-anim)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

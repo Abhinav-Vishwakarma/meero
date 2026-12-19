@@ -1,0 +1,15 @@
+---
+description: Testing, regression verification, and documentation maintenance rules
+globs: ["**/*.test.*", "**/*.spec.*", "docs/**/*", "apps/web/content/**/*"]
+alwaysApply: false
+---
+
+# Meero Testing & Documentation Rules
+
+Consult `docs/engineering/TESTING_STRATEGY.md`, `docs/engineering/DEFINITION_OF_DONE.md`, and `docs/tracking/PROJECT_TRACKER.md`.
+
+- Use deterministic fixtures and fictional data only.
+- Test both positive and negative authorization, tenant isolation, and adversarial AI cases (prompt injection, authority impersonation, fabricated approvals, missing info, conflicting records, valid exceptions).
+- Do not rely solely on mocks for security-critical DB/API boundaries.
+- Keep one authoritative document per concern under `docs/`; link rather than copy. Keep public Fumadocs guides separate from confidential internal engineering docs.
+- Never record fabricated test results or prompts in `PROJECT_TRACKER.md` or `PROMPTS.md`.

@@ -1,0 +1,15 @@
+---
+description: Global Meero governance, precedence, and prohibited actions for all files
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# Meero Global Governance
+
+Follow `AGENTS.md` as the authoritative global instruction set.
+
+1. Read `docs/tracking/PROJECT_TRACKER.md` and `docs/tracking/CURRENT_STATE.md` before starting any task.
+2. Official brand is **Meero** (*"Verify before you act."*). Never introduce legacy draft names or Scalar (use `@fastify/swagger` + `@fastify/swagger-ui`).
+3. Keep changes minimal, modular, strictly typed, and aligned with `packages/contracts`.
+4. Never weaken security invariants, disable TypeScript/lint/validation checks, hide errors in empty catch blocks, or fabricate test results.
+5. Never mark incomplete work as `VERIFIED` or `DONE`. Update tracker, handoff, and `PROMPTS.md` at phase completion. Do not commit/push without explicit approval.

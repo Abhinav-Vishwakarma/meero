@@ -1,0 +1,13 @@
+---
+description: Neon PostgreSQL, Drizzle ORM, Upstash Redis, and Blomp S3 storage rules
+globs: ["packages/database/**/*", "packages/cache/**/*", "packages/storage/**/*"]
+alwaysApply: false
+---
+
+# Meero Data & Storage Rules
+
+Consult `docs/architecture/DATA_MODEL.md`, `docs/security/TENANT_ISOLATION.md`, and `docs/security/FILE_SECURITY.md`.
+
+- **PostgreSQL / Drizzle:** Define module-owned schemas with FKs, unique/check constraints, indexes, and explicit transaction boundaries. Scope every query by `organization_id`. Never run destructive migrations without explicit approval. Use parameterized queries only.
+- **Upstash Redis:** Ephemeral cache, rate limits, locks, and temporary state only. Never the source of truth for permissions, decisions, or audits. Namespace keys with `org:{orgId}:...` and invalidate on policy/permission/evidence changes.
+- **Blomp S3:** Use path-style S3-compatible adapter with validated env vars. Private buckets, tenant-scoped object keys, size limits, MIME + magic-byte checks, safe filenames, SHA-256 hashing, authorized downloads, and short-lived signed URLs where supported.

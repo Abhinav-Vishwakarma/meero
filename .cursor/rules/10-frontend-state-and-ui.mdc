@@ -1,0 +1,20 @@
+---
+description: Frontend UI, branding, AI Elements, TanStack Query, Zustand, and accessibility rules
+globs: ["apps/web/**/*", "packages/ui/**/*"]
+alwaysApply: false
+---
+
+# Meero Frontend Rules
+
+Before editing UI code, read `docs/design/BRAND_GUIDELINES.md`, `docs/design/DESIGN_SYSTEM.md`, `docs/design/COMPONENT_RULES.md`, `docs/design/PAGE_REGISTRY.md`, and `docs/architecture/STATE_MANAGEMENT.md`.
+
+- **Component-first:** Use Vercel AI Elements for conversational UI and shadcn/ui for base primitives. Build custom components only for Meero-specific cards/forms.
+- **Tokens only:** Never hardcode brand/theme hex colors or animation timings. Use centralized semantic tokens, Geist Sans / Geist Mono, Lucide React, and 4px spacing.
+- **State separation:**
+  - Server state → TanStack Query (org-scoped query keys, centralized typed API client, clear cache on logout/org-switch).
+  - Client/UI state → Zustand (no server state copies, no tokens/secrets/evidence in browser storage, use selectors).
+  - Forms → React Hook Form + Zod.
+  - Shareable filters/tabs/pagination → URL search params.
+  - Live runs → SSE / AI SDK streaming adapter; invalidate TanStack Query on completion.
+- **Safety & UX:** No optimistic updates on approvals/permissions/irreversible actions. No arbitrary model-generated HTML or UI code. Respect `prefers-reduced-motion`, WCAG AA contrast, and provide loading/empty/error states.
+- **No business logic in UI components.** Frontend permission checks are UX-only.

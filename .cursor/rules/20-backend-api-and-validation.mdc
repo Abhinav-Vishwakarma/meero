@@ -1,0 +1,18 @@
+---
+description: Fastify API, Zod validation, Swagger/OpenAPI, error handling, and SSE rules
+globs: ["apps/api/**/*", "packages/contracts/**/*", "packages/events/**/*"]
+alwaysApply: false
+---
+
+# Meero Backend & API Rules
+
+Consult `docs/architecture/API_CONTRACTS.md`, `docs/architecture/EVENT_ARCHITECTURE.md`, `docs/engineering/VALIDATION_RULES.md`, and `docs/engineering/ERROR_HANDLING.md`.
+
+- Keep HTTP route handlers thin — delegate domain logic to the owning package.
+- Validate env vars at startup and validate headers, params, queries, bodies, responses, webhooks, and external API payloads with Zod.
+- Register OpenAPI metadata with `@fastify/swagger` and `@fastify/swagger-ui` (never Scalar). Protect internal/admin docs appropriately.
+- Use consistent error envelopes with stable error codes, safe messages, and correlation IDs. Never leak stack traces, DB errors, or secrets.
+- Enforce backend authorization and tenant isolation on every protected route (deny by default).
+- **Hackathon isolation:** Keep the hackathon evaluation endpoint isolated from unrelated infrastructure and strictly conform to its exact input/output contract (no extra fields, no unrequested auth requirement).
+- Use integer minor units or decimal representation for money — never floating-point arithmetic.
+- Emit only genuine, typed SSE events (no fabricated progress or hidden model reasoning).

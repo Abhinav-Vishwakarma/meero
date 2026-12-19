@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Meero logo mark">
+  <defs>
+    <linearGradient id="meero-grad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#49D8FF"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#C084FC"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#meero-grad)" fill-opacity="0.12" stroke="url(#meero-grad)" stroke-width="2.5"/>
+  <path d="M18 44V20L32 34L46 20V44" stroke="url(#meero-grad)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

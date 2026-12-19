@@ -217,3 +217,13 @@ This file is a genuine, chronological record of AI-assisted development for **Me
   - First `next build` failed on stale `.next` vendor chunk cache (`motion-dom@12.43.0.js`); cleared `apps/web/.next` and rebuilt cleanly (`16/16` pages).
 - **Tests and Actual Results:**
   - `check:boundaries` (14 pkgs, 0 cycles), `check:docs` (248 files, 0 legacy refs), `typecheck` (14/14), `lint` (0 errors), `test` (14/14 incl. nav filtering, Zustand state, `axe-core`), clean `next build` (16/16 pages) all **PASSED**.
+
+---
+
+## Entry 013 — UI Redesign Phase H: Cinematic Public Landing Page (`MEERO-015`)
+
+- **Date:** 2026-12-19
+- **Task:** `MEERO-015`
+- **Prompt / Instruction Summary:** Build the Galxe-inspired public landing page at `/` with all 13 sections, original wireframe SVGs, floating pill nav, animated aurora + diamond grid + Meero monogram, interactive fictional decision demo, paired-case showcase, developer API snippet, security band, and footer.
+- **Tests and Actual Results:**
+  - `check:boundaries` (14 pkgs, 0 cycles), `check:docs` (251 files, 0 legacy refs), `typecheck` (14/14), `lint` (0 errors), `test` (14/14), `build` (14/14 incl. `next build` 16/16 pages; `/` `9.44 kB`) all **PASSED**.

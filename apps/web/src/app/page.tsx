@@ -1,90 +1,108 @@
 import { MeeroLogo } from '@meero/ui';
-import { ArrowRight, ShieldCheck, Sparkles, Workflow } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
-import { PublicShell } from '@/components/shells';
+import { LandingNav } from '@/components/landing/landing-nav';
+import {
+  BentoFeaturesSection,
+  DeveloperAndSecuritySections,
+  InteractiveDemoSection,
+  LandingHero,
+  PairedCaseSection,
+  PipelineSection,
+  UseCasesSection,
+} from '@/components/landing/landing-sections';
 
 export default function LandingPage(): React.ReactElement {
   return (
-    <PublicShell>
-      <section className="mx-auto max-w-5xl px-4 py-16 sm:py-24 text-center space-y-6">
-        <div className="flex justify-center">
-          <MeeroLogo size={48} showWordmark={false} />
-        </div>
-        <h1
-          className="text-4xl sm:text-5xl font-semibold tracking-tight"
-          style={{ color: 'var(--text-primary)' }}
-        >
-          Verify before you act.
-        </h1>
-        <p
-          className="mx-auto max-w-2xl text-base sm:text-lg leading-relaxed"
-          style={{ color: 'var(--text-secondary)' }}
-        >
-          <strong>Meero</strong> (Multi-source Evidence Evaluation and Risk Orchestration) is a
-          universal AI Decision Firewall. Evaluate every request against active versioned policies
-          and authoritative evidence before sensitive actions execute.
-        </p>
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
-          <Link
-            href="/demo"
-            className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white"
-            style={{ background: 'var(--brand-gradient)' }}
-          >
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
-            Try Demo Workspace
-          </Link>
-          <Link
-            href="/assistant"
-            className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium"
-            style={{
-              borderColor: 'var(--border)',
-              backgroundColor: 'var(--surface)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            Open Assistant
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
+    <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--bg)' }}>
+      <LandingNav />
 
-      <section className="mx-auto grid max-w-5xl gap-4 px-4 pb-20 sm:grid-cols-3">
-        {[
-          {
-            title: 'Deterministic Authority',
-            body: 'LLMs extract claims and draft explanations; pure minor-unit policy rules decide outcomes.',
-            Icon: ShieldCheck,
-          },
-          {
-            title: 'Evidence-Backed Decisions',
-            body: 'Missing records trigger request_info, equal-authority conflicts escalate — never blind approvals.',
-            Icon: Workflow,
-          },
-          {
-            title: 'Live Execution Activity',
-            body: 'Genuine SSE milestones stream every verification step with zero fake progress or hidden reasoning.',
-            Icon: Sparkles,
-          },
-        ].map(({ title, body, Icon }) => (
-          <div
-            key={title}
-            className="rounded-[var(--radius-lg)] border p-5 space-y-2"
-            style={{
-              borderColor: 'var(--border)',
-              backgroundColor: 'var(--surface)',
-            }}
-          >
-            <Icon className="h-5 w-5" style={{ color: 'var(--accent-primary)' }} aria-hidden="true" />
-            <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-              {title}
-            </h2>
-            <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              {body}
+      <main className="flex-1">
+        <LandingHero />
+        <PipelineSection />
+        <BentoFeaturesSection />
+        <UseCasesSection />
+        <InteractiveDemoSection />
+        <PairedCaseSection />
+        <DeveloperAndSecuritySections />
+
+        {/* Final CTA */}
+        <section className="mx-auto max-w-4xl px-4 py-20 text-center space-y-5">
+          <h2 className="text-3xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+            Ready to verify every consequential action?
+          </h2>
+          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+            Launch the assistant or explore simulated governance scenarios in the isolated demo workspace.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link
+              href="/assistant"
+              className="meero-focus-ring inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold text-white"
+              style={{ background: 'var(--brand-gradient)' }}
+            >
+              Launch App
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/docs"
+              className="meero-focus-ring inline-flex items-center gap-2 rounded-full border px-6 py-2.5 text-sm font-medium"
+              style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+            >
+              Explore Docs
+            </Link>
+          </div>
+        </section>
+      </main>
+
+      {/* Professional multi-column footer */}
+      <footer
+        className="border-t py-12 px-4"
+        style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
+      >
+        <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2 md:grid-cols-4 text-xs">
+          <div className="space-y-2.5">
+            <MeeroLogo size={24} />
+            <p style={{ color: 'var(--text-secondary)' }}>
+              Multi-source Evidence Evaluation and Risk Orchestration.
+            </p>
+            <p className="font-mono" style={{ color: 'var(--text-muted)' }}>
+              Verify before you act.
             </p>
           </div>
-        ))}
-      </section>
-    </PublicShell>
+          <div className="space-y-2">
+            <p className="font-semibold" style={{ color: 'var(--text-primary)' }}>Product</p>
+            <ul className="space-y-1.5" style={{ color: 'var(--text-secondary)' }}>
+              <li><Link href="/assistant">Employee Assistant</Link></li>
+              <li><Link href="/demo">Demo Workspace</Link></li>
+              <li><Link href="/requests">My Requests</Link></li>
+              <li><Link href="/evidence">My Evidence</Link></li>
+            </ul>
+          </div>
+          <div className="space-y-2">
+            <p className="font-semibold" style={{ color: 'var(--text-primary)' }}>Developers</p>
+            <ul className="space-y-1.5" style={{ color: 'var(--text-secondary)' }}>
+              <li><Link href="/docs">Documentation</Link></li>
+              <li><Link href="/docs/api-reference">API Reference</Link></li>
+              <li><Link href="/docs/architecture">Architecture</Link></li>
+            </ul>
+          </div>
+          <div className="space-y-2">
+            <p className="font-semibold" style={{ color: 'var(--text-primary)' }}>Governance</p>
+            <ul className="space-y-1.5" style={{ color: 'var(--text-secondary)' }}>
+              <li><Link href="/docs/authentication">Auth &amp; RBAC</Link></li>
+              <li><Link href="/docs/integrations">Integrations</Link></li>
+              <li><Link href="/docs/getting-started">Getting Started</Link></li>
+            </ul>
+          </div>
+        </div>
+        <div
+          className="mx-auto mt-10 max-w-6xl border-t pt-6 text-center text-[11px]"
+          style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
+        >
+          © 2026 Meero. All demo scenarios use fictional data and simulated actions.
+        </div>
+      </footer>
+    </div>
   );
 }

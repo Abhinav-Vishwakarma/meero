@@ -4,6 +4,26 @@ Newest entry on top. Keep concise, factual, and grounded in actual executed chec
 
 ---
 
+## Handoff 004 — Phase 3 Complete (`MEERO-004`)
+
+- **Date:** 2026-12-19
+- **Previous Agent Attempted:** Implement the approved `MEERO-004` plan (Vercel AI SDK Gemini primary + Groq fallback model gateway, pure deterministic decision engine with evidence/policy/risk/decision/simulator, paired-case & adversarial unit tests).
+- **Actually Changed:**
+  - `@meero/contracts`: Added `src/decision-pipeline.ts` (authority ranks, evidence/claim/policy/exception/rule/simulation/input/output Zod schemas) and re-exported from `src/index.ts`.
+  - `@meero/model-gateway`: `src/types.ts`, `src/error-classifier.ts`, `src/gateway.ts` (Gemini primary, Groq fallback on eligible errors only, timeout/retry/token budget, `<untrusted_data>` framing, strict Zod validation, redacted usage callback), `src/gateway.test.ts` (5 tests).
+  - `@meero/decision-engine`: Pure deterministic modules `evidence/evaluator.ts`, `policy/evaluator.ts`, `risk/evaluator.ts`, `decision/synthesizer.ts`, `simulator/action-simulator.ts`, `pipeline/evaluate-request.ts`, `decision-engine.test.ts` (9 paired-case/boundary/adversarial tests).
+- **Commands & Actual Results:**
+  - `node scripts/check-boundaries.mjs` → PASSED (9 workspace packages verified, 0 cycles).
+  - `node scripts/check-docs-links.mjs` → PASSED (164 files scanned, 0 legacy brand references).
+  - `pnpm run typecheck` → PASSED (11/11 tasks).
+  - `pnpm run lint` → PASSED (0 errors, 0 warnings).
+  - `pnpm run test` → PASSED (37/37 tests across 9 packages).
+  - `pnpm run build` → PASSED (9/9 packages).
+- **Recommended Next Action:** Start `MEERO-006` (Fastify Platform API, Swagger, SSE Events & Observability) — now `READY` — or confirm `ISS-001` to unlock `MEERO-005`.
+- **Suggested Commit Message:** `feat(ai): implement Gemini/Groq model gateway and deterministic decision engine`
+
+---
+
 ## Handoff 003 — Phase 2 Implemented (`MEERO-003`)
 
 - **Date:** 2026-12-19

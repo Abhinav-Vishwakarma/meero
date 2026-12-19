@@ -75,3 +75,19 @@ This file is a genuine, chronological record of AI-assisted development for **Me
   - `pnpm run build` → PASSED (7/7).
   - `pnpm run db:generate` → PASSED (13 tables in `drizzle/0000_optimal_living_lightning.sql`).
 - **Known Limitations:** Live Docker Compose migrate/seed, Blomp S3 smoke test (`ISS-002`), and live Clerk token check pending environment credentials.
+
+---
+
+## Entry 004 — Phase 3: Gemini/Groq Model Gateway & Deterministic Decision Engine (`MEERO-004`)
+
+- **Date:** 2026-12-19
+- **Task:** `MEERO-004`
+- **Prompt / Instruction Summary:** Plan and implement the provider-agnostic Vercel AI SDK gateway (Gemini primary, Groq fallback) and pure deterministic decision firewall engine (`approve`/`reject`/`request_info`/`escalate`, simulated actions only, adversarial & paired-case tests, zero auth/DB dependency).
+- **Tests and Actual Results:**
+  - `node scripts/check-boundaries.mjs` → PASSED (9 pkgs, 0 cycles).
+  - `node scripts/check-docs-links.mjs` → PASSED (164 files, 0 legacy refs).
+  - `pnpm run typecheck` → PASSED (11/11).
+  - `pnpm run lint` → PASSED (0 errors, 0 warnings).
+  - `pnpm run test` → PASSED (37/37 across 9 packages: incl. 5 gateway + 9 decision-engine tests).
+  - `pnpm run build` → PASSED (9/9).
+- **Known Limitations:** Automated tests use deterministic mock executors (no live Gemini/Groq calls). Exact organizer evaluation endpoint shape remains tracked under `ISS-001` for `MEERO-005`.

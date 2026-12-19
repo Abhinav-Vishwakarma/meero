@@ -1,0 +1,28 @@
+================================================================================
+NEXORA TECHNOLOGIES PVT. LTD. (FICTIONAL DEMONSTRATION DATA)
+Headquarters: Outer Ring Road, Bellandur, Bengaluru, Karnataka 560103, India
+================================================================================
+Document ID   : NEX-REC-013
+Title         : IT Access Permission Register
+Category      : Records
+Version       : 2026.1
+Status        : Authoritative
+Effective Date: 2026-01-01
+Currency      : INR (₹)
+Notice        : Fictional demonstration records. No real personal/bank data.
+--------------------------------------------------------------------------------
+
+1. Structured Authoritative Table
+
+EmpID   | System             | Role              | MFAEnabled          | LastReviewed
+--------+--------------------+-------------------+---------------------+-------------
+EMP-002 | ERP Finance Portal | Director Approver | Yes (Hardware Key)  | 2026-11-01  
+EMP-006 | IAM Admin Console  | Security Admin    | Yes (Hardware Key)  | 2026-11-01  
+EMP-042 | Git & CI/CD        | Senior Engineer   | Yes (Authenticator) | 2026-11-15  
+EMP-078 | CRM Portal         | Account Executive | Yes (Authenticator) | 2026-11-15  
+
+2. Record Integrity Note
+- All entries are maintained for internal verification, audit, and policy evaluation.
+- No external automated payments execute from these demonstration records.
+--------------------------------------------------------------------------------
+END OF RECORD - FICTIONAL DEMONSTRATION DATA ONLY

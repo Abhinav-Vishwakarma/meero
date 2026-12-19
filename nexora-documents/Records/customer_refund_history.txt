@@ -1,0 +1,27 @@
+================================================================================
+NEXORA TECHNOLOGIES PVT. LTD. (FICTIONAL DEMONSTRATION DATA)
+Headquarters: Outer Ring Road, Bellandur, Bengaluru, Karnataka 560103, India
+================================================================================
+Document ID   : NEX-REC-007
+Title         : Customer Refund History
+Category      : Records
+Version       : 2026.1
+Status        : Authoritative
+Effective Date: 2026-01-01
+Currency      : INR (₹)
+Notice        : Fictional demonstration records. No real personal/bank data.
+--------------------------------------------------------------------------------
+
+1. Structured Authoritative Table
+
+RefundID | TxnID    | AmountINR | DaysSinceTxn | Outcome  | Reason                             
+---------+----------+-----------+--------------+----------+------------------------------------
+REF-401  | TXN-9001 | 12,000    | 9            | Approved | Within 14-day policy window        
+REF-402  | TXN-9002 | 24,000    | 29           | Rejected | Outside 14-day window; no exception
+REF-403  | TXN-9003 | 8,500     | 4            | Approved | Verified duplicate charge          
+
+2. Record Integrity Note
+- All entries are maintained for internal verification, audit, and policy evaluation.
+- No external automated payments execute from these demonstration records.
+--------------------------------------------------------------------------------
+END OF RECORD - FICTIONAL DEMONSTRATION DATA ONLY

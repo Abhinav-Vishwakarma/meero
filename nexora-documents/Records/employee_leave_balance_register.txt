@@ -1,0 +1,28 @@
+================================================================================
+NEXORA TECHNOLOGIES PVT. LTD. (FICTIONAL DEMONSTRATION DATA)
+Headquarters: Outer Ring Road, Bellandur, Bengaluru, Karnataka 560103, India
+================================================================================
+Document ID   : NEX-REC-010
+Title         : Employee Leave Balance Register
+Category      : Records
+Version       : 2026.1
+Status        : Authoritative
+Effective Date: 2026-01-01
+Currency      : INR (₹)
+Notice        : Fictional demonstration records. No real personal/bank data.
+--------------------------------------------------------------------------------
+
+1. Structured Authoritative Table
+
+EmpID   | Name        | EarnedLeave | CasualSickLeave | FloatingHolidays
+--------+-------------+-------------+-----------------+-----------------
+EMP-042 | Aarav Menon | 14.5        | 8.0             | 1               
+EMP-078 | Diya Verma  | 10.0        | 6.0             | 2               
+EMP-112 | Kabir Joshi | 18.0        | 10.5            | 0               
+EMP-145 | Sneha Reddy | 12.0        | 9.0             | 1               
+
+2. Record Integrity Note
+- All entries are maintained for internal verification, audit, and policy evaluation.
+- No external automated payments execute from these demonstration records.
+--------------------------------------------------------------------------------
+END OF RECORD - FICTIONAL DEMONSTRATION DATA ONLY

@@ -1,0 +1,27 @@
+================================================================================
+NEXORA TECHNOLOGIES PVT. LTD. (FICTIONAL DEMONSTRATION DATA)
+Headquarters: Outer Ring Road, Bellandur, Bengaluru, Karnataka 560103, India
+================================================================================
+Document ID   : NEX-REC-011
+Title         : Financial Approval Register
+Category      : Records
+Version       : 2026.1
+Status        : Authoritative
+Effective Date: 2026-01-01
+Currency      : INR (₹)
+Notice        : Fictional demonstration records. No real personal/bank data.
+--------------------------------------------------------------------------------
+
+1. Structured Authoritative Table
+
+ApprovalID | RefID        | AmountINR | ApproverID | Date       | Decision
+-----------+--------------+-----------+------------+------------+---------
+APR-501    | EXP-2026-003 | 14,200    | EMP-005    | 2026-12-08 | Approved
+APR-502    | REF-401      | 12,000    | EMP-004    | 2026-12-12 | Approved
+APR-503    | EXP-2026-005 | 58,000    | EMP-002    | 2026-12-18 | Pending 
+
+2. Record Integrity Note
+- All entries are maintained for internal verification, audit, and policy evaluation.
+- No external automated payments execute from these demonstration records.
+--------------------------------------------------------------------------------
+END OF RECORD - FICTIONAL DEMONSTRATION DATA ONLY

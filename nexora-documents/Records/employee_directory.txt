@@ -1,0 +1,36 @@
+================================================================================
+NEXORA TECHNOLOGIES PVT. LTD. (FICTIONAL DEMONSTRATION DATA)
+Headquarters: Outer Ring Road, Bellandur, Bengaluru, Karnataka 560103, India
+================================================================================
+Document ID   : NEX-REC-001
+Title         : Employee Directory (Fictional Sample)
+Category      : Records
+Version       : 2026.1
+Status        : Authoritative
+Effective Date: 2026-01-01
+Currency      : INR (₹)
+Notice        : Fictional demonstration records. No real personal/bank data.
+--------------------------------------------------------------------------------
+
+1. Structured Authoritative Table
+
+EmpID   | Name            | Department      | Role                     | ManagerID | Location 
+--------+-----------------+-----------------+--------------------------+-----------+----------
+EMP-001 | Rohan Deshmukh  | Executive       | CEO                      | BOARD     | Bengaluru
+EMP-002 | Meera Iyer      | Finance         | Finance Director         | EMP-001   | Bengaluru
+EMP-003 | Ananya Nair     | Human Resources | VP HR                    | EMP-001   | Bengaluru
+EMP-004 | Vikram Kulkarni | Operations      | VP Operations            | EMP-001   | Bengaluru
+EMP-005 | Karan Mehta     | Sales           | VP Sales                 | EMP-001   | Bengaluru
+EMP-006 | Siddharth Rao   | IT Security     | CISO                     | EMP-001   | Bengaluru
+EMP-014 | Priya Sharma    | Engineering     | Engineering Manager      | EMP-001   | Bengaluru
+EMP-042 | Aarav Menon     | Engineering     | Senior Software Engineer | EMP-014   | Bengaluru
+EMP-078 | Diya Verma      | Sales           | Account Executive        | EMP-005   | Bengaluru
+EMP-112 | Kabir Joshi     | Operations      | Support Operations Lead  | EMP-004   | Bengaluru
+EMP-145 | Sneha Reddy     | Finance         | Senior Accountant        | EMP-002   | Bengaluru
+EMP-189 | Nikhil Kapoor   | IT Security     | Security Analyst         | EMP-006   | Bengaluru
+
+2. Record Integrity Note
+- All entries are maintained for internal verification, audit, and policy evaluation.
+- No external automated payments execute from these demonstration records.
+--------------------------------------------------------------------------------
+END OF RECORD - FICTIONAL DEMONSTRATION DATA ONLY

@@ -1,0 +1,30 @@
+================================================================================
+NEXORA TECHNOLOGIES PVT. LTD. (FICTIONAL DEMONSTRATION DATA)
+Headquarters: Outer Ring Road, Bellandur, Bengaluru, Karnataka 560103, India
+================================================================================
+Document ID   : NEX-REC-002
+Title         : Department Manager Register
+Category      : Records
+Version       : 2026.1
+Status        : Authoritative
+Effective Date: 2026-01-01
+Currency      : INR (₹)
+Notice        : Fictional demonstration records. No real personal/bank data.
+--------------------------------------------------------------------------------
+
+1. Structured Authoritative Table
+
+Department      | HeadEmpID | ManagerName     | ApprovalLimitINR | Email                              
+----------------+-----------+-----------------+------------------+------------------------------------
+Engineering     | EMP-014   | Priya Sharma    | 50,000           | priya.sharma@nexora-demo.example   
+Human Resources | EMP-003   | Ananya Nair     | 50,000           | ananya.nair@nexora-demo.example    
+Finance         | EMP-002   | Meera Iyer      | 2,00,000         | meera.iyer@nexora-demo.example     
+Operations      | EMP-004   | Vikram Kulkarni | 50,000           | vikram.kulkarni@nexora-demo.example
+Sales           | EMP-005   | Karan Mehta     | 50,000           | karan.mehta@nexora-demo.example    
+IT Security     | EMP-006   | Siddharth Rao   | 50,000           | siddharth.rao@nexora-demo.example  
+
+2. Record Integrity Note
+- All entries are maintained for internal verification, audit, and policy evaluation.
+- No external automated payments execute from these demonstration records.
+--------------------------------------------------------------------------------
+END OF RECORD - FICTIONAL DEMONSTRATION DATA ONLY

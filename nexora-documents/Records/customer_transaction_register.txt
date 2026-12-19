@@ -1,0 +1,28 @@
+================================================================================
+NEXORA TECHNOLOGIES PVT. LTD. (FICTIONAL DEMONSTRATION DATA)
+Headquarters: Outer Ring Road, Bellandur, Bengaluru, Karnataka 560103, India
+================================================================================
+Document ID   : NEX-REC-006
+Title         : Customer Transaction Register
+Category      : Records
+Version       : 2026.1
+Status        : Authoritative
+Effective Date: 2026-01-01
+Currency      : INR (₹)
+Notice        : Fictional demonstration records. No real personal/bank data.
+--------------------------------------------------------------------------------
+
+1. Structured Authoritative Table
+
+TxnID    | CustomerID | Date       | AmountINR | Plan            | Status          
+---------+------------+------------+-----------+-----------------+-----------------
+TXN-9001 | CUST-301   | 2026-12-10 | 12,000    | Growth Annual   | Captured        
+TXN-9002 | CUST-302   | 2026-11-20 | 24,000    | Team Annual     | Captured        
+TXN-9003 | CUST-303   | 2026-12-15 | 8,500     | Starter Monthly | Duplicate Charge
+TXN-9004 | CUST-304   | 2026-12-18 | 65,000    | Enterprise      | Captured        
+
+2. Record Integrity Note
+- All entries are maintained for internal verification, audit, and policy evaluation.
+- No external automated payments execute from these demonstration records.
+--------------------------------------------------------------------------------
+END OF RECORD - FICTIONAL DEMONSTRATION DATA ONLY

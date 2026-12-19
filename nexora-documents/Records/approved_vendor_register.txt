@@ -1,0 +1,29 @@
+================================================================================
+NEXORA TECHNOLOGIES PVT. LTD. (FICTIONAL DEMONSTRATION DATA)
+Headquarters: Outer Ring Road, Bellandur, Bengaluru, Karnataka 560103, India
+================================================================================
+Document ID   : NEX-REC-003
+Title         : Approved Vendor Register
+Category      : Records
+Version       : 2026.1
+Status        : Authoritative
+Effective Date: 2026-01-01
+Currency      : INR (₹)
+Notice        : Fictional demonstration records. No real personal/bank data.
+--------------------------------------------------------------------------------
+
+1. Structured Authoritative Table
+
+VendorID | VendorName                    | Category         | Status   | VerifiedOn
+---------+-------------------------------+------------------+----------+-----------
+VND-101  | CloudMatrix Systems Pvt Ltd   | Cloud Hosting    | Approved | 2026-01-10
+VND-102  | IndiTravel Corporate Desk     | Travel Booking   | Approved | 2026-01-12
+VND-103  | SecureEdge Devices LLP        | IT Hardware      | Approved | 2026-01-18
+VND-104  | Bellandur Facilities Services | Office Ops       | Approved | 2026-02-02
+VND-105  | Deccan Catering Co.           | Corporate Events | Approved | 2026-02-15
+
+2. Record Integrity Note
+- All entries are maintained for internal verification, audit, and policy evaluation.
+- No external automated payments execute from these demonstration records.
+--------------------------------------------------------------------------------
+END OF RECORD - FICTIONAL DEMONSTRATION DATA ONLY

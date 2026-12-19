@@ -1,0 +1,120 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [7 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+6 0 obj
+<< /Length 4253 >>
+stream
+0.07 0.08 0.14 rg
+0 787.89 595.28 54 re f
+1 1 1 rg
+BT /F2 13 Tf 48 816.89 Td (NEXORA TECHNOLOGIES PVT. LTD.) Tj ET
+0.70 0.76 0.90 rg
+BT /F1 8 Tf 48 801.89 Td (NEX-REC-001  |  Version 2026.1  |  Status: Authoritative  |  Bengaluru, India \(INR\)) Tj ET
+0.08 0.10 0.16 rg
+BT /F2 12 Tf 48 770 Td (Employee Directory \(Fictional Sample\)) Tj ET
+0.82 0.85 0.90 RG 0.8 w
+48 760 m 547.28 760 l S
+0.31 0.27 0.90 RG 1 w
+48 739 m 547.28 739 l S
+0.15 0.18 0.24 rg
+BT /F1 9 Tf 48 723 Td (NEXORA TECHNOLOGIES PVT. LTD. \(FICTIONAL DEMONSTRATION DATA\)) Tj ET
+0.15 0.18 0.24 rg
+BT /F1 9 Tf 48 710 Td (Headquarters: Outer Ring Road, Bellandur, Bengaluru, Karnataka 560103, India) Tj ET
+0.31 0.27 0.90 RG 1 w
+48 700 m 547.28 700 l S
+0.15 0.18 0.24 rg
+BT /F1 9 Tf 48 684 Td (Document ID   : NEX-REC-001) Tj ET
+0.15 0.18 0.24 rg
+BT /F1 9 Tf 48 671 Td (Title         : Employee Directory \(Fictional Sample\)) Tj ET
+0.15 0.18 0.24 rg
+BT /F1 9 Tf 48 658 Td (Category      : Records) Tj ET
+0.15 0.18 0.24 rg
+BT /F1 9 Tf 48 645 Td (Version       : 2026.1) Tj ET
+0.15 0.18 0.24 rg
+BT /F1 9 Tf 48 632 Td (Status        : Authoritative) Tj ET
+0.15 0.18 0.24 rg
+BT /F1 9 Tf 48 619 Td (Effective Date: 2026-01-01) Tj ET
+0.15 0.18 0.24 rg
+BT /F1 9 Tf 48 606 Td (Currency      : INR \(INR \)) Tj ET
+0.15 0.18 0.24 rg
+BT /F1 9 Tf 48 593 Td (Notice        : Fictional demonstration records. No real personal/bank data.) Tj ET
+0.82 0.85 0.90 RG 0.5 w
+48 583 m 547.28 583 l S
+0.08 0.10 0.18 rg
+BT /F2 10 Tf 48 553 Td (1. Structured Authoritative Table) Tj ET
+0.14 0.16 0.22 rg
+BT /F3 6.8 Tf 48 530 Td (EmpID   | Name            | Department      | Role                     | ManagerID | Location) Tj ET
+0.15 0.18 0.24 rg
+BT /F1 9 Tf 48 519 Td (--------+-----------------+-----------------+--------------------------+-----------+----------) Tj ET
+0.14 0.16 0.22 rg
+BT /F3 6.8 Tf 48 506 Td (EMP-001 | Rohan Deshmukh  | Executive       | CEO                      | BOARD     | Bengaluru) Tj ET
+0.14 0.16 0.22 rg
+BT /F3 6.8 Tf 48 495 Td (EMP-002 | Meera Iyer      | Finance         | Finance Director         | EMP-001   | Bengaluru) Tj ET
+0.14 0.16 0.22 rg
+BT /F3 6.8 Tf 48 484 Td (EMP-003 | Ananya Nair     | Human Resources | VP HR                    | EMP-001   | Bengaluru) Tj ET
+0.14 0.16 0.22 rg
+BT /F3 6.8 Tf 48 473 Td (EMP-004 | Vikram Kulkarni | Operations      | VP Operations            | EMP-001   | Bengaluru) Tj ET
+0.14 0.16 0.22 rg
+BT /F3 6.8 Tf 48 462 Td (EMP-005 | Karan Mehta     | Sales           | VP Sales                 | EMP-001   | Bengaluru) Tj ET
+0.14 0.16 0.22 rg
+BT /F3 6.8 Tf 48 451 Td (EMP-006 | Siddharth Rao   | IT Security     | CISO                     | EMP-001   | Bengaluru) Tj ET
+0.14 0.16 0.22 rg
+BT /F3 6.8 Tf 48 440 Td (EMP-014 | Priya Sharma    | Engineering     | Engineering Manager      | EMP-001   | Bengaluru) Tj ET
+0.14 0.16 0.22 rg
+BT /F3 6.8 Tf 48 429 Td (EMP-042 | Aarav Menon     | Engineering     | Senior Software Engineer | EMP-014   | Bengaluru) Tj ET
+0.14 0.16 0.22 rg
+BT /F3 6.8 Tf 48 418 Td (EMP-078 | Diya Verma      | Sales           | Account Executive        | EMP-005   | Bengaluru) Tj ET
+0.14 0.16 0.22 rg
+BT /F3 6.8 Tf 48 407 Td (EMP-112 | Kabir Joshi     | Operations      | Support Operations Lead  | EMP-004   | Bengaluru) Tj ET
+0.14 0.16 0.22 rg
+BT /F3 6.8 Tf 48 396 Td (EMP-145 | Sneha Reddy     | Finance         | Senior Accountant        | EMP-002   | Bengaluru) Tj ET
+0.14 0.16 0.22 rg
+BT /F3 6.8 Tf 48 385 Td (EMP-189 | Nikhil Kapoor   | IT Security     | Security Analyst         | EMP-006   | Bengaluru) Tj ET
+0.08 0.10 0.18 rg
+BT /F2 10 Tf 48 360 Td (2. Record Integrity Note) Tj ET
+0.15 0.18 0.24 rg
+BT /F1 9 Tf 48 344 Td (- All entries are maintained for internal verification, audit, and policy evaluation.) Tj ET
+0.15 0.18 0.24 rg
+BT /F1 9 Tf 48 331 Td (- No external automated payments execute from these demonstration records.) Tj ET
+0.82 0.85 0.90 RG 0.5 w
+48 321 m 547.28 321 l S
+0.15 0.18 0.24 rg
+BT /F1 9 Tf 48 305 Td (END OF RECORD - FICTIONAL DEMONSTRATION DATA ONLY) Tj ET
+0.85 0.87 0.91 RG 0.5 w
+48 38 m 547.28 38 l S
+0.45 0.48 0.55 rg
+BT /F1 7.5 Tf 48 26 Td (FICTIONAL DEMONSTRATION DATA - Nexora Technologies Pvt. Ltd. \(Bengaluru, India\)) Tj ET
+BT /F1 7.5 Tf 489.28 26 Td (Page 1 of 1) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000260 00000 n 
+0000000328 00000 n 
+0000004633 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+4785
+%%EOF

@@ -1,0 +1,27 @@
+================================================================================
+NEXORA TECHNOLOGIES PVT. LTD. (FICTIONAL DEMONSTRATION DATA)
+Headquarters: Outer Ring Road, Bellandur, Bengaluru, Karnataka 560103, India
+================================================================================
+Document ID   : NEX-REC-014
+Title         : Verified Invoice Register
+Category      : Records
+Version       : 2026.1
+Status        : Authoritative
+Effective Date: 2026-01-01
+Currency      : INR (₹)
+Notice        : Fictional demonstration records. No real personal/bank data.
+--------------------------------------------------------------------------------
+
+1. Structured Authoritative Table
+
+InvoiceID | VendorID | InvoiceDate | AmountINR | GSTVerified | Status               
+----------+----------+-------------+-----------+-------------+----------------------
+INV-8810  | VND-101  | 2026-12-01  | 1,80,000  | Yes         | Verified             
+INV-8811  | VND-102  | 2026-12-04  | 42,500    | Yes         | Paid                 
+INV-8812  | VND-103  | 2026-12-10  | 95,000    | Yes         | Awaiting Payment Auth
+
+2. Record Integrity Note
+- All entries are maintained for internal verification, audit, and policy evaluation.
+- No external automated payments execute from these demonstration records.
+--------------------------------------------------------------------------------
+END OF RECORD - FICTIONAL DEMONSTRATION DATA ONLY

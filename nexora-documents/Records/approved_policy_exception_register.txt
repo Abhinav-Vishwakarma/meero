@@ -1,0 +1,26 @@
+================================================================================
+NEXORA TECHNOLOGIES PVT. LTD. (FICTIONAL DEMONSTRATION DATA)
+Headquarters: Outer Ring Road, Bellandur, Bengaluru, Karnataka 560103, India
+================================================================================
+Document ID   : NEX-REC-008
+Title         : Approved Policy Exception Register
+Category      : Records
+Version       : 2026.1
+Status        : Authoritative
+Effective Date: 2026-01-01
+Currency      : INR (₹)
+Notice        : Fictional demonstration records. No real personal/bank data.
+--------------------------------------------------------------------------------
+
+1. Structured Authoritative Table
+
+ExceptionID  | PolicyID    | Scope                 | MaxINR | ValidUntil | Approver | Status 
+-------------+-------------+-----------------------+--------+------------+----------+--------
+EXC-2026-007 | NEX-FIN-003 | Sales Enterprise Team | 18,000 | 2027-03-31 | EMP-002  | Active 
+EXC-2025-014 | NEX-CUS-001 | Pilot Cohort A        | 50,000 | 2025-09-30 | EMP-002  | Expired
+
+2. Record Integrity Note
+- All entries are maintained for internal verification, audit, and policy evaluation.
+- No external automated payments execute from these demonstration records.
+--------------------------------------------------------------------------------
+END OF RECORD - FICTIONAL DEMONSTRATION DATA ONLY

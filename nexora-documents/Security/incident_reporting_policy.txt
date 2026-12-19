@@ -1,0 +1,69 @@
+================================================================================
+NEXORA TECHNOLOGIES PVT. LTD. (FICTIONAL DEMONSTRATION DATA)
+Headquarters: Outer Ring Road, Bellandur, Bengaluru, Karnataka 560103, India
+================================================================================
+Document ID       : NEX-SEC-006
+Document Title    : Incident Reporting Policy
+Category          : Security
+Version           : 1.6
+Status            : Published
+Effective Date    : 2026-01-01
+Issuing Dept      : IT Security
+Approving Authority: Siddharth Rao (CISO)
+Supersedes        : None
+Operating Currency: INR (₹)
+Notice            : All names, IDs, policies, and records are fictional.
+--------------------------------------------------------------------------------
+
+1. Purpose and Scope
+This document establishes binding standards and control requirements for "Incident Reporting Policy" at Nexora Technologies Pvt. Ltd. It applies to all 250 full-time employees, contractors, managers, and authorized service agents operating across Engineering, Human Resources, Finance, Operations, Sales, and IT Security.
+
+2. Definitions
+- Employee: Any permanent, probationary, or fixed-term staff member listed in the Nexora Employee Directory (NEX-REC-001).
+- Approving Authority: The role holder authorized under the Approval Authority Matrix (NEX-COM-006) to approve requests within defined INR limits.
+- Supporting Evidence: Verifiable, tamper-free invoices, GST receipts, ERP records, or signed authorizations submitted for audit.
+- Exception: A documented, time-bound written waiver recorded in the Approved Policy Exception Register (NEX-REC-008).
+
+3. Detailed Policy Rules
+3.1 Suspected phishing, unauthorized login, data leak, or ransomware must be reported within 30 minutes to security@nexora-demo.example.
+3.2 Do not attempt to conceal or independently delete forensic logs.
+
+4. Eligibility Criteria
+- Applies to active employees and authorized department representatives in good standing.
+- Requests must be submitted through Nexora internal workflow channels with complete metadata.
+- Self-approval is strictly prohibited under Separation of Duties.
+
+5. Financial Limits and Thresholds
+- Standard INR limits follow the Approval Authority Matrix (NEX-COM-006).
+- Amounts above ₹10,000 require Department Manager approval.
+- Amounts above ₹50,000 require Finance Director approval.
+
+6. Required Supporting Documents
+- Completed internal request reference with Employee ID.
+- Itemized GST-compliant tax invoice or official receipt where monetary reimbursement applies.
+- Prior manager approval record where required by threshold.
+
+7. Approval Hierarchy
+- Tier 1 (Up to ₹10,000): Reporting Manager / Automated check with verified evidence.
+- Tier 2 (₹10,001 to ₹50,000): Department Manager approval required.
+- Tier 3 (Above ₹50,000): Finance Director approval required.
+- Executive Override (Above ₹2,00,000): CFO / Managing Director sign-off.
+
+8. Exceptions and Waivers
+Exceptions are permitted only when submitted in advance with documented business justification, approved by the Finance Director or Department Head, and logged in NEX-REC-008 with a valid expiry date. Verbal approvals are never valid.
+
+9. Escalation Conditions
+- Missing mandatory receipts or conflicting records trigger immediate clarification or escalation.
+- Suspected policy bypass, impersonation, or urgency pressure must escalate to Finance Director and IT Security.
+- Unresolved exceptions older than 5 business days escalate to the VP of Operations.
+
+10. Related Policy References
+- NEX-COM-006 Approval Authority Matrix
+- NEX-FIN-001 Employee Expense and Reimbursement Policy
+- NEX-SEC-001 Information Security Policy
+
+11. Revision History
+- v1.6 | 2026-01-01 | Published | Approved by Siddharth Rao (CISO)
+
+--------------------------------------------------------------------------------
+END OF DOCUMENT - FICTIONAL DEMONSTRATION DATA ONLY

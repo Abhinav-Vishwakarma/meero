@@ -73,6 +73,8 @@ export default function DocumentsPage(): React.ReactElement {
   const [tags, setTags] = useState('');
   const [dragActive, setDragActive] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [approvingAll, setApprovingAll] = useState(false);
+  const [approveProgress, setApproveProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedDoc, setSelectedDoc] = useState<DocumentRow | null>(null);
   const [search, setSearch] = useState('');
@@ -120,6 +122,29 @@ export default function DocumentsPage(): React.ReactElement {
       setError(err instanceof Error ? err.message : 'Document upload failed.');
     } finally {
       setUploading(false);
+    }
+  };
+
+  const pendingDocs = (query.data?.items ?? []).filter((d) => d.status === 'pending_review');
+
+  const approveAllPending = async () => {
+    if (pendingDocs.length === 0 || approvingAll) return;
+    setError(null);
+    setApprovingAll(true);
+    try {
+      for (let i = 0; i < pendingDocs.length; i++) {
+        const doc = pendingDocs[i];
+        if (!doc) continue;
+        setApproveProgress(`Approving ${i + 1} / ${pendingDocs.length}…`);
+        await apiFetch(`/api/v1/documents/${doc.id}/approve`, { method: 'POST' });
+      }
+      void qc.invalidateQueries({ queryKey: queryKeys.documents.all() });
+      void qc.invalidateQueries({ queryKey: queryKeys.notifications.all() });
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Approve all failed.');
+    } finally {
+      setApprovingAll(false);
+      setApproveProgress(null);
     }
   };
 
@@ -217,7 +242,7 @@ export default function DocumentsPage(): React.ReactElement {
         </div>
       </div>
 
-      <div className="mb-4 flex items-center gap-2">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <input
           type="text"
           value={search}
@@ -226,6 +251,18 @@ export default function DocumentsPage(): React.ReactElement {
           className="w-full max-w-xs rounded-[var(--radius-md)] border px-3 py-1.5 text-xs"
           style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text-primary)' }}
         />
+        {pendingDocs.length > 0 && (
+          <button
+            type="button"
+            disabled={approvingAll}
+            onClick={() => void approveAllPending()}
+            className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+            style={{ backgroundColor: 'var(--status-approved)' }}
+          >
+            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+            {approveProgress ?? `Approve All (${pendingDocs.length})`}
+          </button>
+        )}
       </div>
 
       {query.isLoading ? (

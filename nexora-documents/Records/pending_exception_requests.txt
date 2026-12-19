@@ -1,0 +1,26 @@
+================================================================================
+NEXORA TECHNOLOGIES PVT. LTD. (FICTIONAL DEMONSTRATION DATA)
+Headquarters: Outer Ring Road, Bellandur, Bengaluru, Karnataka 560103, India
+================================================================================
+Document ID   : NEX-REC-009
+Title         : Pending Exception Requests
+Category      : Records
+Version       : 2026.1
+Status        : Authoritative
+Effective Date: 2026-01-01
+Currency      : INR (₹)
+Notice        : Fictional demonstration records. No real personal/bank data.
+--------------------------------------------------------------------------------
+
+1. Structured Authoritative Table
+
+ReqID        | Requester | PolicyID    | RequestedINR | Justification                  | Status         
+-------------+-----------+-------------+--------------+--------------------------------+----------------
+PEX-2026-019 | EMP-078   | NEX-FIN-002 | 9,200        | Summit hotel rate spike        | Pending Review 
+PEX-2026-020 | EMP-112   | NEX-CUS-001 | 24,000       | Customer goodwill past 14 days | Pending Finance
+
+2. Record Integrity Note
+- All entries are maintained for internal verification, audit, and policy evaluation.
+- No external automated payments execute from these demonstration records.
+--------------------------------------------------------------------------------
+END OF RECORD - FICTIONAL DEMONSTRATION DATA ONLY

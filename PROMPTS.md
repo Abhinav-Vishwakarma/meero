@@ -227,3 +227,23 @@ This file is a genuine, chronological record of AI-assisted development for **Me
 - **Prompt / Instruction Summary:** Build the Galxe-inspired public landing page at `/` with all 13 sections, original wireframe SVGs, floating pill nav, animated aurora + diamond grid + Meero monogram, interactive fictional decision demo, paired-case showcase, developer API snippet, security band, and footer.
 - **Tests and Actual Results:**
   - `check:boundaries` (14 pkgs, 0 cycles), `check:docs` (251 files, 0 legacy refs), `typecheck` (14/14), `lint` (0 errors), `test` (14/14), `build` (14/14 incl. `next build` 16/16 pages; `/` `9.44 kB`) all **PASSED**.
+
+---
+
+## Entry 014 — `MEERO-018` Repair Phase P0.1: Chat Attachment Picker, Demo Eval API & Decision 2 Signals
+
+- **Date:** 2026-12-19
+- **Task:** `MEERO-018` (Repair Phase P0.1)
+- **Prompt / Instruction Summary:** Pause visual redesign and perform a P0 frontend-backend functionality audit and repair. Approved repair plan Phase P0.1: wire real file attachment picker and chat submission to a live backend evaluation endpoint with optional `gemini-decision-2` advisory signals and real SSE events.
+- **Problems Discovered & Fixed:**
+  - `ChatWorkbench` used a local stub without a real `<input type="file">` picker or backend API submission.
+  - Fixed `env.DECISIONS_API_ENDPOINT` typo and `exactOptionalPropertyTypes` spread when wiring `evaluateSemanticSignals` in `apps/api/src/server.ts`.
+  - Added `@meero/model-gateway` dependency to `apps/api` and re-exported `ModelUsageRecord` from `@meero/observability`.
+- **Tests and Actual Results:**
+  - `node scripts/check-boundaries.mjs` → **PASSED** (`14` packages, `0` cycles).
+  - `node scripts/check-docs-links.mjs` → **PASSED** (`252` files, `0` legacy refs).
+  - `pnpm run typecheck` → **PASSED** (`14/14`).
+  - `pnpm run lint` → **PASSED** (`0` errors, `0` warnings).
+  - `pnpm run test` → **PASSED** (`14/14`, incl. new Fastify `.inject()` demo route tests).
+  - `pnpm run build` → **PASSED** (`14/14`, incl. `next build` `16/16` pages).
+- **Known Limitations:** `server.ts` still has placeholder `checkReadiness` and `resolveActor` until P0.4; real Blomp evidence upload (`POST /api/v1/evidence`), interactive `/evidence`, inline `request_info` form, and `/conversations`/`/requests` persistence remain for P0.2–P0.3. Live Docker PG/Redis + browser smoke testing remain for P0.4.

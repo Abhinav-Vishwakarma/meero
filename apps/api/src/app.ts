@@ -13,6 +13,7 @@ import {
 import { registerCorrelationAndErrors } from './plugins/correlation-and-errors.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerDecisionRoutes } from './routes/decisions.js';
+import { registerDemoRoutes } from './routes/demo.js';
 import { registerHealthRoutes } from './routes/health.js';
 import { registerMetricsRoutes } from './routes/metrics.js';
 import { registerRunRoutes } from './routes/runs.js';
@@ -74,6 +75,7 @@ export async function buildApp(deps: AppDependencies): Promise<MeeroFastifyApp> 
 
   registerCorrelationAndErrors(app, deps.metrics);
   registerHealthRoutes(app, deps);
+  registerDemoRoutes(app, deps);
   registerAuthRoutes(app, deps);
   registerDecisionRoutes(app, deps);
   registerRunRoutes(app, deps);

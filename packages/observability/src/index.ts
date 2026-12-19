@@ -5,3 +5,4 @@ export {
   type ModelUsageMetricInput,
   type MetricsSnapshot,
 } from './metrics.js';
+export type { ModelUsageMetricInput as ModelUsageRecord } from './metrics.js';

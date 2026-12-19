@@ -1,8 +1,12 @@
 import type { ActorContext } from '@meero/authorization';
-import type { DecisionEvaluationOutput, DecisionRequestInput } from '@meero/contracts';
+import type {
+  AdvisoryDecisionSignals,
+  DecisionEvaluationOutput,
+  DecisionRequestInput,
+} from '@meero/contracts';
 import type { RunEventHub } from '@meero/events';
 import type { VerifiedClerkIdentity } from '@meero/identity';
-import type { Logger, MetricsCollector } from '@meero/observability';
+import type { Logger, MetricsCollector, ModelUsageRecord } from '@meero/observability';
 
 export interface ReadinessProbeResult {
   db: 'ok' | 'degraded';
@@ -17,6 +21,11 @@ export interface ResolvedActorContext extends ActorContext {
   isDemoOrg: boolean;
 }
 
+export interface SemanticSignalsResult {
+  signals: AdvisoryDecisionSignals | undefined;
+  usage: ModelUsageRecord | undefined;
+}
+
 export interface AppDependencies {
   logger: Logger;
   metrics: MetricsCollector;
@@ -26,6 +35,10 @@ export interface AppDependencies {
   rateLimiter: RateLimiter;
   verifyToken: (token: string) => Promise<VerifiedClerkIdentity>;
   resolveActor: (identity: VerifiedClerkIdentity) => Promise<ResolvedActorContext | null>;
-  evaluateDecision: (input: DecisionRequestInput) => DecisionEvaluationOutput;
+  evaluateDecision: (
+    input: DecisionRequestInput,
+    advisorySignals?: AdvisoryDecisionSignals,
+  ) => DecisionEvaluationOutput;
+  evaluateSemanticSignals?: (context: string) => Promise<SemanticSignalsResult>;
   checkReadiness: () => Promise<ReadinessProbeResult>;
 }

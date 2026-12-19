@@ -4,6 +4,35 @@ Newest entry on top. Keep concise, factual, and grounded in actual executed chec
 
 ---
 
+## Handoff 014 — `MEERO-018` Repair Phase P0.1 Complete (Chat Picker, Live Demo Eval & Decision 2 Signals)
+
+- **Date:** 2026-12-19
+- **Previous Agent Attempted:** Execute approved `MEERO-018` Repair Phase P0.1 — fix broken attachment picker and chat submission by wiring real file selection/validation, isolated demo evaluation & SSE endpoints, and optional `gemini-decision-2` advisory signals.
+- **Actually Changed:**
+  - `packages/observability/src/index.ts` — re-exported `type { ModelUsageMetricInput as ModelUsageRecord }`.
+  - `apps/api/package.json` — added `@meero/model-gateway: "workspace:*"`.
+  - `apps/api/src/types.ts` — added `SemanticSignalsResult` and optional `evaluateSemanticSignals` on `AppDependencies`; updated `evaluateDecision` to accept optional `advisorySignals`.
+  - `apps/api/src/routes/demo.ts` [NEW] — added `POST /api/v1/demo/evaluate` (Zod-validated, rate-limited per IP, isolated `DEMO_ORG_ID`, validates attachment metadata, runs optional `evaluateSemanticSignals`, calls real `evaluateDecision`, publishes sequenced events via `RunEventHub`) and `GET /api/v1/demo/runs/:runId/events` (SSE stream with `Last-Event-ID` replay & `15s` heartbeat).
+  - `apps/api/src/app.ts` — registered `registerDemoRoutes(app, deps)`.
+  - `apps/api/src/server.ts` — wired `createGeminiDecisionsAdapter` into `evaluateSemanticSignals` when `ENABLE_DECISIONS_API` is enabled (fixed `env.DECISIONS_API_ENDPOINT` and `exactOptionalPropertyTypes` spread).
+  - `apps/api/src/api.test.ts` — added Fastify `.inject()` tests for `POST /api/v1/demo/evaluate` (with attachment → `approve`, without receipt → `request_info`).
+  - `apps/web/src/components/chat-workbench.tsx` — replaced local stub with real `<input type="file">` picker (`.pdf,.png,.jpg,.jpeg,.webp,.txt,.csv,.json`, `<= 10 MB`, max 5 files, preview chips, remove, validation error), real `apiFetch('/api/v1/demo/evaluate')` call, `Enter` to send / `Shift+Enter` multiline, Cancel (`AbortController`), Error + Retry banner with `correlationId`, real `AgentActivityTimeline`, model usage badge, and `request_info` "Attach Evidence" CTA.
+- **Commands & Actual Results:**
+  - `node scripts/check-boundaries.mjs` → **PASSED** (`14` workspace packages, `0` cycles).
+  - `node scripts/check-docs-links.mjs` → **PASSED** (`252` files, `0` legacy brand refs).
+  - `pnpm run typecheck` → **PASSED** (`14/14`).
+  - `pnpm run lint` → **PASSED** (`0` errors, `0` warnings).
+  - `pnpm run test` → **PASSED** (`14/14`).
+  - `pnpm run build` → **PASSED** (`14/14` incl. `next build` `16/16` pages).
+- **Remaining for `MEERO-018`:**
+  - **P0.2:** `POST /api/v1/evidence` with Blomp S3 upload adapter, interactive `/evidence` page, inline `request_info` follow-up form.
+  - **P0.3:** Real persistence & TanStack Query integration for `/conversations`, `/requests`, `/decisions/[id]`.
+  - **P0.4:** Real PostgreSQL/Redis readiness pings (`checkReadiness`), live Clerk `resolveActor`, and end-to-end runtime verification via Docker Compose.
+- **Recommended Next Action:** Wait for user approval to start **`MEERO-018` Repair Phase P0.2**.
+- **Suggested Commit Message:** `fix(chat,api): wire real file picker, live demo evaluation endpoint, and Decision 2 signals`
+
+---
+
 ## Handoff 013 — UI Redesign Phase H Complete (`MEERO-015`)
 
 - **Date:** 2026-12-19

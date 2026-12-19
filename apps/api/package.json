@@ -21,6 +21,7 @@
     "@meero/decision-engine": "workspace:*",
     "@meero/events": "workspace:*",
     "@meero/identity": "workspace:*",
+    "@meero/model-gateway": "workspace:*",
     "@meero/observability": "workspace:*",
     "fastify": "^5.2.1",
     "fastify-type-provider-zod": "^4.0.2",

@@ -59,6 +59,9 @@ importers:
       '@meero/identity':
         specifier: workspace:*
         version: link:../../packages/identity
+      '@meero/model-gateway':
+        specifier: workspace:*
+        version: link:../../packages/model-gateway
       '@meero/observability':
         specifier: workspace:*
         version: link:../../packages/observability

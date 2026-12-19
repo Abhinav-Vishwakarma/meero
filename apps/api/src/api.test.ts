@@ -166,6 +166,32 @@ describe('Meero Platform API', () => {
     });
     expect(cancelRes.statusCode).toBe(200);
     expect(cancelRes.json().cancelled).toBe(true);
+
+    // Demo evaluate works without Clerk JWT, validates attachments, and emits real events
+    const demoRes = await app.inject({
+      method: 'POST',
+      url: '/api/v1/demo/evaluate',
+      payload: {
+        message: 'Reimburse $250 for client workshop supplies.',
+        attachments: [{ name: 'receipt.pdf', mimeType: 'application/pdf', sizeBytes: 10240 }],
+      },
+    });
+    expect(demoRes.statusCode).toBe(200);
+    const demoBody = demoRes.json();
+    expect(demoBody.isDemo).toBe(true);
+    expect(demoBody.decision).toBe('approve');
+    expect(demoBody.events.length).toBeGreaterThanOrEqual(4);
+
+    // Missing receipt returns request_info (never auto-reject)
+    const missingReceiptRes = await app.inject({
+      method: 'POST',
+      url: '/api/v1/demo/evaluate',
+      payload: {
+        message: 'Reimburse $180 for lunch without receipt.',
+      },
+    });
+    expect(missingReceiptRes.statusCode).toBe(200);
+    expect(missingReceiptRes.json().decision).toBe('request_info');
     await app.close();
   });
 });

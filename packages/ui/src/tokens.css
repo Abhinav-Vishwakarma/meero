@@ -1,12 +1,17 @@
 :root {
-  /* Light theme — finalized Meero semantic tokens */
+  /* Light theme — finalized Meero semantic tokens (Linear clarity + Meero brand) */
   --bg: #F8FAFC;
   --surface: #FFFFFF;
   --surface-elevated: #F1F5F9;
+  --surface-hover: #E8EEF5;
   --border: #E2E8F0;
+  --border-subtle: #EDF2F7;
   --text-primary: #0F172A;
   --text-secondary: #64748B;
+  --text-muted: #94A3B8;
   --accent-primary: #4F46E5;
+  --accent-primary-hover: #4338CA;
+  --focus-ring: rgba(79, 70, 229, 0.35);
 
   /* Brand accents */
   --brand-cyan: #49D8FF;
@@ -14,6 +19,7 @@
   --brand-violet: #C084FC;
   --brand-midnight: #0B0D17;
   --brand-gradient: linear-gradient(135deg, #49D8FF, #818CF8, #C084FC);
+  --brand-glow-soft: 0 0 0 1px rgba(129, 140, 248, 0.25), 0 8px 24px -8px rgba(73, 216, 255, 0.2);
 
   /* Accessible semantic status colors (light theme foreground variants) */
   --status-approve: #15803D;
@@ -27,7 +33,9 @@
   --status-escalated: #7E22CE;
   --status-escalated-bg: rgba(168, 85, 247, 0.12);
 
-  /* Radii & spacing scale base */
+  /* Shadows & radii */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.1);
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
@@ -36,14 +44,20 @@
 }
 
 .dark {
-  /* Dark theme — finalized Meero semantic tokens */
+  /* Dark theme — finalized Meero semantic tokens (Midnight Galxe atmosphere + Linear precision) */
   --bg: #0B0D17;
   --surface: #121522;
   --surface-elevated: #1A1E2E;
+  --surface-hover: #21263B;
   --border: #282D40;
+  --border-subtle: #1E2235;
   --text-primary: #F1F5F9;
   --text-secondary: #B5B8CC;
+  --text-muted: #7C8199;
   --accent-primary: #818CF8;
+  --accent-primary-hover: #A5B4FC;
+  --focus-ring: rgba(129, 140, 248, 0.45);
+  --brand-glow-soft: 0 0 0 1px rgba(129, 140, 248, 0.35), 0 12px 32px -12px rgba(73, 216, 255, 0.25);
 
   /* Accessible semantic status colors (dark theme foreground variants) */
   --status-approve: #4ADE80;
@@ -56,11 +70,19 @@
   --status-info-bg: rgba(59, 130, 246, 0.16);
   --status-escalated: #C084FC;
   --status-escalated-bg: rgba(168, 85, 247, 0.18);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 14px 36px -8px rgba(0, 0, 0, 0.55);
 }
 
 @keyframes meero-gradient-shift {
   0%, 100% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
+}
+
+@keyframes meero-skeleton-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.9; }
 }
 
 .meero-active-glow {
@@ -69,8 +91,20 @@
   animation: meero-gradient-shift 2.8s ease-in-out infinite;
 }
 
+.meero-skeleton {
+  background-color: var(--surface-elevated);
+  border-radius: var(--radius-sm);
+  animation: meero-skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+.meero-focus-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--focus-ring);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .meero-active-glow {
+  .meero-active-glow,
+  .meero-skeleton {
     animation: none;
   }
 }

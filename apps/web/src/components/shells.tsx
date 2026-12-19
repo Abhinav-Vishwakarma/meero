@@ -1,20 +1,42 @@
 'use client';
 
-import { MeeroLogo } from '@meero/ui';
+import type { RoleKey } from '@meero/contracts';
+import { MEERO_MOTION, MeeroLogo } from '@meero/ui';
 import {
-  FileText,
-  History,
+  ChevronDown,
+  ChevronRight,
+  Command,
   LayoutDashboard,
-  MessageSquare,
+  Menu,
   Moon,
-  PanelLeft,
-  ShieldCheck,
+  PanelLeftClose,
+  PanelLeftOpen,
   Sparkles,
   Sun,
+  UserCircle2,
+  X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
-import React from 'react';
+import { usePathname } from 'next/navigation';
+import React, { useEffect } from 'react';
+import {
+  getVisibleNavItems,
+  NAV_GROUPS,
+  ROLE_DISPLAY_LABELS,
+} from '@/lib/navigation-registry';
 import { useUiStore } from '@/stores/ui-store';
+import { CommandPalette, NavIcon } from './command-palette';
+
+const DEMO_SWITCH_ROLES: readonly RoleKey[] = [
+  'demo_superuser',
+  'employee',
+  'dept_manager',
+  'reviewer',
+  'policy_manager',
+  'auditor',
+  'developer',
+];
 
 function ThemeToggleButton(): React.ReactElement {
   const theme = useUiStore((s) => s.theme);
@@ -26,7 +48,7 @@ function ThemeToggleButton(): React.ReactElement {
       type="button"
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
       aria-label={`Switch to ${isDark ? 'light' : 'dark'} theme`}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] border transition-colors"
+      className="meero-focus-ring inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] border transition-colors hover:bg-[var(--surface-hover)]"
       style={{
         borderColor: 'var(--border)',
         backgroundColor: 'var(--surface)',
@@ -38,42 +60,133 @@ function ThemeToggleButton(): React.ReactElement {
   );
 }
 
-const NAV_ITEMS = [
-  { href: '/assistant', label: 'Assistant', Icon: MessageSquare },
-  { href: '/conversations', label: 'Conversations', Icon: History },
-  { href: '/requests', label: 'My Requests', Icon: FileText },
-  { href: '/evidence', label: 'My Evidence', Icon: ShieldCheck },
-  { href: '/demo', label: 'Demo Workspace', Icon: Sparkles },
-] as const;
+function SidebarNavContent({
+  collapsed,
+  onNavigate,
+}: {
+  collapsed: boolean;
+  onNavigate?: () => void;
+}): React.ReactElement {
+  const pathname = usePathname();
+  const activeRole = useUiStore((s) => s.activeDemoRole);
+  const collapsedGroups = useUiStore((s) => s.collapsedGroups);
+  const toggleGroupCollapsed = useUiStore((s) => s.toggleGroupCollapsed);
+
+  const items = getVisibleNavItems(activeRole);
+
+  return (
+    <nav className="flex-1 space-y-4 overflow-y-auto px-2 py-2" aria-label="Workspace navigation">
+      {NAV_GROUPS.map((group) => {
+        const groupItems = items.filter((item) => item.group === group.id);
+        if (groupItems.length === 0) return null;
+        const isGroupCollapsed = Boolean(collapsedGroups[group.id]);
+
+        return (
+          <div key={group.id} className="space-y-1">
+            {!collapsed && (
+              <button
+                type="button"
+                onClick={() => toggleGroupCollapsed(group.id)}
+                className="flex w-full items-center justify-between px-2 py-1 text-[11px] font-semibold uppercase tracking-wider"
+                style={{ color: 'var(--text-muted)' }}
+                aria-expanded={!isGroupCollapsed}
+              >
+                <span>{group.label}</span>
+                {isGroupCollapsed ? (
+                  <ChevronRight className="h-3 w-3" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="h-3 w-3" aria-hidden="true" />
+                )}
+              </button>
+            )}
+
+            {(!isGroupCollapsed || collapsed) &&
+              groupItems.map((item) => {
+                const isActive =
+                  item.href === '/'
+                    ? pathname === '/'
+                    : pathname === item.href || pathname.startsWith(`${item.href}/`);
+
+                return (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    onClick={onNavigate}
+                    title={collapsed ? item.label : undefined}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`meero-focus-ring relative flex items-center rounded-[var(--radius-md)] text-sm font-medium transition-colors hover:bg-[var(--surface-hover)] ${
+                      collapsed ? 'justify-center p-2.5' : 'gap-2.5 px-2.5 py-2'
+                    }`}
+                    style={{
+                      backgroundColor: isActive ? 'var(--surface-elevated)' : 'transparent',
+                      color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                    }}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="meero-active-nav-indicator"
+                        transition={{
+                          duration: MEERO_MOTION.duration.component,
+                          ease: MEERO_MOTION.ease,
+                        }}
+                        className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full"
+                        style={{ background: 'var(--brand-gradient)' }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span
+                      style={{
+                        color: isActive ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                      }}
+                    >
+                      <NavIcon name={item.icon} />
+                    </span>
+                    {!collapsed && <span className="truncate">{item.label}</span>}
+                  </Link>
+                );
+              })}
+          </div>
+        );
+      })}
+    </nav>
+  );
+}
 
 export function PublicShell({ children }: { children: React.ReactNode }): React.ReactElement {
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--bg)' }}>
       <header
-        className="sticky top-0 z-20 border-b backdrop-blur-sm"
+        className="sticky top-0 z-20 border-b backdrop-blur-md"
         style={{
           borderColor: 'var(--border)',
-          backgroundColor: 'color-mix(in srgb, var(--bg) 88%, transparent)',
+          backgroundColor: 'color-mix(in srgb, var(--bg) 85%, transparent)',
         }}
       >
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-          <Link href="/" className="focus:outline-none">
+          <Link href="/" className="meero-focus-ring rounded-[var(--radius-sm)]">
             <MeeroLogo size={28} />
           </Link>
           <nav className="flex items-center gap-3 text-sm" aria-label="Primary navigation">
             <Link
+              href="/docs"
+              className="hidden sm:inline-flex rounded-[var(--radius-md)] px-2.5 py-1.5 font-medium transition-colors hover:bg-[var(--surface-hover)]"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              Docs
+            </Link>
+            <Link
               href="/demo"
-              className="hidden sm:inline-flex rounded-[var(--radius-md)] px-3 py-1.5 font-medium"
+              className="hidden sm:inline-flex rounded-[var(--radius-md)] px-2.5 py-1.5 font-medium transition-colors hover:bg-[var(--surface-hover)]"
               style={{ color: 'var(--text-secondary)' }}
             >
               Demo
             </Link>
             <Link
               href="/assistant"
-              className="rounded-[var(--radius-md)] px-3 py-1.5 font-medium text-white"
+              className="meero-focus-ring rounded-full px-3.5 py-1.5 text-xs font-semibold text-white"
               style={{ backgroundColor: 'var(--accent-primary)' }}
             >
-              Open Assistant
+              Launch App
             </Link>
             <ThemeToggleButton />
           </nav>
@@ -99,48 +212,126 @@ export function ConversationalShell({
   title?: string;
   isDemo?: boolean;
 }): React.ReactElement {
-  const sidebarOpen = useUiStore((s) => s.sidebarOpen);
-  const toggleSidebar = useUiStore((s) => s.toggleSidebar);
+  const sidebarCollapsed = useUiStore((s) => s.sidebarCollapsed);
+  const toggleSidebarCollapsed = useUiStore((s) => s.toggleSidebarCollapsed);
+  const mobileNavOpen = useUiStore((s) => s.mobileNavOpen);
+  const setMobileNavOpen = useUiStore((s) => s.setMobileNavOpen);
+  const setCommandPaletteOpen = useUiStore((s) => s.setCommandPaletteOpen);
+  const activeRole = useUiStore((s) => s.activeDemoRole);
+  const setActiveDemoRole = useUiStore((s) => s.setActiveDemoRole);
+  const hydratePreferences = useUiStore((s) => s.hydratePreferences);
+
+  useEffect(() => {
+    hydratePreferences();
+  }, [hydratePreferences]);
 
   return (
     <div className="flex h-screen overflow-hidden" style={{ backgroundColor: 'var(--bg)' }}>
-      {sidebarOpen && (
-        <aside
-          className="hidden md:flex w-64 shrink-0 flex-col border-r p-3"
-          style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
-          aria-label="Workspace navigation"
-        >
-          <div className="flex items-center justify-between px-2 pb-4">
-            <Link href="/">
-              <MeeroLogo size={24} />
-            </Link>
-          </div>
-          <nav className="flex-1 space-y-1">
-            {NAV_ITEMS.map(({ href, label, Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                className="flex items-center gap-2.5 rounded-[var(--radius-md)] px-3 py-2 text-sm font-medium transition-colors"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                <Icon className="h-4 w-4" style={{ color: 'var(--text-secondary)' }} aria-hidden="true" />
-                {label}
-              </Link>
-            ))}
-          </nav>
-          <div
-            className="mt-auto rounded-[var(--radius-md)] border p-2.5 text-xs"
-            style={{
-              borderColor: 'var(--border)',
-              backgroundColor: 'var(--surface-elevated)',
-              color: 'var(--text-secondary)',
-            }}
-          >
-            Role-aware nav (UX hint only). Backend authorization is authoritative.
-          </div>
-        </aside>
-      )}
+      <CommandPalette />
 
+      {/* Desktop animated collapsible sidebar */}
+      <motion.aside
+        initial={false}
+        animate={{ width: sidebarCollapsed ? 68 : 256 }}
+        transition={{ duration: MEERO_MOTION.duration.component, ease: MEERO_MOTION.ease }}
+        className="hidden md:flex shrink-0 flex-col border-r"
+        style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
+      >
+        <div
+          className={`flex h-12 items-center border-b px-3 ${
+            sidebarCollapsed ? 'justify-center' : 'justify-between'
+          }`}
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
+          <Link href="/" className="meero-focus-ring rounded-[var(--radius-sm)]">
+            <MeeroLogo size={24} showWordmark={!sidebarCollapsed} />
+          </Link>
+        </div>
+
+        <SidebarNavContent collapsed={sidebarCollapsed} />
+
+        {/* Profile & role indicator footer */}
+        <div
+          className={`border-t p-2.5 ${sidebarCollapsed ? 'flex justify-center' : ''}`}
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
+          {sidebarCollapsed ? (
+            <span
+              title={ROLE_DISPLAY_LABELS[activeRole]}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full"
+              style={{
+                backgroundColor: 'var(--surface-elevated)',
+                color: 'var(--accent-primary)',
+              }}
+            >
+              <UserCircle2 className="h-4 w-4" aria-hidden="true" />
+            </span>
+          ) : (
+            <div
+              className="flex items-center gap-2.5 rounded-[var(--radius-md)] px-2 py-1.5"
+              style={{ backgroundColor: 'var(--surface-elevated)' }}
+            >
+              <UserCircle2
+                className="h-5 w-5 shrink-0"
+                style={{ color: 'var(--accent-primary)' }}
+                aria-hidden="true"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-medium" style={{ color: 'var(--text-primary)' }}>
+                  {isDemo ? 'Demo Workspace' : 'Meero Workspace'}
+                </p>
+                <p className="truncate font-mono text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                  {ROLE_DISPLAY_LABELS[activeRole]}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      </motion.aside>
+
+      {/* Mobile slide-over navigation drawer */}
+      <AnimatePresence>
+        {mobileNavOpen && (
+          <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Mobile navigation">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileNavOpen(false)}
+              className="absolute inset-0 bg-black/50"
+            />
+            <motion.aside
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ duration: MEERO_MOTION.duration.component, ease: MEERO_MOTION.ease }}
+              className="relative z-10 flex h-full w-68 max-w-[85vw] flex-col border-r"
+              style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
+            >
+              <div
+                className="flex h-12 items-center justify-between border-b px-3"
+                style={{ borderColor: 'var(--border-subtle)' }}
+              >
+                <Link href="/" onClick={() => setMobileNavOpen(false)}>
+                  <MeeroLogo size={24} />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setMobileNavOpen(false)}
+                  aria-label="Close navigation"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] border"
+                  style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <SidebarNavContent collapsed={false} onNavigate={() => setMobileNavOpen(false)} />
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Main workspace column */}
       <div className="flex min-w-0 flex-1 flex-col">
         {isDemo && (
           <div
@@ -156,28 +347,89 @@ export function ConversationalShell({
             Isolated Demo Workspace — Fictional Data &amp; Simulated Actions Only
           </div>
         )}
+
         <header
-          className="flex h-12 shrink-0 items-center justify-between border-b px-3"
+          className="flex h-12 shrink-0 items-center justify-between gap-2 border-b px-3"
           style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
         >
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            {/* Mobile menu trigger */}
             <button
               type="button"
-              onClick={toggleSidebar}
-              aria-label="Toggle sidebar"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] border"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open navigation menu"
+              className="meero-focus-ring inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] border md:hidden"
               style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }}
             >
-              <PanelLeft className="h-4 w-4" />
+              <Menu className="h-4 w-4" />
             </button>
-            <h1 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-              {title}
-            </h1>
+
+            {/* Desktop collapse toggle */}
+            <button
+              type="button"
+              onClick={toggleSidebarCollapsed}
+              aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              className="meero-focus-ring hidden md:inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] border transition-colors hover:bg-[var(--surface-hover)]"
+              style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+            >
+              {sidebarCollapsed ? (
+                <PanelLeftOpen className="h-4 w-4" />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" />
+              )}
+            </button>
+
+            {/* Breadcrumb header */}
+            <div className="flex min-w-0 items-center gap-1.5 text-sm">
+              <span className="hidden sm:inline text-xs" style={{ color: 'var(--text-muted)' }}>
+                {isDemo ? 'Demo' : 'Meero'} /
+              </span>
+              <h1 className="truncate text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                {title}
+              </h1>
+            </div>
           </div>
+
           <div className="flex items-center gap-2">
+            {isDemo && (
+              <select
+                value={activeRole}
+                onChange={(e) => setActiveDemoRole(e.target.value as RoleKey)}
+                aria-label="Switch demo role"
+                className="meero-focus-ring hidden sm:inline-block rounded-[var(--radius-md)] border px-2 py-1 text-xs font-medium"
+                style={{
+                  borderColor: 'var(--border)',
+                  backgroundColor: 'var(--surface-elevated)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                {DEMO_SWITCH_ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {ROLE_DISPLAY_LABELS[r]}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setCommandPaletteOpen(true)}
+              aria-label="Open command palette"
+              className="meero-focus-ring hidden sm:inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border px-2.5 py-1 text-xs transition-colors hover:bg-[var(--surface-hover)]"
+              style={{
+                borderColor: 'var(--border)',
+                backgroundColor: 'var(--surface-elevated)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <Command className="h-3 w-3" aria-hidden="true" />
+              <span>K</span>
+            </button>
+
             <ThemeToggleButton />
           </div>
         </header>
+
         <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
       </div>
     </div>

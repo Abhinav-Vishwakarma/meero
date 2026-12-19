@@ -1,5 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it } from 'vitest';
+import { filterNavItems, getVisibleNavItems } from './lib/navigation-registry.js';
 import { clearTenantQueryCache, queryKeys } from './lib/query-keys.js';
 import { mergeExecutionEvents, parseSseEventData } from './lib/sse-client.js';
 import { useUiStore } from './stores/ui-store.js';
@@ -56,5 +57,35 @@ describe('apps/web state & SSE client', () => {
 
     // Invalid payload rejected
     expect(parseSseEventData('{"bad":true}')).toBeNull();
+  });
+
+  it('filters navigation items by role and command-palette query', () => {
+    const auditorItems = getVisibleNavItems('auditor');
+    expect(auditorItems.some((i) => i.id === 'assistant')).toBe(false);
+    expect(auditorItems.some((i) => i.id === 'conversations')).toBe(true);
+    expect(auditorItems.some((i) => i.id === 'docs')).toBe(true);
+
+    const empItems = getVisibleNavItems('employee');
+    expect(empItems.some((i) => i.id === 'assistant')).toBe(true);
+    expect(empItems.some((i) => i.id === 'evidence')).toBe(true);
+
+    const matches = filterNavItems(empItems, 'receipts');
+    expect(matches.map((m) => m.id)).toEqual(['evidence']);
+  });
+
+  it('toggles sidebar collapsed mode, groups, and command palette state', () => {
+    useUiStore.getState().resetUiState();
+    useUiStore.getState().toggleSidebarCollapsed();
+    expect(useUiStore.getState().sidebarCollapsed).toBe(true);
+
+    useUiStore.getState().toggleGroupCollapsed('workspace');
+    expect(useUiStore.getState().collapsedGroups.workspace).toBe(true);
+
+    useUiStore.getState().setCommandPaletteOpen(true);
+    expect(useUiStore.getState().commandPaletteOpen).toBe(true);
+
+    useUiStore.getState().resetUiState();
+    expect(useUiStore.getState().sidebarCollapsed).toBe(false);
+    expect(useUiStore.getState().commandPaletteOpen).toBe(false);
   });
 });

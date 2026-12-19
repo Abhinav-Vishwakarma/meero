@@ -205,3 +205,15 @@ This file is a genuine, chronological record of AI-assisted development for **Me
 - **Prompt / Instruction Summary:** Audit existing `apps/web` & `packages/ui`, plan premium Galxe/Gemini/Linear-inspired redesign with role-based navigation and animated landing page, create/update design docs, and register tasks in `PROJECT_TRACKER.md`.
 - **Changes:** Created `ROLE_NAVIGATION.md`, `UI_FLOW_REGISTRY.md`, `MOTION_GUIDELINES.md`, `LANDING_PAGE_SPEC.md`; updated `DESIGN_SYSTEM.md`, `PAGE_REGISTRY.md`, and registered `MEERO-013`–`MEERO-017` in `PROJECT_TRACKER.md`.
 - **Checks:** `check:boundaries` and `check:docs` passed. No implementation code modified in Phase A.
+
+---
+
+## Entry 012 — UI Redesign Phase B+D: Token Polish & Role-Based Collapsible Shell (`MEERO-014`)
+
+- **Date:** 2026-12-19
+- **Task:** `MEERO-014`
+- **Prompt / Instruction Summary:** Polish Meero design tokens and redesign the global application shell with an animated collapsible sidebar, persisted `sidebarCollapsed` preference, tooltips, mobile drawer, collapsible permission-aware nav groups, `Cmd/Ctrl+K` command palette, breadcrumbs, role indicator, theme switcher, and remove dev-only copy.
+- **Problems Discovered & Fixed:**
+  - First `next build` failed on stale `.next` vendor chunk cache (`motion-dom@12.43.0.js`); cleared `apps/web/.next` and rebuilt cleanly (`16/16` pages).
+- **Tests and Actual Results:**
+  - `check:boundaries` (14 pkgs, 0 cycles), `check:docs` (248 files, 0 legacy refs), `typecheck` (14/14), `lint` (0 errors), `test` (14/14 incl. nav filtering, Zustand state, `axe-core`), clean `next build` (16/16 pages) all **PASSED**.

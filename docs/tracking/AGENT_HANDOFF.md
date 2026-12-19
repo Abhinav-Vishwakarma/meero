@@ -4,6 +4,27 @@ Newest entry on top. Keep concise, factual, and grounded in actual executed chec
 
 ---
 
+## Handoff 012 — UI Redesign Phase B+D Complete (`MEERO-014`)
+
+- **Date:** 2026-12-19
+- **Previous Agent Attempted:** Implement `MEERO-014` (design token polish + centralized role-based collapsible sidebar + mobile slide-over drawer + `Cmd/Ctrl+K` command palette + breadcrumbs + demo role switcher + profile/role indicator + theme switcher).
+- **Actually Changed:**
+  - `packages/ui/src/tokens.css` — refined light/dark surface hierarchy, `--surface-hover`, `--border-subtle`, `--focus-ring`, `--brand-glow-soft`, skeleton shimmer, reduced-motion safety.
+  - `apps/web/src/lib/navigation-registry.ts` — centralized permission-aware nav registry (working routes only, zero dead links).
+  - `apps/web/src/stores/ui-store.ts` — safe `localStorage` persistence for non-sensitive `sidebarCollapsed` boolean only, plus mobile/palette/group/demo-role UI state.
+  - `apps/web/src/components/command-palette.tsx` — accessible `Cmd/Ctrl+K` palette with keyboard escape & role filtering.
+  - `apps/web/src/components/shells.tsx` — animated collapsible sidebar (`256px`↔`68px`), tooltips, active indicator (`layoutId`), mobile drawer, collapsible groups, breadcrumbs, demo role switcher, theme toggle, dev-only copy removed.
+  - `apps/web/src/state.test.ts` — added nav filtering + sidebar/group/palette tests.
+- **Commands & Actual Results:**
+  - `node scripts/check-boundaries.mjs` → PASSED (14 pkgs, 0 cycles).
+  - `node scripts/check-docs-links.mjs` → PASSED (248 files, 0 legacy refs).
+  - `pnpm run typecheck` (14/14), `pnpm run lint` (0 errors), `pnpm run test` (14/14 incl. `axe-core`) → PASSED.
+  - `pnpm --filter @meero/web build` (after clearing stale `.next` vendor chunk cache) → PASSED (`16/16` pages).
+- **Recommended Next Action:** Wait for approval to start **`MEERO-015`** (Galxe-inspired Landing Page).
+- **Suggested Commit Message:** `feat(web): polish design tokens and add role-based collapsible shell with Cmd+K palette`
+
+---
+
 ## Handoff 011 — UI Redesign Phase A Complete (`MEERO-013`)
 
 - **Date:** 2026-12-19

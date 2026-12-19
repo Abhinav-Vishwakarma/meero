@@ -4,6 +4,9 @@ const BooleanStringSchema = z
   .enum(['true', 'false'])
   .transform((value) => value === 'true');
 
+export const DbDriverSchema = z.enum(['local', 'neon']).default('local');
+export const CacheDriverSchema = z.enum(['local', 'upstash']).default('local');
+
 export const CoreEnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   APP_URL: z.string().url(),
@@ -14,7 +17,12 @@ export const CoreEnvSchema = z.object({
 });
 
 export const ApiEnvSchema = CoreEnvSchema.extend({
+  DB_DRIVER: DbDriverSchema,
   DATABASE_URL: z.string().min(1),
+  CACHE_DRIVER: CacheDriverSchema,
+  REDIS_URL: z.string().min(1).optional(),
+  UPSTASH_REDIS_REST_URL: z.string().url().optional(),
+  UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
   CLERK_SECRET_KEY: z.string().min(1),
   CLERK_ISSUER: z.string().url(),
   AI_PRIMARY_PROVIDER: z.literal('gemini').default('gemini'),
@@ -23,8 +31,6 @@ export const ApiEnvSchema = CoreEnvSchema.extend({
   AI_FALLBACK_PROVIDER: z.literal('groq').default('groq'),
   AI_FALLBACK_MODEL: z.string().min(1).default('llama-3.3-70b-versatile'),
   GROQ_API_KEY: z.string().min(1),
-  UPSTASH_REDIS_REST_URL: z.string().url(),
-  UPSTASH_REDIS_REST_TOKEN: z.string().min(1),
   BLOMP_ENDPOINT: z.string().url(),
   BLOMP_REGION: z.string().min(1).default('us-east-1'),
   BLOMP_BUCKET: z.string().min(1),
@@ -36,8 +42,34 @@ export const ApiEnvSchema = CoreEnvSchema.extend({
   LANGFUSE_HOST: z.string().url().optional(),
   HACKATHON_SIMULATION_ONLY: BooleanStringSchema.default('true'),
   ENABLE_DEMO_WORKSPACE: BooleanStringSchema.default('true'),
+}).superRefine((env, ctx) => {
+  if (env.CACHE_DRIVER === 'local' && !env.REDIS_URL) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['REDIS_URL'],
+      message: 'REDIS_URL is required when CACHE_DRIVER=local',
+    });
+  }
+  if (env.CACHE_DRIVER === 'upstash') {
+    if (!env.UPSTASH_REDIS_REST_URL) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['UPSTASH_REDIS_REST_URL'],
+        message: 'UPSTASH_REDIS_REST_URL is required when CACHE_DRIVER=upstash',
+      });
+    }
+    if (!env.UPSTASH_REDIS_REST_TOKEN) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['UPSTASH_REDIS_REST_TOKEN'],
+        message: 'UPSTASH_REDIS_REST_TOKEN is required when CACHE_DRIVER=upstash',
+      });
+    }
+  }
 });
 
+export type DbDriver = z.infer<typeof DbDriverSchema>;
+export type CacheDriver = z.infer<typeof CacheDriverSchema>;
 export type CoreEnv = z.infer<typeof CoreEnvSchema>;
 export type ApiEnv = z.infer<typeof ApiEnvSchema>;
 

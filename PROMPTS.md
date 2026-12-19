@@ -53,3 +53,25 @@ This file is a genuine, chronological record of AI-assisted development for **Me
   - `pnpm run build` → PASSED (2/2).
 - **Final Changes:** Added root workspace tooling, `@meero/config`, `@meero/contracts`, verification scripts, and CI workflow; updated tracking docs.
 - **Known Limitations:** No database, auth, AI gateway, or web/api app code yet (scheduled for `MEERO-003`–`MEERO-007`).
+
+---
+
+## Entry 003 — Phase 2: Database, Infrastructure Adapters, Identity, AuthZ & Storage (`MEERO-003`)
+
+- **Date:** 2026-12-19
+- **Task:** `MEERO-003`
+- **Prompt / Instruction Summary:** Implement the approved `MEERO-003` plan (Docker Compose PG+Redis, Drizzle schemas/migrations/demo seed, local vs. Neon/Upstash env switching, Clerk AuthN + RBAC/tenant isolation, Blomp S3 path-style adapter, strict env validation, `.env.example`, dev scripts, tests).
+- **Problems Discovered & Fixed:**
+  - TypeScript narrowing in `packages/cache/src/client.ts` fixed by checking `config.driver === 'upstash'` directly.
+  - `@clerk/backend` `verifyToken` options do not include `issuer`; explicitly verified `payload.iss === config.issuer` after signature check.
+  - `@meero/database` lacked a unit test file; added `src/tenant-scope.test.ts`.
+  - `drizzle-kit generate` resolved `.js` ESM extensions poorly from `src/`; pointed `drizzle.config.ts` to compiled `./dist/schema/index.js`.
+- **Tests and Actual Results:**
+  - `node scripts/check-boundaries.mjs` → PASSED (7 pkgs, 0 cycles).
+  - `node scripts/check-docs-links.mjs` → PASSED (143 files, 0 legacy refs).
+  - `pnpm run typecheck` → PASSED (9/9).
+  - `pnpm run lint` → PASSED (0 errors, 0 warnings).
+  - `pnpm run test` → PASSED (23/23 across 7 packages).
+  - `pnpm run build` → PASSED (7/7).
+  - `pnpm run db:generate` → PASSED (13 tables in `drizzle/0000_optimal_living_lightning.sql`).
+- **Known Limitations:** Live Docker Compose migrate/seed, Blomp S3 smoke test (`ISS-002`), and live Clerk token check pending environment credentials.

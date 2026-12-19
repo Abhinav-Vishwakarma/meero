@@ -4,6 +4,33 @@ Newest entry on top. Keep concise, factual, and grounded in actual executed chec
 
 ---
 
+## Handoff 003 — Phase 2 Implemented (`MEERO-003`)
+
+- **Date:** 2026-12-19
+- **Previous Agent Attempted:** Implement the approved `MEERO-003` plan (Docker Compose, Drizzle schemas/migrations/demo seed, local vs. Neon/Upstash switching, Clerk AuthN + service accounts, pure RBAC/SoD/limits/Demo isolation, Blomp S3 storage adapter).
+- **Actually Changed:**
+  - Infra & root: `docker-compose.yml`, `package.json` (`infra:*`, `db:*` scripts), `.env.example`.
+  - `@meero/config`: Added `DB_DRIVER`/`CACHE_DRIVER` switching and conditional `REDIS_URL` / Upstash validation.
+  - `@meero/database`: Drizzle client factory (`local` pg / `neon`), 13-table schema (`identity.ts`, `governance.ts`), initial migration `drizzle/0000_optimal_living_lightning.sql`, tenant-scoped repo helpers, idempotent fictional demo seed (`is_demo = true`), unit test.
+  - `@meero/cache`: `CacheClient` interface (`local` ioredis / `upstash`), `orgCacheKey`, unit test.
+  - `@meero/identity`: Clerk `verifyClerkSessionToken` (verifies `payload.iss === config.issuer`) + constant-time SHA-256 service-account key helpers, unit test.
+  - `@meero/authorization`: Pure `ROLE_DEFAULT_PERMISSIONS` + `authorize()` (deny-by-default, tenant boundary, Demo isolation, tool allowlists, scope, SoD, minor-unit limits, delegations), 7 unit tests.
+  - `@meero/storage`: Blomp S3 path-style adapter (`forcePathStyle: true`) + magic-byte MIME, filename sanitization, tenant-scoped object key, SHA-256 helpers, unit tests.
+- **Commands & Actual Results:**
+  - `node scripts/check-boundaries.mjs` → PASSED (7 workspace packages verified, 0 cycles).
+  - `node scripts/check-docs-links.mjs` → PASSED (143 files scanned, 0 legacy brand references).
+  - `pnpm run typecheck` → PASSED (9/9 tasks).
+  - `pnpm run lint` → PASSED (0 errors, 0 warnings).
+  - `pnpm run test` → PASSED (23/23 tests across all 7 packages).
+  - `pnpm run build` → PASSED (7/7 packages).
+  - `pnpm run db:generate` → PASSED (`drizzle/0000_optimal_living_lightning.sql`, 13 tables).
+- **Unresolved Problems / Notes:**
+  - Live Docker Compose migration/seed, live Blomp smoke test (`ISS-002`), and live Clerk JWT test were not run because no live credentials/running Docker daemon were configured.
+- **Recommended Next Action:** Plan and implement `MEERO-004` (Gemini primary + Groq fallback model gateway and deterministic decision engine).
+- **Suggested Commit Message:** `feat(infra): add local Docker Compose, Drizzle DB, cache, identity, authz, and Blomp storage`
+
+---
+
 ## Handoff 002 — Phase 1 Complete (`MEERO-002`)
 
 - **Date:** 2026-12-19

@@ -1,18 +1,12 @@
 # Current State — Meero
 
 - **Last Updated:** 2026-12-19
-- **Current Phase:** Phase 1 — Monorepo Scaffolding, Config & Contracts (Complete)
+- **Current Phase:** Phase 2 — Database, Infrastructure Adapters, Identity, AuthZ & Storage
 - **Active Branch:** `main` (no commits yet)
-- **Completed Modules:**
-  - Phase 0 governance, docs, Cursor rules, 22 skills, ADRs, tracking registers, SVG brand assets (`MEERO-001`).
-  - Phase 1 monorepo root, `packages/config`, `packages/contracts`, boundary/docs check scripts, `.env.example`, GitHub Actions CI (`MEERO-002`).
-- **Partially Implemented Modules:** None.
-- **Current Active Tasks:** None (`MEERO-002` complete; `MEERO-003` and `MEERO-004` are `READY`).
-- **Known Failures:** None.
-- **Pending Migrations:** None (Drizzle starts in `MEERO-003`).
-- **Deployment Status:** Not deployed (CI workflow added in `.github/workflows/ci.yml`).
-- **Test Status:** `7/7` Vitest tests passing (`@meero/contracts`: 5, `@meero/config`: 2). `typecheck`, `lint`, `build`, `check:boundaries`, and `check:docs` all passing.
-- **Security Status:** Startup Zod env validation implemented without secret leakage; `.strict()` contracts and integer minor-unit `MoneySchema` enforced; no secrets committed.
-- **Immediate Next Priorities:**
-  1. Start `MEERO-003` (Phase 2: Database, Identity & Scoped Authorization) **or** `MEERO-004` (Phase 3: Model Gateway & Deterministic Decision Engine).
-  2. Confirm exact hackathon evaluation API contract (`ISS-001`) before implementing `MEERO-005`.
+- **Authoritative Task Statuses:** See [`PROJECT_TRACKER.md`](PROJECT_TRACKER.md).
+- **Workspace Packages Built (7):** `@meero/config`, `@meero/contracts`, `@meero/database`, `@meero/cache`, `@meero/identity`, `@meero/authorization`, `@meero/storage`.
+- **Infrastructure:** Local `docker-compose.yml` configured (PostgreSQL 16 + Redis 7 with persistent volumes & healthchecks); `DB_DRIVER` (`local`/`neon`) and `CACHE_DRIVER` (`local`/`upstash`) switching implemented.
+- **Database Migrations:** Initial additive SQL migration generated at `packages/database/drizzle/0000_optimal_living_lightning.sql` (13 tables). Fictional demo seed ready (`pnpm run db:seed`).
+- **Test Status:** `23/23` unit tests passing across all 7 packages; `typecheck`, `lint`, `build`, `check:boundaries`, and `check:docs` all passing.
+- **Pending Live Checks:** Docker Compose PG/Redis live migrate/seed, Blomp S3 smoke test (`ISS-002`), and live Clerk JWT verification require local Docker/dev credentials.
+- **Next Priority:** Proceed to `MEERO-004` (see `PROJECT_TRACKER.md`).

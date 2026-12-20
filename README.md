@@ -1,102 +1,167 @@
-# Meero
+<div align="center">
+  <img src="./assets/brand/meero-logo-mark.svg" alt="Meero Logo" width="76" height="76" />
+  <h1>MEERO</h1>
+  <p><strong>Multi-source Evidence Evaluation and Risk Orchestration</strong></p>
+  <p><em>Verify before you act.</em></p>
 
-**M**ulti-source **E**vidence **E**valuation and **R**isk **O**rchestration
+  <p>
+    <a href="https://github.com/Abhinav-Vishwakarma/meero"><img src="https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs" alt="Next.js 15" /></a>
+    <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript&logoColor=white" alt="TypeScript" /></a>
+    <a href="https://fastify.dev/"><img src="https://img.shields.io/badge/Fastify-v5-000000?logo=fastify" alt="Fastify" /></a>
+    <a href="https://neon.tech/"><img src="https://img.shields.io/badge/Neon-PostgreSQL_16-00E599?logo=postgresql&logoColor=white" alt="Neon PostgreSQL" /></a>
+    <a href="https://qdrant.tech/"><img src="https://img.shields.io/badge/Qdrant-Vector_DB-DC244C" alt="Qdrant" /></a>
+    <a href="https://clerk.com/"><img src="https://img.shields.io/badge/Clerk-Auth-6C47FF" alt="Clerk" /></a>
+    <a href="https://ai.google.dev/"><img src="https://img.shields.io/badge/Gemini-Decision_2_%26_Embedding_2-4285F4?logo=google" alt="Gemini" /></a>
+    <a href="https://groq.com/"><img src="https://img.shields.io/badge/Groq-Fallback_Router-F55036" alt="Groq" /></a>
+  </p>
 
-> **Verify before you act.**
+  <p>
+    <a href="./docs/README.md"><strong>Documentation</strong></a> ·
+    <a href="./docs/hackathon/JUDGE_TESTING_GUIDE.md"><strong>Judge Guide</strong></a> ·
+    <a href="./docs/hackathon/BULK_TESTING_GUIDE.md"><strong>Bulk Testing</strong></a> ·
+    <a href="./examples/judge/"><strong>Sample Datasets</strong></a> ·
+    <a href="./PROMPTS.md"><strong>PROMPTS.md (AI Log)</strong></a>
+  </p>
+</div>
 
-Meero is a universal AI Decision Firewall for organizations, employees, managers, and autonomous AI agents. It evaluates requests against authoritative policies and multi-source evidence using deterministic rules before any sensitive action is approved or executed.
+---
 
-> **Repository Status:** Engineering Foundation & Governance Phase (Phase 0). No business application features have been implemented yet. See [`docs/tracking/CURRENT_STATE.md`](docs/tracking/CURRENT_STATE.md) and [`docs/tracking/PROJECT_TRACKER.md`](docs/tracking/PROJECT_TRACKER.md).
+## 1. Project Introduction
 
-## Finalized Technology Stack
+**Meero** is a chat-first, deception-resistant AI Decision Firewall that separates untrusted requester claims from authoritative evidence and evaluates business requests deterministically — returning strictly one of `approve`, `reject`, `request_info`, or `escalate` with grounded evidence IDs and `simulated: true`.
 
-| Layer | Technology |
+## 2. Live Demo & Judge Access
+
+- **Frontend:** Hosted on **Vercel** (`apps/web`, Root Directory: `apps/web`).
+- **Backend API:** Hosted on **Railway** (`apps/api/railway.json`).
+- **Public Documentation:** `/docs` (6 judge-friendly sections, no auth required).
+- **Isolated Judge API:** `POST /api/v1/challenge/evaluate` (zero workspace/DB/Qdrant/auth setup required).
+- **Judge Demo Account:** Isolated fictional workspace credentials are supplied through the private hackathon submission instructions (never hardcoded in source code).
+
+## 3. Problem Statement
+
+Autonomous assistants and support teams routinely encounter persuasive claims (*"my manager approved this refund"*), missing verification sources, conflicting records, and embedded prompt injections. Letting a generative LLM make final policy decisions risks hallucinated approvals or unfair rejections.
+
+## 4. Our Solution
+
+Meero pairs **Gemini/Groq** (for unstructured language understanding and RAG policy Q&A) with a pure, **deterministic decision engine** (`@meero/decision-engine`) that owns every final authorization decision using exact integer minor-unit math, UTC calendar-day windows, beneficiary-scoped exceptions, and explicit register availability semantics (`available | unavailable | conflicting`).
+
+## 5. Key Features
+
+- **Chat-First Assistant (`/assistant`)** with optimistic send, GFM Markdown, live `Thinking…` elapsed timer, collapsible deduplicated references, voice input (`en-IN`/`hi-IN`), and collapsible sidebar with Rename / Copy Link / Delete.
+- **16 Permission-Aware Slash Commands** (`/refund`, `/expense`, `/payment`, `/import`, `/policy-create`, `/policy-edit`, etc.) requiring **0 generative AI calls** to open or search.
+- **11-Module Company Records Hub (`/records`)** backed by PostgreSQL (`company_records`) with schema-driven AI CSV prompts and formula-safe import/export.
+- **Company Documents & Qdrant RAG** (`@meero/vector-store`) with mandatory `organizationId` filters and PostgreSQL revalidation.
+- **Interactive Landing Showcase (`/`)** with Canvas 2D star field and 6 animated scenarios (**See Intelligence in Action**).
+- **Advanced Controls (`/overview`)** preserving management, policy, document, evidence, approval, exception, and audit views.
+
+## 6. Application Screenshots
+
+> *Automated headless browser capture is not used in this repository (Playwright is intentionally excluded). Capture real 1440×900 `.webp` screenshots from the running app under `docs/assets/screenshots/` prior to final submission.*
+
+## 7. How the Decision Engine Works
+
+```mermaid
+flowchart LR
+  IN["Self-Contained Request\n(claims, evidence, policies, exceptions)"] --> AR["Authority Ranking\n(ledger=100 > signed=85 > claim=10)"]
+  AR --> RULE["Deterministic Rules\n(minor units, UTC day window, tenure, bank match)"]
+  RULE --> REG{"Exception Register"}
+  REG -->|conflicting| ESC["escalate"]
+  REG -->|unavailable| RI["request_info"]
+  REG -->|valid waiver| APP["approve"]
+  REG -->|no match| OUT["approve / reject / request_info / escalate"]
+  ESC & RI & APP & OUT --> SIM["Simulated Action Only\n(simulated: true)"]
+```
+
+## 8. Technology Stack
+
+| Layer | Technologies |
 |---|---|
-| Monorepo | pnpm + Turborepo |
-| Frontend | Next.js (TypeScript strict), Tailwind CSS, shadcn/ui, Vercel AI SDK + AI Elements, TanStack Query, Zustand, TanStack Table, React Hook Form + Zod, Recharts, React Flow, Motion, Fumadocs |
-| Backend | Fastify (TypeScript strict), REST + Server-Sent Events (SSE), Zod, `@fastify/swagger` + `@fastify/swagger-ui`, Pino, Vercel AI SDK |
-| AI Providers | Google Gemini (primary) + Groq (fallback) behind a provider-agnostic model gateway |
-| Identity & Auth | Clerk (authentication & org identity) + Meero scoped RBAC/authorization |
-| Data & Storage | Neon PostgreSQL + Drizzle ORM, Upstash Redis, Blomp S3-compatible storage (path-style) |
-| Observability & Testing | Langfuse, Vitest, axe-core (`jsdom`), manual smoke testing |
-| Hosting & CI/CD | AWS Amplify Hosting (web), Railway (API), GitHub Actions |
+| **Frontend** | Next.js 15, React 19, TypeScript (strict), Tailwind CSS v4, Motion, TanStack Query, Zustand, Lucide React, `react-markdown` + `remark-gfm`, Recharts, React Flow |
+| **Backend** | Fastify v5, Zod, `@fastify/swagger` + `@fastify/swagger-ui`, Pino, SSE |
+| **AI & Vector** | Google Gemini (`gemini-decision-2`, `gemini-embedding-2` 768-dim), Groq fallback router, Vercel AI SDK, Qdrant Cloud (`@qdrant/js-client-rest`) |
+| **Data & Infra** | Neon PostgreSQL 16 (33 tables, Drizzle ORM), Upstash Redis, Blomp S3, Clerk Auth |
+| **Tooling & Hosting** | pnpm, Turborepo, Docker Compose, Vitest, Vercel (Web), Railway (API) |
 
-## Documentation Map
+## 9. System Architecture
 
-- **Agent Governance:** [`AGENTS.md`](AGENTS.md) · `.cursor/rules/` · `.agents/skills/`
-- **Architecture:** [`docs/architecture/`](docs/architecture/SYSTEM_ARCHITECTURE.md)
-- **Security & Permissions:** [`docs/security/`](docs/security/SECURITY_RULES.md)
-- **Brand & Design System:** [`docs/design/`](docs/design/BRAND_GUIDELINES.md)
-- **Engineering Standards:** [`docs/engineering/`](docs/engineering/CODING_STANDARDS.md)
-- **Product & Hackathon Scope:** [`docs/product/`](docs/product/PRODUCT_REQUIREMENTS.md)
-- **Project Tracking:** [`docs/tracking/PROJECT_TRACKER.md`](docs/tracking/PROJECT_TRACKER.md)
-- **ADRs:** [`docs/adr/README.md`](docs/adr/README.md)
-- **AI Development Log:** [`PROMPTS.md`](PROMPTS.md)
+See [`docs/architecture/SYSTEM_FLOW.md`](./docs/architecture/SYSTEM_FLOW.md), [`DATA_FLOW.md`](./docs/architecture/DATA_FLOW.md), [`AI_PIPELINE.md`](./docs/architecture/AI_PIPELINE.md), and [`VECTOR_SEARCH.md`](./docs/architecture/VECTOR_SEARCH.md).
 
-## Quick Start (Local Development)
+## 10. Judge API Quick Start
 
 ```bash
-# 1. Install dependencies
-pnpm install
-
-# 2. Copy env template (never commit real .env)
-cp .env.example .env
-
-# 3. Start local PostgreSQL 16 + Redis 7
-pnpm run infra:up
-
-# 4. Run additive Drizzle migration & fictional demo seed
-pnpm run db:migrate
-pnpm run db:seed
-
-# 5. Start API (http://localhost:3001) and Web (http://localhost:3000)
-pnpm run dev:api
-pnpm run dev:web
-```
-
-- **Public Docs (Web):** `http://localhost:3000/docs`
-- **Demo Workspace (Fictional):** `http://localhost:3000/demo`
-- **Swagger OpenAPI UI (API, dev/test):** `http://localhost:3001/docs`
-- **Health Probes:** `http://localhost:3001/health/live` · `/health/ready`
-
-## Example API Request (`POST /api/v1/decisions/evaluate`)
-
-```bash
-curl -X POST http://localhost:3001/api/v1/decisions/evaluate \
-  -H "Authorization: Bearer <clerk-jwt>" \
+curl -X POST http://localhost:4000/api/v1/challenge/evaluate \
   -H "Content-Type: application/json" \
-  -d '{
-    "requestId": "11111111-1111-4111-8111-111111111111",
-    "organizationId": "22222222-2222-4222-8222-222222222222",
-    "category": "expense",
-    "actionType": "reimburse_expense",
-    "targetResource": "emp-demo-01",
-    "money": { "amountMinor": 25000, "currencyCode": "USD" },
-    "requesterMessage": "Client workshop supplies with verified receipt."
-  }'
+  -d @examples/judge/single-case.json
 ```
 
-## Hackathon Submission Checklist
+Returns `{ case_id, decision, reason_code, evidence_ids, missing_fields, explanation, simulated: true }`.
 
-- **Repository:** Cloneable public repo (`https://github.com/Abhinav-Vishwakarma/meero.git`)
-- **Live Web URL:** _Pending AWS Amplify deployment_
-- **Live API URL:** _Pending Railway deployment_
-- **Deployed Commit Reference:** _Updated upon first authorized release push_
-- **AI Development Log:** [`PROMPTS.md`](PROMPTS.md)
-- **Fictional Demo Data Only:** All seeded records belong to `meero-demo` (`is_demo = true`); actions are simulated.
+## 11. Supported Input Schemas
 
-## Quick Start for Contributors & Agents
+See [`docs/testing/TEST_DATA_REQUIREMENTS.md`](./docs/testing/TEST_DATA_REQUIREMENTS.md) for all 11 exact CSV schemas, enums, foreign keys, and minor-unit formats.
 
-1. Read [`AGENTS.md`](AGENTS.md).
-2. Read [`docs/tracking/CURRENT_STATE.md`](docs/tracking/CURRENT_STATE.md) and claim a task in [`docs/tracking/PROJECT_TRACKER.md`](docs/tracking/PROJECT_TRACKER.md).
-3. Consult the relevant authoritative docs under `docs/` and load the matching skill in `.agents/skills/`.
-4. Follow phase-based development and Conventional Commits (`chore(repo): ...`, `feat(engine): ...`).
+## 12. Bulk Testing Guide & Sample Datasets
 
-## Brand Assets
+Validated against `@meero/decision-engine` (**190/190 cases PASS, 0 FAIL** via `node scripts/validate-judge-datasets.mjs`):
+- [`examples/judge/single-case.json`](./examples/judge/single-case.json)
+- [`examples/judge/paired-cases.json`](./examples/judge/paired-cases.json) (Official Cases A–D)
+- [`examples/judge/bulk-10-cases.json`](./examples/judge/bulk-10-cases.json) · [`bulk-25-cases.json`](./examples/judge/bulk-25-cases.json) · [`bulk-50-cases.json`](./examples/judge/bulk-50-cases.json) · [`bulk-100-cases.json`](./examples/judge/bulk-100-cases.json)
 
-Reusable SVG brand assets live in [`assets/brand/`](assets/brand/):
+Full guide: [`docs/hackathon/BULK_TESTING_GUIDE.md`](./docs/hackathon/BULK_TESTING_GUIDE.md).
 
-- `meero-logo-mark.svg` — geometric `M` monogram with cyan → indigo → violet gradient
-- `meero-logo-dark.svg` / `meero-logo-light.svg` — full horizontal logo variants
-- `meero-logo-animated.svg` — subtle animated loading logo (respects `prefers-reduced-motion`)
-- `favicon.svg` — icon mark for browsers and app manifests
+## 13. Hackathon Requirement Mapping
+
+See [`docs/hackathon/REQUIREMENT_MAPPING.md`](./docs/hackathon/REQUIREMENT_MAPPING.md).
+
+## 14. Actual Evaluation Results
+
+| Suite | Result |
+|---|---|
+| `node scripts/check-boundaries.mjs` | **PASS** (15 workspace packages, 0 cycles) |
+| `node scripts/validate-judge-datasets.mjs` | **PASS** (190/190 sample cases) |
+| `pnpm --filter @meero/decision-engine test` | **PASS** (28/28 tests) |
+| `pnpm --filter @meero/api test` | **PASS** (17/17 tests incl. Challenge Cases A–D) |
+| `pnpm --filter @meero/web test` | **PASS** (6/6 tests) |
+| Remote Infra (`node scripts/check-infra.mjs`) | Neon (**33 tables OK**), Upstash (**PONG**), Qdrant (**HTTP 200**) |
+
+## 15. Security & Evidence Trust Model
+
+- Requester claims and uploaded files are never auto-trusted as authoritative facts.
+- Prompt-injection content is wrapped inside `<untrusted_data>` delimiters.
+- Tenant isolation (`organizationId`) is enforced on every DB and Qdrant query.
+- Published policies and audit logs remain immutable; FK-safe deletes return `409 POLICY_CONFLICT` if referenced.
+- All financial actions remain simulated (`HACKATHON_SIMULATION_ONLY=true`).
+
+## 16. Local Development Setup
+
+```powershell
+pnpm install
+docker compose up -d postgres redis qdrant   # optional if using Neon/Upstash/Qdrant Cloud
+pnpm run db:migrate                          # applies 33 tables (reads root .env automatically)
+pnpm run dev:api                             # Fastify API + zero-secret startup banner
+pnpm run dev:web                             # Next.js 15 Web App (http://localhost:3000)
+```
+
+## 17. Environment Configuration
+
+Copy `.env.example` to `.env` (and `apps/web/.env`). Convert `.env` to JSON for Railway Raw Variables using:
+```powershell
+node scripts/env-to-json.mjs
+```
+Check live DB/Cache/Qdrant connectivity anytime:
+```powershell
+node scripts/check-infra.mjs
+```
+
+## 18. AI Usage Disclosure
+
+Complete chronological prompt & revision history is documented in [`PROMPTS.md`](./PROMPTS.md).
+
+## 19. Known Limitations
+
+See [`docs/audits/KNOWN_LIMITATIONS.md`](./docs/audits/KNOWN_LIMITATIONS.md). Key open items: provisional organizer API schema (`ISS-001`), Neon `ai_usage_logs` persistence table (currently in-memory `MetricsCollector`), and manual screenshot capture under `docs/assets/screenshots/`.
+
+## 20. License
+
+MIT (see repository license terms; all demo companies and records are fictional).

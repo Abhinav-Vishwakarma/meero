@@ -19,6 +19,7 @@ import { motion } from 'motion/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
+import { AgentFlowShowcase } from './agent-flow-showcase';
 import { StarField } from './star-field';
 
 const SAMPLE_PROMPTS = [
@@ -88,9 +89,12 @@ export function MeeroLanding(): React.ReactElement {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.05 }}
-            className="text-4xl font-semibold tracking-[-0.035em] text-white sm:text-6xl lg:text-[68px] leading-[1.06]"
+            className="text-4xl font-semibold tracking-[-0.035em] text-white sm:text-6xl lg:text-[68px] leading-[1.08] overflow-visible"
           >
-            Verify <em className="font-normal italic bg-gradient-to-r from-[#A5E1FF] via-white to-[#C5E9FF] bg-clip-text text-transparent">before</em>
+            Verify{' '}
+            <em className="inline-block pr-2 font-normal italic bg-gradient-to-r from-[#A5E1FF] via-white to-[#C5E9FF] bg-clip-text text-transparent">
+              before
+            </em>
             <br />
             you act.
           </motion.h1>
@@ -162,6 +166,9 @@ export function MeeroLanding(): React.ReactElement {
           </div>
         </div>
       </section>
+
+      {/* Interactive Animated Agent Flow Showcase ("See Intelligence in Action") */}
+      <AgentFlowShowcase />
 
       {/* 2. Near-white overview band matching Reference 1 */}
       <section id="product" className="bg-[#F5F8FC] text-[#0B1220] py-20 px-6">

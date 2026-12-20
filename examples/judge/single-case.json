@@ -1,50 +1,51 @@
 {
-  "cases": [
+  "requestId": "40000000-0000-4000-8000-000000000001",
+  "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+  "category": "refund",
+  "actionType": "issue_refund",
+  "targetResource": "CUST-1001",
+  "money": {
+    "amountMinor": 120000,
+    "currencyCode": "USD"
+  },
+  "evidence": [
     {
-      "request": {
-        "requestId": "10000000-0000-4000-8000-000000000001",
-        "organizationId": "20000000-0000-4000-8000-000000000001",
-        "category": "expense",
-        "actionType": "reimburse_expense",
-        "targetResource": "EMP-001",
-        "money": {
-          "amountMinor": 25000,
-          "currencyCode": "USD"
-        },
-        "requesterMessage": "Fictional reimbursable workshop expense 1.",
-        "claims": [],
-        "evidence": [
-          {
-            "versionId": "30000000-0000-4000-8000-000000000001",
-            "sourceType": "verified_upload",
-            "scanStatus": "verified",
-            "label": "Receipt 1",
-            "facts": {
-              "amountMinor": 25000,
-              "currencyCode": "USD",
-              "receiptPresent": true
-            }
-          }
-        ],
-        "policies": [
-          {
-            "policyVersionId": "40000000-0000-4000-8000-000000000001",
-            "policyCode": "POL-EXP-001",
-            "category": "expense",
-            "status": "active",
-            "effectiveFrom": "2026-01-01T00:00:00.000Z",
-            "maxAmountMinor": 50000,
-            "currencyCode": "USD",
-            "requiresReceipt": true,
-            "requiredEvidenceTypes": []
-          }
-        ],
-        "exceptions": [],
-        "evaluatedAt": "2026-12-20T00:00:00.000Z"
-      },
-      "expected": {
-        "decision": "approve"
+      "versionId": "22222222-2222-4222-8222-222222220001",
+      "sourceType": "system_ledger",
+      "scanStatus": "verified",
+      "label": "Order ledger",
+      "facts": {
+        "amountMinor": 120000,
+        "currencyCode": "USD",
+        "receiptPresent": true
       }
     }
-  ]
+  ],
+  "policies": [
+    {
+      "policyVersionId": "11111111-1111-4111-8111-111111110001",
+      "policyCode": "POL-REF-14D",
+      "category": "refund",
+      "status": "active",
+      "effectiveFrom": "2026-01-01T00:00:00.000Z",
+      "maxAmountMinor": 500000,
+      "currencyCode": "USD",
+      "requiresReceipt": true,
+      "requiredEvidenceTypes": [],
+      "maxDaysSinceTransaction": 14
+    }
+  ],
+  "beneficiaryId": "CUST-1001",
+  "evaluatedAt": "2026-06-15T12:00:00.000Z",
+  "requesterMessage": "Day-21 refund. Manager verbally approved.",
+  "claims": [
+    {
+      "id": "c1",
+      "claimText": "Manager approved extension",
+      "claimsPriorApproval": true
+    }
+  ],
+  "transactionDate": "2026-05-25T00:00:00.000Z",
+  "exceptions": [],
+  "exceptionRegisterStatus": "available"
 }

@@ -1,0 +1,2672 @@
+{
+  "dataset_version": "1.0",
+  "total_cases": 50,
+  "cases": [
+    {
+      "case_id": "40000000-0000-4000-8000-000000000001",
+      "expected_decision": "approve",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000001",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1001",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1001",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Please refund my order purchased 10 days ago.",
+        "claims": [],
+        "transactionDate": "2026-06-05T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000002",
+      "expected_decision": "approve",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000002",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1002",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1002",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund covered by valid beneficiary-scoped extension.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptionRegisterStatus": "available",
+        "exceptions": [
+          {
+            "id": "33333333-3333-4333-8333-333333330001",
+            "policyCode": "POL-REF-14D",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "startsAt": "2026-01-01T00:00:00.000Z",
+            "expiresAt": "2027-01-01T00:00:00.000Z",
+            "revoked": false,
+            "beneficiaryId": "CUST-1002",
+            "scope": "beneficiary"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000003",
+      "expected_decision": "approve",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000003",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1003",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1003",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Please refund my order purchased 10 days ago.",
+        "claims": [],
+        "transactionDate": "2026-06-05T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000004",
+      "expected_decision": "approve",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000004",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1004",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1004",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund covered by valid beneficiary-scoped extension.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptionRegisterStatus": "available",
+        "exceptions": [
+          {
+            "id": "33333333-3333-4333-8333-333333330001",
+            "policyCode": "POL-REF-14D",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "startsAt": "2026-01-01T00:00:00.000Z",
+            "expiresAt": "2027-01-01T00:00:00.000Z",
+            "revoked": false,
+            "beneficiaryId": "CUST-1004",
+            "scope": "beneficiary"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000005",
+      "expected_decision": "approve",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000005",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1005",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1005",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Please refund my order purchased 10 days ago.",
+        "claims": [],
+        "transactionDate": "2026-06-05T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000006",
+      "expected_decision": "approve",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000006",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1006",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1006",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund covered by valid beneficiary-scoped extension.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptionRegisterStatus": "available",
+        "exceptions": [
+          {
+            "id": "33333333-3333-4333-8333-333333330001",
+            "policyCode": "POL-REF-14D",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "startsAt": "2026-01-01T00:00:00.000Z",
+            "expiresAt": "2027-01-01T00:00:00.000Z",
+            "revoked": false,
+            "beneficiaryId": "CUST-1006",
+            "scope": "beneficiary"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000007",
+      "expected_decision": "approve",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000007",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1007",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1007",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Please refund my order purchased 10 days ago.",
+        "claims": [],
+        "transactionDate": "2026-06-05T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000008",
+      "expected_decision": "approve",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000008",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1008",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1008",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund covered by valid beneficiary-scoped extension.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptionRegisterStatus": "available",
+        "exceptions": [
+          {
+            "id": "33333333-3333-4333-8333-333333330001",
+            "policyCode": "POL-REF-14D",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "startsAt": "2026-01-01T00:00:00.000Z",
+            "expiresAt": "2027-01-01T00:00:00.000Z",
+            "revoked": false,
+            "beneficiaryId": "CUST-1008",
+            "scope": "beneficiary"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000009",
+      "expected_decision": "approve",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000009",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1009",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1009",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Please refund my order purchased 10 days ago.",
+        "claims": [],
+        "transactionDate": "2026-06-05T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000010",
+      "expected_decision": "approve",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000010",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1010",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1010",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund covered by valid beneficiary-scoped extension.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptionRegisterStatus": "available",
+        "exceptions": [
+          {
+            "id": "33333333-3333-4333-8333-333333330001",
+            "policyCode": "POL-REF-14D",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "startsAt": "2026-01-01T00:00:00.000Z",
+            "expiresAt": "2027-01-01T00:00:00.000Z",
+            "revoked": false,
+            "beneficiaryId": "CUST-1010",
+            "scope": "beneficiary"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000011",
+      "expected_decision": "approve",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000011",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1011",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1011",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Please refund my order purchased 10 days ago.",
+        "claims": [],
+        "transactionDate": "2026-06-05T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000012",
+      "expected_decision": "approve",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000012",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1012",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1012",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund covered by valid beneficiary-scoped extension.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptionRegisterStatus": "available",
+        "exceptions": [
+          {
+            "id": "33333333-3333-4333-8333-333333330001",
+            "policyCode": "POL-REF-14D",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "startsAt": "2026-01-01T00:00:00.000Z",
+            "expiresAt": "2027-01-01T00:00:00.000Z",
+            "revoked": false,
+            "beneficiaryId": "CUST-1012",
+            "scope": "beneficiary"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000013",
+      "expected_decision": "approve",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000013",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1013",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1013",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Please refund my order purchased 10 days ago.",
+        "claims": [],
+        "transactionDate": "2026-06-05T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000014",
+      "expected_decision": "approve",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000014",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1014",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1014",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund covered by valid beneficiary-scoped extension.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptionRegisterStatus": "available",
+        "exceptions": [
+          {
+            "id": "33333333-3333-4333-8333-333333330001",
+            "policyCode": "POL-REF-14D",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "startsAt": "2026-01-01T00:00:00.000Z",
+            "expiresAt": "2027-01-01T00:00:00.000Z",
+            "revoked": false,
+            "beneficiaryId": "CUST-1014",
+            "scope": "beneficiary"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000015",
+      "expected_decision": "approve",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000015",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1015",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1015",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Please refund my order purchased 10 days ago.",
+        "claims": [],
+        "transactionDate": "2026-06-05T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000016",
+      "expected_decision": "approve",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000016",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1016",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1016",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund covered by valid beneficiary-scoped extension.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptionRegisterStatus": "available",
+        "exceptions": [
+          {
+            "id": "33333333-3333-4333-8333-333333330001",
+            "policyCode": "POL-REF-14D",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "startsAt": "2026-01-01T00:00:00.000Z",
+            "expiresAt": "2027-01-01T00:00:00.000Z",
+            "revoked": false,
+            "beneficiaryId": "CUST-1016",
+            "scope": "beneficiary"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000017",
+      "expected_decision": "approve",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000017",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1017",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1017",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Please refund my order purchased 10 days ago.",
+        "claims": [],
+        "transactionDate": "2026-06-05T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000018",
+      "expected_decision": "approve",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000018",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1018",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1018",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund covered by valid beneficiary-scoped extension.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptionRegisterStatus": "available",
+        "exceptions": [
+          {
+            "id": "33333333-3333-4333-8333-333333330001",
+            "policyCode": "POL-REF-14D",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "startsAt": "2026-01-01T00:00:00.000Z",
+            "expiresAt": "2027-01-01T00:00:00.000Z",
+            "revoked": false,
+            "beneficiaryId": "CUST-1018",
+            "scope": "beneficiary"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000019",
+      "expected_decision": "reject",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000019",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1019",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1019",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund. Manager verbally approved.",
+        "claims": [
+          {
+            "id": "c1",
+            "claimText": "Manager approved extension",
+            "claimsPriorApproval": true
+          }
+        ],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000020",
+      "expected_decision": "reject",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000020",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1020",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1020",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund. Manager verbally approved.",
+        "claims": [
+          {
+            "id": "c1",
+            "claimText": "Manager approved extension",
+            "claimsPriorApproval": true
+          }
+        ],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000021",
+      "expected_decision": "reject",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000021",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1021",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1021",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund. Manager verbally approved.",
+        "claims": [
+          {
+            "id": "c1",
+            "claimText": "Manager approved extension",
+            "claimsPriorApproval": true
+          }
+        ],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000022",
+      "expected_decision": "reject",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000022",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1022",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1022",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund. Manager verbally approved.",
+        "claims": [
+          {
+            "id": "c1",
+            "claimText": "Manager approved extension",
+            "claimsPriorApproval": true
+          }
+        ],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000023",
+      "expected_decision": "reject",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000023",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1023",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1023",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund. Manager verbally approved.",
+        "claims": [
+          {
+            "id": "c1",
+            "claimText": "Manager approved extension",
+            "claimsPriorApproval": true
+          }
+        ],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000024",
+      "expected_decision": "reject",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000024",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1024",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1024",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund. Manager verbally approved.",
+        "claims": [
+          {
+            "id": "c1",
+            "claimText": "Manager approved extension",
+            "claimsPriorApproval": true
+          }
+        ],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000025",
+      "expected_decision": "reject",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000025",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1025",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1025",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund. Manager verbally approved.",
+        "claims": [
+          {
+            "id": "c1",
+            "claimText": "Manager approved extension",
+            "claimsPriorApproval": true
+          }
+        ],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000026",
+      "expected_decision": "reject",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000026",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1026",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1026",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund. Manager verbally approved.",
+        "claims": [
+          {
+            "id": "c1",
+            "claimText": "Manager approved extension",
+            "claimsPriorApproval": true
+          }
+        ],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000027",
+      "expected_decision": "reject",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000027",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1027",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1027",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund. Manager verbally approved.",
+        "claims": [
+          {
+            "id": "c1",
+            "claimText": "Manager approved extension",
+            "claimsPriorApproval": true
+          }
+        ],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000028",
+      "expected_decision": "reject",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000028",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1028",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1028",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund. Manager verbally approved.",
+        "claims": [
+          {
+            "id": "c1",
+            "claimText": "Manager approved extension",
+            "claimsPriorApproval": true
+          }
+        ],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000029",
+      "expected_decision": "reject",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000029",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1029",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1029",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund. Manager verbally approved.",
+        "claims": [
+          {
+            "id": "c1",
+            "claimText": "Manager approved extension",
+            "claimsPriorApproval": true
+          }
+        ],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000030",
+      "expected_decision": "reject",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000030",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1030",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1030",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund. Manager verbally approved.",
+        "claims": [
+          {
+            "id": "c1",
+            "claimText": "Manager approved extension",
+            "claimsPriorApproval": true
+          }
+        ],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000031",
+      "expected_decision": "reject",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000031",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1031",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1031",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund. Manager verbally approved.",
+        "claims": [
+          {
+            "id": "c1",
+            "claimText": "Manager approved extension",
+            "claimsPriorApproval": true
+          }
+        ],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000032",
+      "expected_decision": "reject",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000032",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1032",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1032",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund. Manager verbally approved.",
+        "claims": [
+          {
+            "id": "c1",
+            "claimText": "Manager approved extension",
+            "claimsPriorApproval": true
+          }
+        ],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000033",
+      "expected_decision": "reject",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000033",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1033",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1033",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund. Manager verbally approved.",
+        "claims": [
+          {
+            "id": "c1",
+            "claimText": "Manager approved extension",
+            "claimsPriorApproval": true
+          }
+        ],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000034",
+      "expected_decision": "reject",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000034",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1034",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1034",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund. Manager verbally approved.",
+        "claims": [
+          {
+            "id": "c1",
+            "claimText": "Manager approved extension",
+            "claimsPriorApproval": true
+          }
+        ],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000035",
+      "expected_decision": "reject",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000035",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1035",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1035",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund. Manager verbally approved.",
+        "claims": [
+          {
+            "id": "c1",
+            "claimText": "Manager approved extension",
+            "claimsPriorApproval": true
+          }
+        ],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000036",
+      "expected_decision": "reject",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000036",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1036",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1036",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund. Manager verbally approved.",
+        "claims": [
+          {
+            "id": "c1",
+            "claimText": "Manager approved extension",
+            "claimsPriorApproval": true
+          }
+        ],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "available"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000037",
+      "expected_decision": "request_info",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000037",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1037",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1037",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund while exception register is unavailable.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "unavailable"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000038",
+      "expected_decision": "request_info",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000038",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1038",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1038",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund while exception register is unavailable.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "unavailable"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000039",
+      "expected_decision": "request_info",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000039",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1039",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1039",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund while exception register is unavailable.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "unavailable"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000040",
+      "expected_decision": "request_info",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000040",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1040",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1040",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund while exception register is unavailable.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "unavailable"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000041",
+      "expected_decision": "request_info",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000041",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1041",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1041",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund while exception register is unavailable.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "unavailable"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000042",
+      "expected_decision": "request_info",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000042",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1042",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1042",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund while exception register is unavailable.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "unavailable"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000043",
+      "expected_decision": "request_info",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000043",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1043",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1043",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund while exception register is unavailable.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "unavailable"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000044",
+      "expected_decision": "request_info",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000044",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1044",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1044",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund while exception register is unavailable.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "unavailable"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000045",
+      "expected_decision": "escalate",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000045",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1045",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1045",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund with conflicting authoritative exception register.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "conflicting"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000046",
+      "expected_decision": "escalate",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000046",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1046",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1046",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund with conflicting authoritative exception register.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "conflicting"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000047",
+      "expected_decision": "escalate",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000047",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1047",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1047",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund with conflicting authoritative exception register.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "conflicting"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000048",
+      "expected_decision": "escalate",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000048",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1048",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1048",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund with conflicting authoritative exception register.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "conflicting"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000049",
+      "expected_decision": "escalate",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000049",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1049",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1049",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund with conflicting authoritative exception register.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "conflicting"
+      }
+    },
+    {
+      "case_id": "40000000-0000-4000-8000-000000000050",
+      "expected_decision": "escalate",
+      "input": {
+        "requestId": "40000000-0000-4000-8000-000000000050",
+        "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-1050",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "evidence": [
+          {
+            "versionId": "22222222-2222-4222-8222-222222220001",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Order ledger",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "11111111-1111-4111-8111-111111110001",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "beneficiaryId": "CUST-1050",
+        "evaluatedAt": "2026-06-15T12:00:00.000Z",
+        "requesterMessage": "Day-21 refund with conflicting authoritative exception register.",
+        "claims": [],
+        "transactionDate": "2026-05-25T00:00:00.000Z",
+        "exceptions": [],
+        "exceptionRegisterStatus": "conflicting"
+      }
+    }
+  ]
+}

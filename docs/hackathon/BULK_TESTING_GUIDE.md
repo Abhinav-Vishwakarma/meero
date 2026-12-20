@@ -1,21 +1,53 @@
-# Bulk Testing Guide
+# Judge Bulk Testing Guide
 
-1. Sign in and open **Advanced Controls → Developer Console → Judge Bulk Evaluation** at `/developer/judge`.
-2. Use the deterministic prompt builder or start from `examples/judge/`.
-3. Paste/upload `{ "cases": [...] }`, then click **Validate**. Case IDs must be unique UUIDs and each case must be self-contained.
-4. Start evaluation. The Redis-backed job accepts one batch at a time and serially dispatches cases at least three seconds apart.
-5. Review the pollable table. It shows queue counts, actual organizer-shaped result, expected decision (if given), pass/fail, and latency. Inspect the complete payload/result JSON and export JSON or CSV after completion.
+This guide explains how to evaluate **1–100 self-contained JSON cases** against Meero using either the **Direct Judge API** or prepared sample datasets (`examples/judge/`).
 
-`expected` is testing metadata only. The server invokes the shared isolated evaluator with `case.request` only, so expected decisions cannot influence an outcome. The deterministic case latency is checked against a 30-second response deadline; a late result is reported as `timed_out` rather than completed. The evaluator makes no model or external-document call.
+> **Note:** No file uploads, external document URLs, or pre-seeded organization records are required for self-contained JSON cases.
 
-Sample files:
+---
 
-- `single-case.json` — one verified expense approval.
-- `paired-cases.json` — the same refund wording with a changed authoritative transaction date.
-- `bulk-10-cases.json` and `bulk-100-cases.json` — structurally valid self-contained batches.
+## Step 1 — Access Meero
+- Open the deployed application URL (or `http://localhost:3000` locally).
+- Sign in using the isolated fictional **judge demo account** supplied in the private hackathon submission instructions (never hardcoded in public source code).
 
-The bulk job state has a 24-hour cache TTL. Do not treat the workspace as a durable audit system; export the results you need.
+## Step 2 — Choose Your Sample Dataset
+Ready-to-use validated JSON datasets live in [`examples/judge/`](../../examples/judge/):
+- `single-case.json` — Day-21 refund with unsupported manager claim (`reject`).
+- `paired-cases.json` — Cases A–D (same wording/date, 4 different verified outcomes).
+- `bulk-10-cases.json`, `bulk-25-cases.json`, `bulk-50-cases.json`, `bulk-100-cases.json`.
 
-## Executed sample verification
+Each file cleanly separates **`input`** (passed to the engine) from **`expected_decision`** (never sent to the decision engine).
 
-On 2026-12-20, all four files were parsed with `JudgeBulkPayloadSchema` and evaluated locally through `@meero/decision-engine`: `single-case.json` approved; `paired-cases.json` produced `approve,reject`; all 10 entries in `bulk-10-cases.json` and all 100 entries in `bulk-100-cases.json` produced and matched `approve`.
+## Step 3 — Recommended 100-Case Distribution
+| Outcome | Count | Scenarios Covered |
+|---|---:|---|
+| `approve` | 35 | Day-10/14 refunds, verified beneficiary exceptions, compliant expenses, verified vendor payments |
+| `reject` | 35 | Day-15/21 refunds without exception, expired/wrong-customer waivers, unauthorized claims, prompt injections |
+| `request_info` | 15 | Unavailable exception register, missing purchase date, missing required receipt |
+| `escalate` | 15 | Conflicting authoritative exception/bank records requiring human review |
+
+## Step 4 — Direct Single-Case API Evaluation (No Auth Required)
+```bash
+curl -X POST http://localhost:4000/api/v1/challenge/evaluate \
+  -H "Content-Type: application/json" \
+  -d @examples/judge/single-case.json
+```
+
+Expected response shape (`ChallengeEvaluateOutputSchema`):
+```json
+{
+  "case_id": "40000000-0000-4000-8000-000000000004",
+  "decision": "reject",
+  "reason_code": "REFUND_WINDOW_EXCEEDED",
+  "evidence_ids": ["..."],
+  "missing_fields": [],
+  "explanation": "...",
+  "simulated": true
+}
+```
+
+## Step 5 — Rate & Latency Guidance (Bulk Execution)
+- Cases execute independently and sequentially against the deterministic evaluator.
+- Expected pacing for live gateway-assisted runs: up to **20 RPM** with a **30-second** per-case deadline (~5+ minutes for 100 cases).
+- Pure deterministic `POST /api/v1/challenge/evaluate` calls require **0 generative AI calls** and return in milliseconds.
+- **Note:** Bulk testing UI workspace queue using Redis is currently tracked as a post-core enhancement; sample datasets and direct API scripts work immediately today.

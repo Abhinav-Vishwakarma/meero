@@ -73,7 +73,7 @@ export default async function PublicDocsPage({
               {doc.entry.relPath}
             </p>
           </header>
-          <MarkdownMessage content={doc.content} />
+          <MarkdownMessage content={doc.content} docBasePath={doc.entry.relPath} />
         </article>
       </div>
     </PublicShell>

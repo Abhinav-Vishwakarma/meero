@@ -149,10 +149,15 @@ export function readRepoDocContent(slugParts?: string[]): { entry: RepoDocEntry;
   const root = getDocsRoot();
   if (!root) return null;
 
-  const safeParts =
+  const rawParts =
     slugParts && slugParts.length > 0
       ? slugParts.map((p) => decodeURIComponent(p))
       : ['README'];
+
+  // Strip optional trailing ".md" so direct relative doc links resolve cleanly
+  const safeParts = rawParts.map((part, idx) =>
+    idx === rawParts.length - 1 && part.endsWith('.md') ? part.slice(0, -3) : part,
+  );
 
   if (safeParts.some((p) => p.includes('..') || p.includes('/') || p.includes('\\'))) {
     return null;

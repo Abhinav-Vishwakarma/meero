@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Loader2 } from 'lucide-react';
 import React, { useState } from 'react';
 import {
   EmptyState,
@@ -108,27 +109,45 @@ export default function ApprovalsPage(): React.ReactElement {
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
+                      disabled={actMutation.isPending}
                       onClick={() => actMutation.mutate({ id: task.id, action: 'approve' })}
-                      className="rounded-full px-3.5 py-1 text-xs font-semibold text-white"
+                      className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold text-white transition-opacity disabled:opacity-50"
                       style={{ backgroundColor: 'var(--status-approved)' }}
                     >
-                      Approve
+                      {actMutation.isPending && actMutation.variables?.id === task.id && actMutation.variables?.action === 'approve' && (
+                        <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                      )}
+                      {actMutation.isPending && actMutation.variables?.id === task.id && actMutation.variables?.action === 'approve'
+                        ? 'Approving…'
+                        : 'Approve'}
                     </button>
                     <button
                       type="button"
+                      disabled={actMutation.isPending}
                       onClick={() => actMutation.mutate({ id: task.id, action: 'reject' })}
-                      className="rounded-full px-3.5 py-1 text-xs font-semibold text-white"
+                      className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold text-white transition-opacity disabled:opacity-50"
                       style={{ backgroundColor: 'var(--status-rejected)' }}
                     >
-                      Reject
+                      {actMutation.isPending && actMutation.variables?.id === task.id && actMutation.variables?.action === 'reject' && (
+                        <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                      )}
+                      {actMutation.isPending && actMutation.variables?.id === task.id && actMutation.variables?.action === 'reject'
+                        ? 'Rejecting…'
+                        : 'Reject'}
                     </button>
                     <button
                       type="button"
+                      disabled={actMutation.isPending}
                       onClick={() => actMutation.mutate({ id: task.id, action: 'request_info' })}
-                      className="rounded-full border px-3.5 py-1 text-xs font-semibold"
+                      className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-semibold transition-opacity disabled:opacity-50"
                       style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                     >
-                      Request Info
+                      {actMutation.isPending && actMutation.variables?.id === task.id && actMutation.variables?.action === 'request_info' && (
+                        <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                      )}
+                      {actMutation.isPending && actMutation.variables?.id === task.id && actMutation.variables?.action === 'request_info'
+                        ? 'Sending…'
+                        : 'Request Info'}
                     </button>
                   </div>
                 </div>

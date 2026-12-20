@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus } from 'lucide-react';
+import { Loader2, Plus } from 'lucide-react';
 import React, { useState } from 'react';
 import {
   DeleteButton,
@@ -102,7 +102,7 @@ export default function ExceptionsPage(): React.ReactElement {
         }
       />
 
-      {deleteMutation.isError && (
+      {(deleteMutation.isError || createMutation.isError || approveMutation.isError || revokeMutation.isError) && (
         <div
           className="mb-4 rounded-xl border px-3 py-2 text-xs font-medium"
           style={{
@@ -112,9 +112,9 @@ export default function ExceptionsPage(): React.ReactElement {
           }}
           role="alert"
         >
-          {deleteMutation.error instanceof Error
-            ? deleteMutation.error.message
-            : 'Failed to delete exception.'}
+          {(deleteMutation.error ?? createMutation.error ?? approveMutation.error ?? revokeMutation.error) instanceof Error
+            ? ((deleteMutation.error ?? createMutation.error ?? approveMutation.error ?? revokeMutation.error) as Error).message
+            : 'Exception action failed.'}
         </div>
       )}
 
@@ -163,12 +163,13 @@ export default function ExceptionsPage(): React.ReactElement {
           />
           <button
             type="button"
-            disabled={!policyId || !beneficiaryLabel.trim() || !justification.trim()}
+            disabled={!policyId || !beneficiaryLabel.trim() || !justification.trim() || createMutation.isPending}
             onClick={() => createMutation.mutate()}
-            className="rounded-full px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-white transition-opacity disabled:opacity-40"
             style={{ backgroundColor: 'var(--accent-primary)' }}
           >
-            Submit Exception Request
+            {createMutation.isPending && <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />}
+            {createMutation.isPending ? 'Submitting…' : 'Submit Exception Request'}
           </button>
         </div>
       )}
@@ -207,21 +208,29 @@ export default function ExceptionsPage(): React.ReactElement {
                 {ex.status === 'pending' && (
                   <button
                     type="button"
+                    disabled={approveMutation.isPending && approveMutation.variables === ex.id}
                     onClick={() => approveMutation.mutate(ex.id)}
-                    className="rounded-full px-3 py-1 text-xs font-semibold text-white"
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-white transition-opacity disabled:opacity-50"
                     style={{ backgroundColor: 'var(--status-approved)' }}
                   >
-                    Approve
+                    {approveMutation.isPending && approveMutation.variables === ex.id && (
+                      <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                    )}
+                    {approveMutation.isPending && approveMutation.variables === ex.id ? 'Approving…' : 'Approve'}
                   </button>
                 )}
                 {ex.status === 'active' && (
                   <button
                     type="button"
+                    disabled={revokeMutation.isPending && revokeMutation.variables === ex.id}
                     onClick={() => revokeMutation.mutate(ex.id)}
-                    className="rounded-full border px-3 py-1 text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-opacity disabled:opacity-50"
                     style={{ borderColor: 'var(--status-rejected)', color: 'var(--status-rejected)' }}
                   >
-                    Revoke
+                    {revokeMutation.isPending && revokeMutation.variables === ex.id && (
+                      <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                    )}
+                    {revokeMutation.isPending && revokeMutation.variables === ex.id ? 'Revoking…' : 'Revoke'}
                   </button>
                 )}
                 <DeleteButton

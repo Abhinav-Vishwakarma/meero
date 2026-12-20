@@ -3,6 +3,7 @@
 import type { DecisionEvaluationOutput } from '@meero/contracts';
 import { DecisionSummaryCard } from '@meero/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Loader2 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import { DeleteButton, ErrorState, LoadingState, PageHeader, StatusBadge } from '@/components/shared-ui';
@@ -116,19 +117,23 @@ export default function PolicyDetailPage(): React.ReactElement {
             <StatusBadge status={pol.status} />
             <button
               type="button"
+              disabled={saveMutation.isPending}
               onClick={() => saveMutation.mutate()}
-              className="rounded-full border px-4 py-1.5 text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-semibold transition-opacity disabled:opacity-50"
               style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }}
             >
-              Save New Version
+              {saveMutation.isPending && <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />}
+              {saveMutation.isPending ? 'Saving…' : 'Save New Version'}
             </button>
             <button
               type="button"
+              disabled={publishMutation.isPending}
               onClick={() => publishMutation.mutate()}
-              className="rounded-full px-4 py-1.5 text-xs font-semibold text-white"
+              className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-white transition-opacity disabled:opacity-50"
               style={{ backgroundColor: 'var(--status-approved)' }}
             >
-              Publish Latest
+              {publishMutation.isPending && <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />}
+              {publishMutation.isPending ? 'Publishing…' : 'Publish Latest'}
             </button>
             <DeleteButton
               ariaLabel={`Delete policy ${pol.code}`}
@@ -138,6 +143,22 @@ export default function PolicyDetailPage(): React.ReactElement {
           </div>
         }
       />
+
+      {(saveMutation.isError || publishMutation.isError || deleteMutation.isError || testMutation.isError) && (
+        <div
+          className="mb-4 rounded-xl border px-3 py-2 text-xs font-medium"
+          style={{
+            borderColor: 'var(--status-reject)',
+            backgroundColor: 'var(--status-reject-bg)',
+            color: 'var(--status-reject)',
+          }}
+          role="alert"
+        >
+          {(saveMutation.error ?? publishMutation.error ?? deleteMutation.error ?? testMutation.error) instanceof Error
+            ? ((saveMutation.error ?? publishMutation.error ?? deleteMutation.error ?? testMutation.error) as Error).message
+            : 'Policy action failed.'}
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div
@@ -197,11 +218,13 @@ export default function PolicyDetailPage(): React.ReactElement {
             </label>
             <button
               type="button"
+              disabled={testMutation.isPending}
               onClick={() => testMutation.mutate()}
-              className="w-full rounded-full py-1.5 text-xs font-semibold text-white"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-semibold text-white transition-opacity disabled:opacity-50"
               style={{ backgroundColor: 'var(--accent-primary)' }}
             >
-              Run Evaluation
+              {testMutation.isPending && <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />}
+              {testMutation.isPending ? 'Evaluating…' : 'Run Evaluation'}
             </button>
             {testResult && (
               <DecisionSummaryCard

@@ -1,14 +1,64 @@
 'use client';
 
+import Link from 'next/link';
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
+function resolveDocHref(href: string | undefined, docBasePath?: string): { href: string; external: boolean } | null {
+  if (!href) return null;
+  if (href.startsWith('#')) return { href, external: false };
+  if (/^(https?:|mailto:|tel:)/i.test(href)) return { href, external: true };
+  if (!docBasePath) return { href, external: href.startsWith('/') ? false : true };
+
+  // Split optional #hash and ?query
+  const hashIdx = href.indexOf('#');
+  const hash = hashIdx >= 0 ? href.slice(hashIdx) : '';
+  const withoutHash = hashIdx >= 0 ? href.slice(0, hashIdx) : href;
+
+  // Resolve relative path against docBasePath (e.g. "docs/hackathon/BULK_TESTING_GUIDE.md")
+  const baseDir = docBasePath.replace(/^docs\//, '').split('/').slice(0, -1);
+  const segments = withoutHash.startsWith('/')
+    ? withoutHash.replace(/^\/docs\/?/, '').replace(/^\//, '').split('/')
+    : [...baseDir, ...withoutHash.split('/')];
+
+  const resolved: string[] = [];
+  for (const seg of segments) {
+    if (!seg || seg === '.') continue;
+    if (seg === '..') {
+      resolved.pop();
+    } else {
+      resolved.push(seg);
+    }
+  }
+
+  if (resolved.length === 0) return { href: `/docs${hash}`, external: false };
+  const lastIdx = resolved.length - 1;
+  const last = resolved[lastIdx];
+  if (last && last.endsWith('.md')) {
+    resolved[lastIdx] = last.slice(0, -3);
+  }
+
+  const joined = resolved.join('/');
+  if (joined === 'README') return { href: `/docs${hash}`, external: false };
+  // If path clearly points outside docs (e.g. ../../examples/ or ../../PROMPTS.md), link to GitHub
+  if (withoutHash.includes('../../examples/') || withoutHash.endsWith('PROMPTS.md')) {
+    return { href: `https://github.com/Abhinav-Vishwakarma/meero/blob/main/${withoutHash.replace(/^(\.\.\/)+/, '')}${hash}`, external: true };
+  }
+  return { href: `/docs/${resolved.map(encodeURIComponent).join('/')}${hash}`, external: false };
+}
+
 /**
- * Safe streaming-compatible Markdown renderer for assistant responses.
+ * Safe streaming-compatible Markdown renderer for assistant responses and public docs.
  * Uses react-markdown + remark-gfm with zero raw HTML injection.
  */
-export function MarkdownMessage({ content }: { content: string }): React.ReactElement {
+export function MarkdownMessage({
+  content,
+  docBasePath,
+}: {
+  content: string;
+  docBasePath?: string;
+}): React.ReactElement {
   return (
     <div
       className="meero-markdown text-[13.5px] leading-[1.68] space-y-3"
@@ -45,17 +95,32 @@ export function MarkdownMessage({ content }: { content: string }): React.ReactEl
             </blockquote>
           ),
           hr: () => <hr className="my-3 border-t" style={{ borderColor: 'var(--border)' }} />,
-          a: ({ href, children }) => (
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline decoration-[var(--accent-primary)] underline-offset-2 hover:opacity-80"
-              style={{ color: 'var(--accent-primary)' }}
-            >
-              {children}
-            </a>
-          ),
+          a: ({ href, children }) => {
+            const target = resolveDocHref(href, docBasePath);
+            if (!target) return <span>{children}</span>;
+            if (!target.external) {
+              return (
+                <Link
+                  href={target.href}
+                  className="underline decoration-[var(--accent-primary)] underline-offset-2 hover:opacity-80"
+                  style={{ color: 'var(--accent-primary)' }}
+                >
+                  {children}
+                </Link>
+              );
+            }
+            return (
+              <a
+                href={target.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-[var(--accent-primary)] underline-offset-2 hover:opacity-80"
+                style={{ color: 'var(--accent-primary)' }}
+              >
+                {children}
+              </a>
+            );
+          },
           table: ({ children }) => (
             <div className="my-2 overflow-x-auto rounded-xl border" style={{ borderColor: 'var(--border)' }}>
               <table className="w-full text-left text-xs">{children}</table>

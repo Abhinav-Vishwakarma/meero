@@ -242,7 +242,12 @@ export function ChatFirstAssistant({
       }
       const controller = new AbortController();
       abortRef.current = controller;
-      const res = await apiFetch<{ runId?: string; status?: string }>(`/api/v1/conversations/${convId}/messages`, {
+      const res = await apiFetch<{
+        runId?: string;
+        status?: string;
+        userMessage?: MessageRow;
+        assistantMessage?: MessageRow;
+      }>(`/api/v1/conversations/${convId}/messages`, {
         method: 'POST',
         body: {
           content: text,
@@ -270,7 +275,38 @@ export function ChatFirstAssistant({
     onSuccess: ({ convId, tempId, res }) => {
       setUploadedEvidence([]);
       setOptimisticMsgs((prev) => prev.filter((m) => m.id !== tempId));
-      void qc.invalidateQueries({ queryKey: ['conversations', 'detail', convId] });
+
+      // Immediately write returned messages into the query cache so the UI updates in 0 ms
+      // instead of waiting for a second GET /conversations/:id round-trip.
+      if (res.userMessage || res.assistantMessage) {
+        qc.setQueryData<ConversationDetail>(['conversations', 'detail', convId], (prev) => {
+          const base: ConversationDetail = prev ?? {
+            id: convId,
+            title: 'New Decision Request',
+            pinned: false,
+            updatedAt: new Date().toISOString(),
+            messages: [],
+          };
+          const existingIds = new Set(base.messages.map((m) => m.id));
+          const additions: MessageRow[] = [];
+          if (res.userMessage && !existingIds.has(res.userMessage.id)) {
+            additions.push(res.userMessage);
+          }
+          if (res.assistantMessage && !existingIds.has(res.assistantMessage.id)) {
+            additions.push(res.assistantMessage);
+          }
+          if (additions.length === 0) return base;
+          return {
+            ...base,
+            updatedAt: new Date().toISOString(),
+            messages: [...base.messages, ...additions],
+          };
+        });
+      }
+
+      if (!res.assistantMessage) {
+        void qc.invalidateQueries({ queryKey: ['conversations', 'detail', convId] });
+      }
       void qc.invalidateQueries({ queryKey: queryKeys.conversations.all() });
 
       if (!res.runId) {

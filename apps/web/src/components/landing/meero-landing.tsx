@@ -113,7 +113,7 @@ export function MeeroLanding(): React.ReactElement {
             </a>
           </nav>
 
-          {Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) ? (
+          {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? (
             <ClerkHeaderActions />
           ) : (
             <div className="flex items-center gap-2.5">

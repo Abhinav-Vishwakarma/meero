@@ -35,6 +35,8 @@
 
 | Service | Live URL |
 |---|---|
+| **Email** | `taskwale@gmail.com` |
+| **Password** | `#Meero@test1234` |
 | **Frontend (Vercel)** | https://web-mu-smoky-99.vercel.app/ |
 | **Backend API (Railway)** | https://meeroapi-production.up.railway.app/ |
 | **Swagger UI (Interactive API)** | https://meeroapi-production.up.railway.app/docs |
@@ -44,7 +46,9 @@
 
 - **Public Docs:** 6 judge-friendly sections, no authentication required.
 - **Isolated Judge API:** `POST /api/v1/challenge/evaluate` (zero workspace/DB/Qdrant/auth setup required).
-- **Judge Demo Account:** Isolated fictional workspace credentials are supplied through the private hackathon submission instructions (never hardcoded in source code).
+- **Judge Demo Account:** Isolated fictional workspace login:
+  - **Email:** `taskwale@gmail.com`
+  - **Password:** `#Meero@test1234`
 
 ## 3. Problem Statement
 

@@ -356,3 +356,17 @@ This file is a genuine, chronological record of AI-assisted development for **Me
   - `@meero/api build`: PASSED.
   - Clean `@meero/web build`: PASSED (42/42 Next.js routes).
 - **Known Limitations:** Persisted Neon `ai_usage_logs` table (beyond in-memory `MetricsCollector`) remains queued for a follow-up pass.
+
+---
+
+## Entry 021 — Complete Feature Documentation, Architecture Audit & Manual Testing Suite (`MEERO-028`)
+
+- **Date:** 2026-12-20
+- **Task:** `MEERO-028` (`DONE`)
+- **Prompt / Instruction Summary:** Create comprehensive Markdown documentation across `docs/README.md`, `docs/features/01-29`, `docs/architecture/*` flows, `docs/audits/*`, `docs/hackathon/*`, and `docs/testing/*` grounded strictly in actual implementation evidence, without modifying application logic.
+- **Tests and Actual Results:**
+  - `pnpm --filter @meero/decision-engine test`: **28/28 PASS**
+  - `pnpm --filter @meero/api test`: **17/17 PASS**
+  - `pnpm --filter @meero/web test`: **6/6 PASS**
+  - Manual browser & live Qdrant tests honestly marked `NOT_RUN`.
+- **Known Limitations:** See `docs/audits/KNOWN_LIMITATIONS.md`.

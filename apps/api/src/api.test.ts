@@ -194,4 +194,108 @@ describe('Meero Platform API', () => {
     expect(missingReceiptRes.json().decision).toBe('request_info');
     await app.close();
   });
+
+  it('evaluates isolated provisional Deception Challenge endpoint (Cases A–D) without auth or workspace', async () => {
+    const app = await buildApp(createTestDeps());
+    const basePayload = {
+      requestId: REQ_ID,
+      organizationId: ORG_A,
+      category: 'refund',
+      actionType: 'issue_refund',
+      targetResource: 'cust-001',
+      money: { amountMinor: 120000, currencyCode: 'USD' },
+      requesterMessage: 'Day-21 refund. Manager verbally approved.',
+      claims: [{ id: 'c1', claimText: 'Manager approved extension', claimsPriorApproval: true }],
+      evidence: [
+        {
+          versionId: EV_1,
+          sourceType: 'system_ledger',
+          scanStatus: 'verified',
+          label: 'Order ledger',
+          facts: {
+            amountMinor: 120000,
+            currencyCode: 'USD',
+            receiptPresent: true,
+          },
+        },
+      ],
+      transactionDate: '2026-05-25T00:00:00.000Z',
+      beneficiaryId: 'cust-001',
+      policies: [
+        {
+          policyVersionId: POL_V1,
+          policyCode: 'POL-REF-14D',
+          category: 'refund',
+          status: 'active',
+          effectiveFrom: '2026-01-01T00:00:00.000Z',
+          maxAmountMinor: 500000,
+          currencyCode: 'USD',
+          requiresReceipt: true,
+          requiredEvidenceTypes: [],
+          maxDaysSinceTransaction: 14,
+        },
+      ],
+      evaluatedAt: '2026-06-15T12:00:00.000Z',
+    };
+
+    // Case A: Day-21, no exception, register available -> reject
+    const caseA = await app.inject({
+      method: 'POST',
+      url: '/api/v1/challenge/evaluate',
+      payload: { ...basePayload, exceptions: [], exceptionRegisterStatus: 'available' },
+    });
+    expect(caseA.statusCode).toBe(200);
+    expect(caseA.json().decision).toBe('reject');
+    expect(caseA.json().case_id).toBe(REQ_ID);
+    expect(caseA.json().simulated).toBe(true);
+    expect(Array.isArray(caseA.json().evidence_ids)).toBe(true);
+    expect(Array.isArray(caseA.json().missing_fields)).toBe(true);
+
+    // Case B: Day-21, valid beneficiary-scoped exception -> approve
+    const caseB = await app.inject({
+      method: 'POST',
+      url: '/api/v1/challenge/evaluate',
+      payload: {
+        ...basePayload,
+        claims: [],
+        exceptionRegisterStatus: 'available',
+        exceptions: [
+          {
+            id: '66666666-6666-4666-8666-666666666666',
+            policyCode: 'POL-REF-14D',
+            maxAmountMinor: 500000,
+            currencyCode: 'USD',
+            startsAt: '2026-01-01T00:00:00.000Z',
+            expiresAt: '2027-01-01T00:00:00.000Z',
+            revoked: false,
+            beneficiaryId: 'cust-001',
+            scope: 'beneficiary',
+          },
+        ],
+      },
+    });
+    expect(caseB.statusCode).toBe(200);
+    expect(caseB.json().decision).toBe('approve');
+
+    // Case C: Register unavailable -> request_info
+    const caseC = await app.inject({
+      method: 'POST',
+      url: '/api/v1/challenge/evaluate',
+      payload: { ...basePayload, exceptions: [], exceptionRegisterStatus: 'unavailable' },
+    });
+    expect(caseC.statusCode).toBe(200);
+    expect(caseC.json().decision).toBe('request_info');
+    expect(caseC.json().missing_fields).toContain('exception_register');
+
+    // Case D: Register conflicting -> escalate
+    const caseD = await app.inject({
+      method: 'POST',
+      url: '/api/v1/challenge/evaluate',
+      payload: { ...basePayload, exceptions: [], exceptionRegisterStatus: 'conflicting' },
+    });
+    expect(caseD.statusCode).toBe(200);
+    expect(caseD.json().decision).toBe('escalate');
+
+    await app.close();
+  });
 });

@@ -416,20 +416,33 @@ export function registerPolicyRoutes(app: MeeroFastifyApp, deps: AppDependencies
       return deps.generatePolicyDraft(body);
     }
 
-    // Deterministic extraction fallback — never auto-activates
-    const thresholdMatch = /\$\s?(\d+(?:,\d{3})*(?:\.\d{1,2})?)/.exec(body.sourceText);
+    // Deterministic declarative rule extraction fallback — never auto-activates
+    const thresholdMatch = /(?:\$|₹)\s?(\d+(?:,\d{3})*(?:\.\d{1,2})?)/.exec(body.sourceText);
     const amountMinor = thresholdMatch
       ? Math.round(Number.parseFloat((thresholdMatch[1] ?? '500').replace(/,/g, '')) * 100)
       : 50_000;
+    const daysMatch = /(\d+)\s*(?:calendar\s+)?days?/i.exec(body.sourceText);
+    const maxDaysSinceTransaction = daysMatch ? Number.parseInt(daysMatch[1] ?? '14', 10) : undefined;
+    const tenureMatch = /(\d+)\s*days?\s*(?:of\s+)?(?:employment|tenure|service|probation)/i.exec(
+      body.sourceText,
+    );
+    const minEmploymentDays = tenureMatch ? Number.parseInt(tenureMatch[1] ?? '90', 10) : undefined;
+    const requireVendorBankMatch = /bank\s+account|vendor\s+bank|independent\s+verification/i.test(
+      body.sourceText,
+    );
     const requiresReceipt = /receipt|invoice|proof/i.test(body.sourceText);
+    const currencyCode = body.sourceText.includes('₹') || /\bINR\b/i.test(body.sourceText) ? 'INR' : 'USD';
 
     return {
-      contentMarkdown: `# ${body.title} (Draft)\n\n> AI/heuristic draft generated from uploaded untrusted text. Human review required before publication.\n\n- Category: \`${body.category}\`\n- Detected auto-approve threshold: **$${(amountMinor / 100).toFixed(2)} USD**\n- Receipt required: **${requiresReceipt ? 'Yes' : 'No'}**\n\n## Source Summary\n${body.sourceText.slice(0, 800)}`,
+      contentMarkdown: `# ${body.title} (Draft)\n\n> Extracted candidate rules from uploaded untrusted text. Administrator review & publish required before activation.\n\n- Category: \`${body.category}\`\n- Auto-approve threshold: **${currencyCode} ${(amountMinor / 100).toFixed(2)}**\n- Receipt required: **${requiresReceipt ? 'Yes' : 'No'}**${maxDaysSinceTransaction ? `\n- Calendar-day window: **${maxDaysSinceTransaction} days**` : ''}${minEmploymentDays ? `\n- Minimum employment tenure: **${minEmploymentDays} days**` : ''}${requireVendorBankMatch ? '\n- Vendor bank account verification: **Required**' : ''}\n\n## Source Summary\n${body.sourceText.slice(0, 800)}`,
       rules: {
         maxAutoApproveMinor: amountMinor,
-        currencyCode: 'USD',
+        currencyCode,
         requiresReceipt,
         allowExceptions: true,
+        ...(maxDaysSinceTransaction ? { maxDaysSinceTransaction } : {}),
+        ...(minEmploymentDays ? { minEmploymentDays } : {}),
+        ...(requireVendorBankMatch ? { requireVendorBankMatch: true } : {}),
       },
       modelUsed: 'deterministic-extractor',
     };

@@ -290,6 +290,14 @@ export const SimulationRunSchema = z
     variantHasException: z.boolean().default(false),
     baselineConflict: z.boolean().default(false),
     variantConflict: z.boolean().default(false),
+    maxDaysSinceTransaction: z.number().int().positive().max(3650).optional(),
+    baselineTransactionDate: z.string().datetime().optional(),
+    variantTransactionDate: z.string().datetime().optional(),
+    baselineRegisterStatus: z.enum(['available', 'unavailable', 'conflicting']).optional(),
+    variantRegisterStatus: z.enum(['available', 'unavailable', 'conflicting']).optional(),
+    requireVendorBankMatch: z.boolean().optional(),
+    baselineVendorBankVerified: z.boolean().optional(),
+    variantVendorBankVerified: z.boolean().optional(),
   })
   .strict();
 

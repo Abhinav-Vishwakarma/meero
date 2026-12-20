@@ -299,3 +299,26 @@ This file is a genuine, chronological record of AI-assisted development for **Me
 - **Tests and Actual Results:**
   - `db:generate` + `db:migrate` (31 purely relational tables), `check:boundaries` (`15` pkgs, `0` cycles), `check:docs` (`322` files, `0` legacy refs), `typecheck` (`15/15`), `lint` (`0` errors, `0` warnings), `test` (`15/15`), `build` (`15/15`, Next.js `40/40` pages) all **PASSED**.
 - **Known Limitations:** Live Qdrant container startup (`docker compose up -d qdrant`) and live execution of `scripts/verify-qdrant-rag-live.mjs` are pending user run.
+
+---
+
+## Entry 018 — Deception Challenge Compliance & Company Records Hub (`MEERO-022`–`MEERO-025`)
+
+- **Date:** 2026-12-20
+- **Task:** `MEERO-022`, `MEERO-023`, `MEERO-024` (`PARTIAL`), `MEERO-025`
+- **Prompt / Instruction Summary:** Implement the approved `meero-challenge-and-records-plan.md` across Phases A–D: challenge correctness (date-window rules, `missingFields`, beneficiary-scoped exceptions, register availability semantics, isolated provisional `POST /api/v1/challenge/evaluate`), centralized schema-driven Company Records Hub (11 modules, AI CSV prompt generator, formula-safe CSV export, validated import preview/commit), policy rule extraction, and expanded Simulation Lab paired cases.
+- **Problems Discovered & Fixed:**
+  - `apps/web/src/lib/demo-scenarios.ts` lacked the newly required `missingFields` array; fixed across all 4 demo fixtures.
+  - Next.js `.next` cache threw `Invariant: no direct app page entry found for /_not-found` after adding `/records/[type]`; fixed with a clean `.next` rebuild (41/41 routes).
+  - `transactionDate` and `vendorBankVerified` belong at the top level of `DecisionRequestInputSchema`, not inside strict `evidence[].facts`; fixed in `apps/api/src/routes/simulations.ts` and `apps/api/src/api.test.ts`.
+  - Case B in `api.test.ts` initially included an unverified `claimsPriorApproval: true` claim without an `approvedByRole` record, causing the engine to correctly return `request_info`; updated Case B fixture to reflect a clean verified beneficiary-scoped exception (`approve`).
+- **Tests and Actual Results:**
+  - `check:boundaries`: PASSED (15 packages, 0 cycles).
+  - `check:docs`: PASSED (331 files scanned, 0 legacy brand refs).
+  - `typecheck`: PASSED (15/15 packages).
+  - `lint`: PASSED (exit code 0).
+  - `@meero/decision-engine test`: PASSED (28/28 tests).
+  - `@meero/api test`: PASSED (17/17 tests incl. Challenge Cases A–D).
+  - `@meero/web build` (clean `.next`): PASSED (41/41 routes).
+  - `@meero/api build`: PASSED.
+- **Known Limitations:** `ISS-001` (official organizer API contract) remains unresolved; `MEERO-024` structured UI fields in `/policies/[id]` and verified `company_records` lookup in `/assistant` remain queued; live Qdrant startup and cloud deployment are pending user action.

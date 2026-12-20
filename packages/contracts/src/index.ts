@@ -58,6 +58,7 @@ export {
   SimulatedActionResultSchema,
   DecisionRequestInputSchema,
   DecisionEvaluationOutputSchema,
+  ChallengeEvaluateOutputSchema,
   type EvidenceSourceType,
   type EvidenceRecordInput,
   type ClaimItem,
@@ -68,6 +69,7 @@ export {
   type SimulatedActionResult,
   type DecisionRequestInput,
   type DecisionEvaluationOutput,
+  type ChallengeEvaluateOutput,
 } from './decision-pipeline.js';
 
 export {
@@ -170,3 +172,17 @@ export {
   type KnowledgeConflict,
   type KnowledgeRetrievalMode,
 } from './knowledge.js';
+
+export {
+  RecordTypeSchema,
+  RECORD_SCHEMAS,
+  neutralizeCsvCell,
+  generateCsvTemplate,
+  generateAiCsvPrompt,
+  parseCsvRows,
+  type RecordType,
+  type RecordFieldType,
+  type RecordFieldDef,
+  type RecordSchemaDef,
+  type AiCsvPromptOptions,
+} from './records.js';

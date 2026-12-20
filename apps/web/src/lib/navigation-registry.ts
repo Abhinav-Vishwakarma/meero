@@ -125,6 +125,15 @@ export const NAVIGATION_REGISTRY: readonly NavItem[] = [
     keywords: ['knowledge base', 'handbook', 'upload', 'pdf', 'docx'],
   },
   {
+    id: 'records',
+    label: 'Company Records',
+    href: '/records',
+    icon: 'clipboard',
+    group: 'governance',
+    requiredPermission: 'policy:read',
+    keywords: ['csv', 'employees', 'customers', 'transactions', 'vendors', 'invoices', 'exceptions'],
+  },
+  {
     id: 'policies',
     label: 'Policies',
     href: '/policies',

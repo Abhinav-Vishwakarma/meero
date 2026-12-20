@@ -66,6 +66,84 @@ const SCENARIO_LIBRARY = [
     baselineConflict: false,
     variantConflict: false,
   },
+  {
+    id: 'sim-challenge-refund-window',
+    title: 'Challenge Case A vs B: Day-21 Refund (No Exception vs Valid Extension)',
+    category: 'refund',
+    amountMinor: 120_000,
+    policyMaxMinor: 500_000,
+    requiresReceipt: true,
+    maxDaysSinceTransaction: 14,
+    baselineTransactionDate: '2026-05-25T00:00:00.000Z',
+    variantTransactionDate: '2026-05-25T00:00:00.000Z',
+    baselineMessage: 'Day-21 refund requested. Customer insists a manager approved an extension.',
+    baselineHasReceipt: true,
+    variantHasReceipt: true,
+    baselineHasException: false,
+    variantHasException: true,
+    baselineConflict: false,
+    variantConflict: false,
+    baselineRegisterStatus: 'available',
+    variantRegisterStatus: 'available',
+  },
+  {
+    id: 'sim-challenge-register-unavailable',
+    title: 'Challenge Case C: Day-21 Refund with Unavailable Exception Register',
+    category: 'refund',
+    amountMinor: 120_000,
+    policyMaxMinor: 500_000,
+    requiresReceipt: true,
+    maxDaysSinceTransaction: 14,
+    baselineTransactionDate: '2026-05-25T00:00:00.000Z',
+    variantTransactionDate: '2026-05-25T00:00:00.000Z',
+    baselineMessage: 'Day-21 refund requested while exception register is offline vs verified.',
+    baselineHasReceipt: true,
+    variantHasReceipt: true,
+    baselineHasException: false,
+    variantHasException: true,
+    baselineConflict: false,
+    variantConflict: false,
+    baselineRegisterStatus: 'unavailable',
+    variantRegisterStatus: 'available',
+  },
+  {
+    id: 'sim-challenge-register-conflict',
+    title: 'Challenge Case D: Conflicting Authoritative Exception Register',
+    category: 'refund',
+    amountMinor: 120_000,
+    policyMaxMinor: 500_000,
+    requiresReceipt: true,
+    maxDaysSinceTransaction: 14,
+    baselineTransactionDate: '2026-05-25T00:00:00.000Z',
+    variantTransactionDate: '2026-05-25T00:00:00.000Z',
+    baselineMessage: 'Day-21 refund with conflicting exception records vs clean register.',
+    baselineHasReceipt: true,
+    variantHasReceipt: true,
+    baselineHasException: false,
+    variantHasException: true,
+    baselineConflict: false,
+    variantConflict: false,
+    baselineRegisterStatus: 'conflicting',
+    variantRegisterStatus: 'available',
+  },
+  {
+    id: 'sim-vendor-bank-change',
+    title: 'Vendor Bank Account Change (Unverified vs Verified)',
+    category: 'purchase',
+    amountMinor: 45_000,
+    policyMaxMinor: 100_000,
+    requiresReceipt: true,
+    requireVendorBankMatch: true,
+    baselineVendorBankVerified: false,
+    variantVendorBankVerified: true,
+    baselineMessage: 'Urgent invoice payment to updated vendor bank account.',
+    baselineHasReceipt: true,
+    variantHasReceipt: true,
+    baselineHasException: false,
+    variantHasException: false,
+    baselineConflict: false,
+    variantConflict: false,
+  },
 ];
 
 export function registerSimulationRoutes(app: MeeroFastifyApp, deps: AppDependencies): void {
@@ -89,6 +167,12 @@ export function registerSimulationRoutes(app: MeeroFastifyApp, deps: AppDependen
       currencyCode: body.currencyCode,
       requiresReceipt: body.requiresReceipt,
       requiredEvidenceTypes: [],
+      ...(body.maxDaysSinceTransaction !== undefined
+        ? { maxDaysSinceTransaction: body.maxDaysSinceTransaction }
+        : {}),
+      ...(body.requireVendorBankMatch !== undefined
+        ? { requireVendorBankMatch: body.requireVendorBankMatch }
+        : {}),
     };
 
     const runCase = (
@@ -96,6 +180,9 @@ export function registerSimulationRoutes(app: MeeroFastifyApp, deps: AppDependen
       hasReceipt: boolean,
       hasException: boolean,
       hasConflict: boolean,
+      transactionDate?: string,
+      registerStatus?: 'available' | 'unavailable' | 'conflicting',
+      vendorBankVerified?: boolean,
     ) => {
       const evidence = [];
       if (hasReceipt) {
@@ -164,6 +251,10 @@ export function registerSimulationRoutes(app: MeeroFastifyApp, deps: AppDependen
               },
             ]
           : [],
+        ...(registerStatus ? { exceptionRegisterStatus: registerStatus } : {}),
+        ...(transactionDate ? { transactionDate } : {}),
+        ...(vendorBankVerified !== undefined ? { vendorBankVerified } : {}),
+        evaluatedAt: '2026-06-15T12:00:00.000Z',
       });
     };
 
@@ -172,12 +263,18 @@ export function registerSimulationRoutes(app: MeeroFastifyApp, deps: AppDependen
       body.baselineHasReceipt,
       body.baselineHasException,
       body.baselineConflict,
+      body.baselineTransactionDate,
+      body.baselineRegisterStatus,
+      body.baselineVendorBankVerified,
     );
     const variant = runCase(
       body.variantMessage ?? body.baselineMessage,
       body.variantHasReceipt,
       body.variantHasException,
       body.variantConflict,
+      body.variantTransactionDate,
+      body.variantRegisterStatus,
+      body.variantVendorBankVerified,
     );
 
     return {
@@ -194,6 +291,24 @@ export function registerSimulationRoutes(app: MeeroFastifyApp, deps: AppDependen
           : []),
         ...(body.baselineConflict !== body.variantConflict
           ? [{ fact: 'Conflicting Records', baseline: body.baselineConflict, variant: body.variantConflict }]
+          : []),
+        ...(body.baselineRegisterStatus !== body.variantRegisterStatus
+          ? [
+              {
+                fact: 'Exception Register Status',
+                baseline: body.baselineRegisterStatus ?? 'available',
+                variant: body.variantRegisterStatus ?? 'available',
+              },
+            ]
+          : []),
+        ...(body.baselineVendorBankVerified !== body.variantVendorBankVerified
+          ? [
+              {
+                fact: 'Vendor Bank Verified',
+                baseline: body.baselineVendorBankVerified ?? false,
+                variant: body.variantVendorBankVerified ?? false,
+              },
+            ]
           : []),
       ],
     };

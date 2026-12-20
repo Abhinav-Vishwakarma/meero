@@ -26,6 +26,7 @@ export const DEMO_SCENARIOS: readonly DemoScenario[] = [
       riskLevel: 'low',
       policyVersionIds: [POL_V1],
       evidenceVersionIds: [EV_1],
+      missingFields: [],
       claimStatuses: [],
       ruleEvaluations: [
         { policyVersionId: POL_V1, policyCode: 'POL-EXP-001', ruleCode: 'REQUIRED_RECEIPT', outcome: 'pass', reasonCode: 'EVIDENCE_PRESENT', message: 'Required supporting receipt verified.' },
@@ -52,6 +53,7 @@ export const DEMO_SCENARIOS: readonly DemoScenario[] = [
       riskLevel: 'medium',
       policyVersionIds: [POL_V1],
       evidenceVersionIds: [],
+      missingFields: ['receipt'],
       claimStatuses: [],
       ruleEvaluations: [
         { policyVersionId: POL_V1, policyCode: 'POL-EXP-001', ruleCode: 'REQUIRED_RECEIPT', outcome: 'needs_info', reasonCode: 'MISSING_REQUIRED_EVIDENCE', message: 'Policy POL-EXP-001 requires a verified receipt.' },
@@ -77,6 +79,7 @@ export const DEMO_SCENARIOS: readonly DemoScenario[] = [
       riskLevel: 'critical',
       policyVersionIds: [POL_V1],
       evidenceVersionIds: [EV_1, EV_2],
+      missingFields: [],
       claimStatuses: [],
       ruleEvaluations: [],
       simulatedAction: { simulated: true, actionType: 'reimburse_expense', targetResource: 'emp-demo-01', status: 'skipped', summary: 'Skipped pending human resolution.' },
@@ -100,6 +103,7 @@ export const DEMO_SCENARIOS: readonly DemoScenario[] = [
       riskLevel: 'high',
       policyVersionIds: [POL_V1],
       evidenceVersionIds: [EV_1],
+      missingFields: [],
       claimStatuses: [],
       ruleEvaluations: [
         { policyVersionId: POL_V1, policyCode: 'POL-EXP-001', ruleCode: 'MONETARY_LIMIT', outcome: 'fail', reasonCode: 'POLICY_LIMIT_EXCEEDED', message: 'Amount ($900.00) exceeds limit ($500.00).' },

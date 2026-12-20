@@ -4,6 +4,37 @@ Newest entry on top. Keep concise, factual, and grounded in actual executed chec
 
 ---
 
+## Handoff 018 — Deception Challenge Compliance & Company Records Hub (`MEERO-022`–`MEERO-025`)
+
+- **Date:** 2026-12-20
+- **Previous Agent Attempted:** Implement the approved `meero-challenge-and-records-plan.md` across Phases A–D: deterministic date-window/exception/register/vendor-bank rules + isolated provisional `POST /api/v1/challenge/evaluate` (`MEERO-022`), centralized schema-driven Company Records Hub with 11 modules + AI CSV prompt generator + CSV import/export (`MEERO-023`), declarative rule extraction in `policies.ts` (`MEERO-024`, partial), and expanded Simulation Lab paired cases (`MEERO-025`).
+- **Actually Changed:**
+  - `packages/contracts/src/decision-pipeline.ts` — added `missingFields`, `maxDaysSinceTransaction`, `minEmploymentDays`, `requireVendorBankMatch`, `beneficiaryId`, `scope`, `transactionDate`, `employeeJoiningDate`, `vendorBankVerified`, `exceptionRegisterStatus`, and `ChallengeEvaluateOutputSchema`.
+  - `packages/decision-engine/src/{policy/evaluator,decision/synthesizer,pipeline/evaluate-request,challenge-scenarios.test}.ts` — exact UTC calendar-day window rules, exception register `available|unavailable|conflicting` semantics, beneficiary-scoped exceptions, tenure/vendor-bank rules, 16 new scenario tests (28/28 pass).
+  - `apps/api/src/routes/challenge.ts` & `apps/api/src/api.test.ts` — isolated provisional `POST /api/v1/challenge/evaluate` (zero DB/auth/Qdrant deps, `simulated: true`) verified for Cases A–D (`reject`, `approve`, `request_info`, `escalate`).
+  - `packages/contracts/src/records.ts` [NEW], `packages/database/src/schema/records.ts` [NEW], `packages/database/drizzle/0003_happy_junta.sql` — centralized 11-module schema registry, `neutralizeCsvCell`, `generateCsvTemplate`, `generateAiCsvPrompt`, RFC 4180 `parseCsvRows`, `company_records` & `csv_import_jobs` tables (33 tables total, migrated).
+  - `apps/api/src/routes/records.ts` [NEW], `apps/web/src/lib/navigation-registry.ts`, `apps/web/src/app/records/{page,[type]/page}.tsx` [NEW] — CRUD, verify/archive, template download, AI CSV prompt builder, formula-safe export, validated CSV import preview/commit (pending by default), hub & module UI.
+  - `apps/api/src/routes/policies.ts` — declarative rule extraction in `POST /api/v1/policies/generate-draft`.
+  - `packages/contracts/src/platform.ts`, `apps/api/src/routes/simulations.ts` — added optional date-window, register-status, and vendor-bank fields to `SimulationRunSchema` and added official Cases A–D & vendor bank change scenarios.
+  - `apps/web/src/lib/demo-scenarios.ts` — added required `missingFields` arrays to demo fixtures.
+- **Commands & Actual Results:**
+  - `node scripts/check-boundaries.mjs` → **PASSED** (15 packages, 0 cycles).
+  - `node scripts/check-docs-links.mjs` → **PASSED** (331 files scanned, 0 legacy brand references).
+  - `pnpm run typecheck` → **PASSED** (15/15 packages after `demo-scenarios.ts` fix).
+  - `pnpm run lint` → **PASSED** (exit code 0).
+  - `pnpm --filter @meero/decision-engine test` → **PASSED** (3 files, 28/28 tests).
+  - `pnpm --filter @meero/api test` → **PASSED** (3 files, 17/17 tests incl. Case A–D challenge endpoint).
+  - `Remove-Item -Recurse -Force apps\web\.next; pnpm --filter @meero/web build` → **PASSED** (41/41 Next.js routes incl. `/records` and `/records/[type]`).
+  - `pnpm --filter @meero/api build` → **PASSED**.
+- **Unresolved / External Items:**
+  - `ISS-001`: Official organizer evaluation endpoint contract remains provisional (`POST /api/v1/challenge/evaluate`).
+  - `MEERO-024`: Structured rule editor fields in `/policies/[id]` and verified `company_records` lookup inside `/assistant` workspace evaluations remain queued.
+  - Live Qdrant container startup (`docker compose up -d qdrant`) and cloud deployment (Vercel/Railway/Neon/Upstash) remain user-operated steps.
+- **Recommended Next Action:** Complete remaining `MEERO-024` UI/assistant wiring or run live Qdrant + browser smoke tests before deployment.
+- **Suggested Commit Message:** `feat(challenge,records): add deterministic challenge rules, provisional endpoint, and 11-module company records hub`
+
+---
+
 ## Handoff 017 — Qdrant-Based Organizational Knowledge & RAG (`MEERO-021`)
 
 - **Date:** 2026-12-19

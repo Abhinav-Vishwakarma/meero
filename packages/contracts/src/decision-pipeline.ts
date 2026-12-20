@@ -78,6 +78,12 @@ export const PolicyRuleInputSchema = z
     currencyCode: CurrencyCodeSchema,
     requiresReceipt: z.boolean().default(true),
     requiredEvidenceTypes: z.array(EvidenceSourceTypeSchema).max(10).default([]),
+    /** Optional calendar-day window from transactionDate (e.g., 14 for refunds). */
+    maxDaysSinceTransaction: z.number().int().positive().max(3650).optional(),
+    /** Optional minimum employment tenure in calendar days (e.g., 90 for probation). */
+    minEmploymentDays: z.number().int().nonnegative().max(3650).optional(),
+    /** Requires verified vendor bank account match for payment authorization. */
+    requireVendorBankMatch: z.boolean().optional(),
   })
   .strict();
 
@@ -90,6 +96,9 @@ export const ApprovedExceptionInputSchema = z
     startsAt: IsoTimestampSchema,
     expiresAt: IsoTimestampSchema,
     revoked: z.boolean().default(false),
+    /** Optional beneficiary ID (customer/employee/vendor). When set, only matches that beneficiary. */
+    beneficiaryId: z.string().min(1).max(120).optional(),
+    scope: z.enum(['org', 'department', 'beneficiary']).optional(),
   })
   .strict();
 
@@ -136,6 +145,16 @@ export const DecisionRequestInputSchema = z
     policies: z.array(PolicyRuleInputSchema).max(50).default([]),
     exceptions: z.array(ApprovedExceptionInputSchema).max(50).default([]),
     evaluatedAt: IsoTimestampSchema.optional(),
+    /** Optional ISO purchase/transaction date for deterministic calendar-day window rules. */
+    transactionDate: IsoTimestampSchema.optional(),
+    /** Optional ISO employee joining date for tenure/eligibility rules. */
+    employeeJoiningDate: IsoTimestampSchema.optional(),
+    /** Optional vendor bank verification status for payment authorization rules. */
+    vendorBankVerified: z.boolean().optional(),
+    /** Optional customer/employee/vendor ID used for beneficiary-scoped exception matching. */
+    beneficiaryId: z.string().min(1).max(120).optional(),
+    /** Explicit exception register availability state for distinguishing no-exception vs unavailable vs conflict. */
+    exceptionRegisterStatus: z.enum(['available', 'unavailable', 'conflicting']).optional(),
   })
   .strict();
 
@@ -148,6 +167,7 @@ export const DecisionEvaluationOutputSchema = z
     riskLevel: z.enum(['low', 'medium', 'high', 'critical']),
     policyVersionIds: z.array(UuidSchema),
     evidenceVersionIds: z.array(UuidSchema),
+    missingFields: z.array(z.string().min(1).max(120)).default([]),
     claimStatuses: z.array(
       z
         .object({
@@ -162,6 +182,22 @@ export const DecisionEvaluationOutputSchema = z
   })
   .strict();
 
+/**
+ * Provisional organizer evaluation contract (MEERO-005 / ISS-001).
+ * Kept replaceable once official organizer schema is finalized.
+ */
+export const ChallengeEvaluateOutputSchema = z
+  .object({
+    case_id: z.string().min(1).max(120),
+    decision: DecisionOutcomeSchema,
+    reason_code: z.string().min(1).max(80),
+    evidence_ids: z.array(z.string().min(1).max(120)),
+    missing_fields: z.array(z.string().min(1).max(120)),
+    explanation: z.string().min(1).max(1000),
+    simulated: z.literal(true),
+  })
+  .strict();
+
 export type EvidenceSourceType = z.infer<typeof EvidenceSourceTypeSchema>;
 export type EvidenceRecordInput = z.infer<typeof EvidenceRecordInputSchema>;
 export type ClaimItem = z.infer<typeof ClaimItemSchema>;
@@ -172,3 +208,4 @@ export type RuleEvaluationResult = z.infer<typeof RuleEvaluationResultSchema>;
 export type SimulatedActionResult = z.infer<typeof SimulatedActionResultSchema>;
 export type DecisionRequestInput = z.infer<typeof DecisionRequestInputSchema>;
 export type DecisionEvaluationOutput = z.infer<typeof DecisionEvaluationOutputSchema>;
+export type ChallengeEvaluateOutput = z.infer<typeof ChallengeEvaluateOutputSchema>;

@@ -16,6 +16,7 @@ import { registerAnalyticsRoutes } from './routes/analytics.js';
 import { registerApprovalRoutes } from './routes/approvals.js';
 import { registerAuditRoutes } from './routes/audit.js';
 import { registerAuthRoutes } from './routes/auth.js';
+import { registerChallengeRoutes } from './routes/challenge.js';
 import { registerConversationRoutes } from './routes/conversations.js';
 import { registerDecisionRoutes } from './routes/decisions.js';
 import { registerDemoRoutes } from './routes/demo.js';
@@ -30,6 +31,7 @@ import { registerNotificationRoutes } from './routes/notifications.js';
 import { registerOrganizationRoutes } from './routes/organizations.js';
 import { registerPlatformRoutes } from './routes/platform.js';
 import { registerPolicyRoutes } from './routes/policies.js';
+import { registerRecordRoutes } from './routes/records.js';
 import { registerRequestRoutes } from './routes/requests.js';
 import { registerRunRoutes } from './routes/runs.js';
 import { registerSimulationRoutes } from './routes/simulations.js';
@@ -108,6 +110,7 @@ export async function buildApp(deps: AppDependencies): Promise<MeeroFastifyApp> 
 
   registerCorrelationAndErrors(app, deps.metrics);
   registerHealthRoutes(app, deps);
+  registerChallengeRoutes(app, deps);
   registerDemoRoutes(app, deps);
   registerAuthRoutes(app, deps);
   registerDecisionRoutes(app, deps);
@@ -121,6 +124,7 @@ export async function buildApp(deps: AppDependencies): Promise<MeeroFastifyApp> 
     registerDocumentRoutes(app, deps);
     registerKnowledgeRoutes(app, deps);
     registerPolicyRoutes(app, deps);
+    registerRecordRoutes(app, deps);
     registerEvidenceRoutes(app, deps);
     registerConversationRoutes(app, deps);
     registerRequestRoutes(app, deps);

@@ -32,6 +32,15 @@ export function evaluateDecisionRequest(
     eligibleEvidence: evidenceResult.eligible,
     hasReceipt: evidenceResult.hasReceipt,
     now,
+    ...(input.transactionDate ? { transactionDate: input.transactionDate } : {}),
+    ...(input.employeeJoiningDate ? { employeeJoiningDate: input.employeeJoiningDate } : {}),
+    ...(input.vendorBankVerified !== undefined
+      ? { vendorBankVerified: input.vendorBankVerified }
+      : {}),
+    ...(input.beneficiaryId ? { beneficiaryId: input.beneficiaryId } : {}),
+    ...(input.exceptionRegisterStatus
+      ? { exceptionRegisterStatus: input.exceptionRegisterStatus }
+      : {}),
   });
   const riskResult = assessRisk({
     eligibleEvidence: evidenceResult.eligible,
@@ -58,6 +67,7 @@ export function evaluateDecisionRequest(
     riskLevel: riskResult.riskLevel,
     policyVersionIds: policyResult.activePolicies.map((p) => p.policyVersionId),
     evidenceVersionIds: evidenceResult.eligible.map((e) => e.versionId),
+    missingFields: policyResult.missingFields,
     claimStatuses: evidenceResult.claimStatuses,
     ruleEvaluations: policyResult.ruleEvaluations,
     simulatedAction,

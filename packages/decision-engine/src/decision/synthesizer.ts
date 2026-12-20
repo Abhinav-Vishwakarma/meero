@@ -22,7 +22,7 @@ export function synthesizeDecision(params: {
 }): SynthesizedDecision {
   const { policyResult, riskResult, advisorySignals } = params;
 
-  if (riskResult.hasEqualAuthorityConflict) {
+  if (riskResult.hasEqualAuthorityConflict || policyResult.hasRegisterConflict) {
     return {
       decision: 'escalate',
       reasonCodes: ['CONFLICTING_AUTHORITATIVE_RECORDS'],

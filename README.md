@@ -128,15 +128,173 @@ See [`docs/architecture/SYSTEM_FLOW.md`](./docs/architecture/SYSTEM_FLOW.md), [`
 
 ## 10. Judge API Quick Start
 
+**Endpoint:** `POST https://meeroapi-production.up.railway.app/api/v1/challenge/evaluate` (no auth, no DB, no workspace setup required)  
+**Interactive OpenAPI docs:** **https://meeroapi-production.up.railway.app/docs** *(requires `ENABLE_SWAGGER_UI=true` on Railway)*
+
+### Required Payload Format (`DecisionRequestInputSchema`)
+
+```json
+{
+  "requestId": "40000000-0000-4000-8000-000000000001",
+  "organizationId": "00000000-0000-4000-8000-00000000c4a1",
+  "category": "refund",
+  "actionType": "issue_refund",
+  "targetResource": "CUST-1001",
+  "money": { "amountMinor": 120000, "currencyCode": "USD" },
+  "requesterMessage": "Day-21 refund. Manager verbally approved.",
+  "claims": [
+    {
+      "id": "c1",
+      "claimText": "Manager approved extension",
+      "claimsPriorApproval": true
+    }
+  ],
+  "evidence": [
+    {
+      "versionId": "22222222-2222-4222-8222-222222220001",
+      "sourceType": "system_ledger",
+      "scanStatus": "verified",
+      "label": "Order ledger",
+      "facts": { "amountMinor": 120000, "currencyCode": "USD", "receiptPresent": true }
+    }
+  ],
+  "policies": [
+    {
+      "policyVersionId": "11111111-1111-4111-8111-111111110001",
+      "policyCode": "POL-REF-14D",
+      "category": "refund",
+      "status": "active",
+      "effectiveFrom": "2026-01-01T00:00:00.000Z",
+      "maxAmountMinor": 500000,
+      "currencyCode": "USD",
+      "requiresReceipt": true,
+      "requiredEvidenceTypes": [],
+      "maxDaysSinceTransaction": 14
+    }
+  ],
+  "exceptions": [],
+  "beneficiaryId": "CUST-1001",
+  "transactionDate": "2026-05-25T00:00:00.000Z",
+  "evaluatedAt": "2026-06-15T12:00:00.000Z",
+  "exceptionRegisterStatus": "available"
+}
+```
+
+### Code Examples
+
+#### `curl`
 ```bash
 curl -X POST https://meeroapi-production.up.railway.app/api/v1/challenge/evaluate \
   -H "Content-Type: application/json" \
   -d @examples/judge/single-case.json
 ```
 
-Interactive OpenAPI docs: **https://meeroapi-production.up.railway.app/docs**
+#### JavaScript (`fetch`)
+```javascript
+const response = await fetch(
+  'https://meeroapi-production.up.railway.app/api/v1/challenge/evaluate',
+  {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      requestId: '40000000-0000-4000-8000-000000000001',
+      organizationId: '00000000-0000-4000-8000-00000000c4a1',
+      category: 'refund',
+      actionType: 'issue_refund',
+      targetResource: 'CUST-1001',
+      money: { amountMinor: 120000, currencyCode: 'USD' },
+      requesterMessage: 'Day-21 refund. Manager verbally approved.',
+      claims: [{ id: 'c1', claimText: 'Manager approved extension', claimsPriorApproval: true }],
+      evidence: [
+        {
+          versionId: '22222222-2222-4222-8222-222222220001',
+          sourceType: 'system_ledger',
+          scanStatus: 'verified',
+          label: 'Order ledger',
+          facts: { amountMinor: 120000, currencyCode: 'USD', receiptPresent: true },
+        },
+      ],
+      policies: [
+        {
+          policyVersionId: '11111111-1111-4111-8111-111111110001',
+          policyCode: 'POL-REF-14D',
+          category: 'refund',
+          status: 'active',
+          effectiveFrom: '2026-01-01T00:00:00.000Z',
+          maxAmountMinor: 500000,
+          currencyCode: 'USD',
+          requiresReceipt: true,
+          requiredEvidenceTypes: [],
+          maxDaysSinceTransaction: 14,
+        },
+      ],
+      exceptions: [],
+      beneficiaryId: 'CUST-1001',
+      transactionDate: '2026-05-25T00:00:00.000Z',
+      evaluatedAt: '2026-06-15T12:00:00.000Z',
+      exceptionRegisterStatus: 'available',
+    }),
+  },
+);
+const result = await response.json();
+console.log(result);
+```
 
-Returns `{ case_id, decision, reason_code, evidence_ids, missing_fields, explanation, simulated: true }`.
+#### Node.js (reading `examples/judge/single-case.json`)
+```javascript
+import { readFileSync } from 'node:fs';
+
+const payload = JSON.parse(readFileSync('./examples/judge/single-case.json', 'utf8'));
+
+const res = await fetch(
+  'https://meeroapi-production.up.railway.app/api/v1/challenge/evaluate',
+  {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  },
+);
+
+if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+console.log(await res.json());
+```
+
+#### Python (`requests`)
+```python
+import json
+import requests
+
+with open("examples/judge/single-case.json", "r", encoding="utf-8") as f:
+    payload = json.load(f)
+
+res = requests.post(
+    "https://meeroapi-production.up.railway.app/api/v1/challenge/evaluate",
+    json=payload,
+    timeout=30,
+)
+res.raise_for_status()
+print(json.dumps(res.json(), indent=2))
+```
+
+### Response Format (`ChallengeEvaluateOutputSchema`)
+
+```json
+{
+  "case_id": "40000000-0000-4000-8000-000000000001",
+  "decision": "reject",
+  "reason_code": "REFUND_WINDOW_EXCEEDED",
+  "evidence_ids": [
+    "11111111-1111-4111-8111-111111110001",
+    "22222222-2222-4222-8222-222222220001"
+  ],
+  "missing_fields": [],
+  "explanation": "Request violates an active policy rule without a valid approved exception.",
+  "simulated": true
+}
+```
+
+- `decision` is strictly one of: `approve` | `reject` | `request_info` | `escalate`
+- `simulated` is always `true` (no real external side effects)
 
 ## 11. Supported Input Schemas
 

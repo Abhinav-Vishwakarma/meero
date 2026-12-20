@@ -91,21 +91,72 @@ Once finished (and as cases complete), the **Results** table displays for every 
 
 ## Part C — Direct Single-Case API (No Auth Required)
 
+### `curl`
 ```bash
 curl -X POST https://meeroapi-production.up.railway.app/api/v1/challenge/evaluate \
   -H "Content-Type: application/json" \
   -d @examples/judge/single-case.json
 ```
 
+### JavaScript (`fetch`)
+```javascript
+const res = await fetch(
+  'https://meeroapi-production.up.railway.app/api/v1/challenge/evaluate',
+  {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload), // see examples/judge/single-case.json
+  },
+);
+const result = await res.json();
+console.log(result);
+```
+
+### Node.js (`node:fs` + `fetch`)
+```javascript
+import { readFileSync } from 'node:fs';
+
+const payload = JSON.parse(readFileSync('./examples/judge/single-case.json', 'utf8'));
+const res = await fetch(
+  'https://meeroapi-production.up.railway.app/api/v1/challenge/evaluate',
+  {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  },
+);
+if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+console.log(await res.json());
+```
+
+### Python (`requests`)
+```python
+import json, requests
+
+with open("examples/judge/single-case.json", "r", encoding="utf-8") as f:
+    payload = json.load(f)
+
+res = requests.post(
+    "https://meeroapi-production.up.railway.app/api/v1/challenge/evaluate",
+    json=payload,
+    timeout=30,
+)
+res.raise_for_status()
+print(json.dumps(res.json(), indent=2))
+```
+
 Expected response shape (`ChallengeEvaluateOutputSchema`):
 ```json
 {
-  "case_id": "40000000-0000-4000-8000-000000000004",
+  "case_id": "40000000-0000-4000-8000-000000000001",
   "decision": "reject",
   "reason_code": "REFUND_WINDOW_EXCEEDED",
-  "evidence_ids": ["..."],
+  "evidence_ids": [
+    "11111111-1111-4111-8111-111111110001",
+    "22222222-2222-4222-8222-222222220001"
+  ],
   "missing_fields": [],
-  "explanation": "...",
+  "explanation": "Request violates an active policy rule without a valid approved exception.",
   "simulated": true
 }
 ```

@@ -3,6 +3,9 @@ import { classifyAssistantIntent } from './intent-router.js';
 
 describe('classifyAssistantIntent (9 intents)', () => {
   it.each([
+    ['Please process a full refund of INR 5,000 for transaction TXN-9001.', false, 'DECISION_REQUEST'],
+    ['Can I get my money back for TXN-9001?', false, 'DECISION_REQUEST'],
+    ['So am I eligible for refund?', true, 'DECISION_REQUEST'],
     ['Tell me about our company policies.', false, 'POLICY_QUERY'],
     ['What is our reimbursement limit?', false, 'POLICY_QUERY'],
     ['Explain the leave policy.', false, 'POLICY_QUERY'],

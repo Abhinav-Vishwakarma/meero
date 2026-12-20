@@ -480,3 +480,33 @@ Newest entry on top. Keep concise, factual, and grounded in actual executed chec
 - **Validation:** `npm.cmd run typecheck` PASSED (28/28 tasks); `npm.cmd run test` PASSED (28/28 tasks; API 17, web 6). `npm.cmd run lint` is blocked by existing unrelated `scripts/check-infra.mjs:31` (`URL is not defined`).
 - **Remaining:** Live Clerk browser verification and a dedicated bootstrap integration test are required before marking verified.
 - **Suggested Commit Message:** `fix(auth): provision Clerk users and repair workspace entry flow`
+
+---
+
+## Handoff 025 â€” Final Hackathon Sprint Core Repairs (`MEERO-030`)
+
+- **Date:** 2026-12-20
+- **Changed:** Applied the effective-date/current-version resolver to request resubmission as well as conversation decisions. Added Zod-validated, explicitly unverified attachment analysis for text/PDF/DOCX inputs (amount, currency, ISO date, transaction identifier, subject identity, claimed authorization), with a tenant-scoped authoritative-record lookup. Unsupported binary/image attachments are marked unsupported instead of being fabricated as analyzed.
+- **Verification:** `pnpm --filter @meero/api typecheck` passed; `pnpm --filter @meero/api test` passed (17/17); `pnpm --filter @meero/decision-engine test` passed (28/28, including 16 challenge scenarios); `pnpm --filter @meero/api... build` passed; `npm run build` completed successfully.
+- **Still manual:** Use a real Clerk account to verify first-login bootstrap, organization creation, profile/logout, and browser event display; deploy Railway and confirm its health endpoint. SSE events are genuine but the POST lifecycle is synchronous; no durable background job or cross-restart replay was added.
+- **Suggested Commit Message:** `fix(runtime): enforce current policies and safe attachment analysis`
+
+---
+
+## Handoff 026 â€” Live Decision Activity (`MEERO-030`)
+
+- **Date:** 2026-12-20
+- **Changed:** Decision-message requests register and return a run immediately (`202`), execute the existing deterministic workflow asynchronously, and publish safe terminal failure events. The assistant uses the authenticated SSE client to display only real ordered events, then reconciles persisted conversation state when a terminal event arrives. The decision card now says `Simulation · no payment sent` to clarify that approvals do not execute financial transfers.
+- **Verification:** API and web typechecks passed; UI build passed; API Vitest 20/20 and web Vitest 6/6 passed.
+- **Remaining:** Browser test with a real Clerk session is required to verify the SSE connection and cancellation against deployed API infrastructure.
+- **Suggested Commit Message:** `fix(chat): stream live decision activity before final result`
+
+---
+
+## Handoff 027 â€” SSE Disconnect and Workspace UI Follow-up
+
+- **Date:** 2026-12-20
+- **Root cause:** The SSE endpoint wrote to `reply.raw` without `reply.hijack()`, allowing Fastify to complete the response instead of retaining the stream subscription.
+- **Changed:** Hijacked the SSE response before writing event frames. The chat composer now auto-grows to a readable maximum height. Landing workspace actions route unauthenticated users through Clerk sign-in. The Advanced Controls shell includes the signed-in user identity and logout control.
+- **Verification:** API/web typechecks passed; API Vitest 20/20; web Vitest 6/6; web production build was invoked successfully. Browser verification remains required.
+- **Suggested Commit Message:** `fix(ui): retain SSE stream and improve workspace entry`

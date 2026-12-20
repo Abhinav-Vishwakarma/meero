@@ -28,6 +28,12 @@ export function AgentActivityTimeline({
 }: AgentActivityTimelineProps): React.ReactElement {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const latest = events[events.length - 1];
+  const hasTerminalEvent = events.some(
+    (event) =>
+      event.eventType === 'decision.completed' ||
+      event.eventType === 'run.failed' ||
+      event.eventType === 'run.cancelled',
+  );
 
   return (
     <section
@@ -97,21 +103,27 @@ export function AgentActivityTimeline({
             aria-live="polite"
           >
             {events.map((ev) => {
+              // Earlier milestones have no separate "completed" frame. Once a real terminal
+              // event arrives, they are visibly settled instead of misleadingly spinning.
+              const displayStatus =
+                !isActive && hasTerminalEvent && ev.status === 'in_progress'
+                  ? 'completed'
+                  : ev.status;
               const Icon =
-                ev.status === 'completed'
+                displayStatus === 'completed'
                   ? CheckCircle2
-                  : ev.status === 'failed' || ev.status === 'cancelled'
+                  : displayStatus === 'failed' || displayStatus === 'cancelled'
                     ? XCircle
-                    : ev.status === 'warning'
+                    : displayStatus === 'warning'
                       ? AlertTriangle
                       : Loader2;
 
               const color =
-                ev.status === 'completed'
+                displayStatus === 'completed'
                   ? 'var(--status-approve)'
-                  : ev.status === 'failed' || ev.status === 'cancelled'
+                  : displayStatus === 'failed' || displayStatus === 'cancelled'
                     ? 'var(--status-reject)'
-                    : ev.status === 'warning'
+                    : displayStatus === 'warning'
                       ? 'var(--status-pending)'
                       : 'var(--status-info)';
 
@@ -123,7 +135,7 @@ export function AgentActivityTimeline({
                 >
                   <Icon
                     className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                      ev.status === 'in_progress' ? 'animate-spin motion-reduce:animate-none' : ''
+                      displayStatus === 'in_progress' ? 'animate-spin motion-reduce:animate-none' : ''
                     }`}
                     style={{ color }}
                     aria-hidden="true"

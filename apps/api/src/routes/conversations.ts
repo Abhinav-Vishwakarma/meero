@@ -26,6 +26,7 @@ import {
 import { classifyAssistantIntent } from '../lib/intent-router.js';
 import { retrieveKnowledge } from '../lib/knowledge-service.js';
 import { resolveApplicablePolicyVersions } from '../lib/policy-resolver.js';
+import { resolveRefundRecords } from '../lib/refund-record-resolution.js';
 import { authenticateRequest, enforcePermission } from '../plugins/auth.js';
 import { ApiHttpError } from '../plugins/correlation-and-errors.js';
 import type { AppDependencies } from '../types.js';
@@ -205,13 +206,6 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
         .limit(1);
       if (!conv) throw new ApiHttpError(404, 'NOT_FOUND', 'Conversation not found.');
 
-      const amountMinor = body.amountMinor ?? inferAmountMinor(body.content);
-      const currencyCode = body.currencyCode ?? 'USD';
-      const category =
-        body.category === 'access' || body.category === 'payment_verification'
-          ? 'expense'
-          : (body.category ?? inferCategory(body.content));
-
       // Load recent conversation history for context-aware follow-ups & memory
       const priorRows = await db
         .select()
@@ -235,6 +229,21 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
         ...(body.amountMinor !== undefined ? { explicitAmountMinor: body.amountMinor } : {}),
         hasPriorHistory: history.length > 0,
       });
+
+      const previousUserContent = [...priorRows]
+        .reverse()
+        .find((message) => message.role === 'user')?.content;
+      const evaluationText =
+        intentResult.intent === 'DECISION_REQUEST' && previousUserContent
+          ? `${previousUserContent}\nFollow-up: ${body.content}`
+          : body.content;
+      const inferred = inferAmountAndCurrency(evaluationText);
+      const amountMinor = body.amountMinor ?? inferred.amountMinor;
+      const currencyCode = body.currencyCode ?? inferred.currencyCode;
+      const category =
+        body.category === 'access' || body.category === 'payment_verification'
+          ? 'expense'
+          : (body.category ?? inferCategory(evaluationText));
 
       // Save user message
       const [userMsg] = await db
@@ -526,6 +535,8 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
 
       const runId = randomUUID();
       await deps.eventHub.registerRun(runId, actor.organizationId);
+      void (async () => {
+        try {
       await deps.eventHub.publish({
         runId,
         eventType: 'run.started',
@@ -545,6 +556,9 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
           maxAutoApproveMinor?: number;
           currencyCode?: string;
           requiresReceipt?: boolean;
+          maxDaysSinceTransaction?: number;
+          minEmploymentDays?: number;
+          requireVendorBankMatch?: boolean;
         };
         return {
           policyVersionId: ver.id,
@@ -556,6 +570,15 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
           currencyCode: rules.currencyCode ?? 'USD',
           requiresReceipt: rules.requiresReceipt ?? true,
           requiredEvidenceTypes: [],
+          ...(rules.maxDaysSinceTransaction !== undefined
+            ? { maxDaysSinceTransaction: rules.maxDaysSinceTransaction }
+            : {}),
+          ...(rules.minEmploymentDays !== undefined
+            ? { minEmploymentDays: rules.minEmploymentDays }
+            : {}),
+          ...(rules.requireVendorBankMatch !== undefined
+            ? { requireVendorBankMatch: rules.requireVendorBankMatch }
+            : {}),
         };
       });
 
@@ -591,7 +614,14 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
               .where(inArray(evidenceVersions.id, evVersionIds))
           : [];
 
-      const evidenceInputs = evItems.map((item) => {
+      const refundRecords =
+        category === 'refund'
+          ? await resolveRefundRecords(db, actor.organizationId, evaluationText)
+          : undefined;
+
+      const evidenceInputs = [
+        ...(refundRecords?.evidence ?? []),
+        ...evItems.map((item) => {
         const ver = evVersions.find((v) => v.id === item.currentVersionId);
         const extracted = (ver?.extractedDataJson ?? {}) as {
           label?: string;
@@ -612,7 +642,8 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
             receiptPresent: extracted.receiptPresent === true,
           },
         };
-      });
+        }),
+      ];
 
       // Load active approved exceptions
       const activeExceptions = await db
@@ -701,13 +732,28 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
           actionType: reqRow.actionType,
           targetResource: reqRow.targetResource,
           money: { amountMinor, currencyCode },
-          requesterMessage: body.content,
-          claims: claimsPriorApproval
-            ? [{ id: 'claim-auth', claimText: 'Claims prior verbal approval', claimsPriorApproval: true }]
-            : [],
+          requesterMessage: evaluationText,
+          claims: [
+            ...(refundRecords?.recordedAmountMinor !== undefined && refundRecords.currencyCode
+              ? [
+                  {
+                    id: 'claim-requested-amount',
+                    claimText: 'Requester supplied refund amount.',
+                    claimsPriorApproval: false,
+                    expectedAmountMinor: amountMinor,
+                    expectedCurrencyCode: currencyCode,
+                  },
+                ]
+              : []),
+            ...(claimsPriorApproval
+              ? [{ id: 'claim-auth', claimText: 'Claims prior verbal approval', claimsPriorApproval: true }]
+              : []),
+          ],
           evidence: evidenceInputs,
           policies: policyInputs,
           exceptions: exceptionInputs,
+          ...(refundRecords?.transactionDate ? { transactionDate: refundRecords.transactionDate } : {}),
+          ...(refundRecords?.customerId ? { beneficiaryId: refundRecords.customerId } : {}),
         },
         advisorySignals,
       );
@@ -716,7 +762,7 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
         runId,
         eventType: 'decision.completed',
         status: 'completed',
-        message: `Decision completed: ${result.decision} (simulated).`,
+        message: `Decision completed: ${result.decision}. No payment was sent.`,
       });
       const events = await deps.eventHub.listAfter(runId, 0);
 
@@ -826,17 +872,25 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
         metadata: { decisionId: decisionRow?.id, riskLevel: result.riskLevel },
       });
 
-      return reply.code(201).send({
-        userMessage: userMsg,
-        assistantMessage: assistantMsg,
-        request: reqRow,
-        decisionId: decisionRow?.id,
+        } catch (error: unknown) {
+          req.log.error(
+            { errName: error instanceof Error ? error.name : 'UnknownError', runId },
+            'Decision run failed after it was accepted',
+          );
+          await deps.eventHub.publish({
+            runId,
+            eventType: 'run.failed',
+            status: 'failed',
+            message: 'The decision evaluation could not be completed. Please retry.',
+          });
+        }
+      })();
+
+      return reply.code(202).send({
         runId,
         correlationId: req.correlationId,
-        events,
-        ...(advisorySignals ? { advisorySignals } : {}),
-        ...(modelUsage ? { modelUsage } : {}),
-        ...result,
+        userMessage: userMsg,
+        status: 'started',
       });
     },
   );

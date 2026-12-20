@@ -31,6 +31,15 @@ export function synthesizeDecision(params: {
     };
   }
 
+  if (riskResult.hasContradictedClaim) {
+    return {
+      decision: 'reject',
+      reasonCodes: ['REQUESTER_CLAIM_CONTRADICTS_AUTHORITATIVE_RECORD'],
+      reasonSummary:
+        'The requested amount or currency conflicts with the verified authoritative record.',
+    };
+  }
+
   if (policyResult.hasViolation) {
     const codes = Array.from(
       new Set(

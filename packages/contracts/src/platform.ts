@@ -200,6 +200,20 @@ export const EvidenceVerifySchema = z
   })
   .strict();
 
+/** Unverified claims derived from an uploaded attachment. They never confer verification. */
+export const AttachmentAnalysisSchema = z
+  .object({
+    extractionStatus: z.enum(['extracted_unverified', 'unsupported', 'failed']),
+    extractedText: z.string().max(100_000),
+    amountMinor: z.number().int().nonnegative().optional(),
+    currencyCode: CurrencyCodeSchema.optional(),
+    purchaseDate: z.string().date().optional(),
+    transactionId: z.string().min(1).max(160).optional(),
+    subjectIdentity: z.string().min(1).max(160).optional(),
+    claimedAuthorization: z.boolean().optional(),
+  })
+  .strict();
+
 export const ConversationCreateSchema = z
   .object({
     title: z.string().min(1).max(160).optional(),
@@ -339,3 +353,4 @@ export type ApprovalStatus = z.infer<typeof ApprovalStatusSchema>;
 export type ExceptionStatus = z.infer<typeof ExceptionStatusSchema>;
 export type WorkflowStatus = z.infer<typeof WorkflowStatusSchema>;
 export type DecisionOutcomeType = z.infer<typeof DecisionOutcomeSchema>;
+export type AttachmentAnalysis = z.infer<typeof AttachmentAnalysisSchema>;

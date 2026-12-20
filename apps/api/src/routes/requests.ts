@@ -10,11 +10,10 @@ import {
   evidenceItems,
   evidenceVersions,
   inArray,
-  policies,
-  policyVersions,
 } from '@meero/database';
 import type { MeeroFastifyApp } from '../app.js';
 import { isUuid, mapEvidenceSourceType, recordAuditEvent, requireDatabase } from '../lib/audit.js';
+import { resolveApplicablePolicyVersions } from '../lib/policy-resolver.js';
 import { authenticateRequest, enforcePermission } from '../plugins/auth.js';
 import { ApiHttpError } from '../plugins/correlation-and-errors.js';
 import type { AppDependencies } from '../types.js';
@@ -136,17 +135,11 @@ export function registerRequestRoutes(app: MeeroFastifyApp, deps: AppDependencie
       const amountMinor = body.amountMinor ?? existing.amountMinor;
       const currencyCode = body.currencyCode ?? existing.currencyCode;
 
-      const activePolicies = await db
-        .select()
-        .from(policies)
-        .where(
-          and(eq(policies.organizationId, actor.organizationId), eq(policies.status, 'active')),
-        );
-      const pvIds = activePolicies.map((p) => p.activeVersionId).filter((v): v is string => Boolean(v));
-      const pVersions =
-        pvIds.length > 0
-          ? await db.select().from(policyVersions).where(inArray(policyVersions.id, pvIds))
-          : [];
+      const applicablePolicies = await resolveApplicablePolicyVersions(
+        db,
+        actor.organizationId,
+        actor.departmentId,
+      );
 
       const evItems =
         evidenceIds.length > 0
@@ -182,22 +175,26 @@ export function registerRequestRoutes(app: MeeroFastifyApp, deps: AppDependencie
             sourceType: mapEvidenceSourceType(item.sourceType),
             scanStatus: ver?.scanStatus === 'verified' ? 'verified' : 'pending',
             label: ver?.originalFilename ?? 'Evidence',
-            facts: { amountMinor, currencyCode, receiptPresent: true },
+            facts: {
+              amountMinor,
+              currencyCode,
+              receiptPresent: (ver?.extractedDataJson as { receiptPresent?: unknown } | null)
+                ?.receiptPresent === true,
+            },
           };
         }),
-        policies: activePolicies.map((pol) => {
-          const ver = pVersions.find((v) => v.id === pol.activeVersionId);
-          const rules = (ver?.rulesJson ?? {}) as {
+        policies: applicablePolicies.map(({ policy, version }) => {
+          const rules = (version.rulesJson ?? {}) as {
             maxAutoApproveMinor?: number;
             currencyCode?: string;
             requiresReceipt?: boolean;
           };
           return {
-            policyVersionId: ver?.id ?? pol.id,
-            policyCode: pol.code,
-            category: pol.category,
+            policyVersionId: version.id,
+            policyCode: policy.code,
+            category: policy.category,
             status: 'active',
-            effectiveFrom: ver?.effectiveFrom.toISOString() ?? '2026-01-01T00:00:00.000Z',
+            effectiveFrom: version.effectiveFrom.toISOString(),
             maxAmountMinor: rules.maxAutoApproveMinor ?? 50_000,
             currencyCode: rules.currencyCode ?? 'USD',
             requiresReceipt: rules.requiresReceipt ?? true,

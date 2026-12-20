@@ -131,6 +131,7 @@ export {
   PolicyDraftGenerateSchema,
   EvidenceManualCreateSchema,
   EvidenceVerifySchema,
+  AttachmentAnalysisSchema,
   ConversationCreateSchema,
   ConversationMessageCreateSchema,
   RequestCreateSchema,
@@ -152,6 +153,7 @@ export {
   type ExceptionStatus,
   type WorkflowStatus,
   type DecisionOutcomeType,
+  type AttachmentAnalysis,
 } from './platform.js';
 
 export {

@@ -1,10 +1,14 @@
 import { randomUUID } from 'node:crypto';
-import { EvidenceManualCreateSchema, EvidenceVerifySchema } from '@meero/contracts';
-import { and, desc, eq, evidenceItems, evidenceVersions } from '@meero/database';
+import {
+  EvidenceManualCreateSchema,
+  EvidenceVerifySchema,
+  type AttachmentAnalysis,
+} from '@meero/contracts';
+import { and, companyRecords, desc, eq, evidenceItems, evidenceVersions } from '@meero/database';
 import { buildTenantObjectKey, sanitizeFilename, validateFileBuffer } from '@meero/storage';
 import type { MeeroFastifyApp } from '../app.js';
 import { isUuid, recordAuditEvent, requireDatabase } from '../lib/audit.js';
-import { extractDocumentText } from '../lib/document-parser.js';
+import { analyzeAttachment } from '../lib/attachment-analysis.js';
 import { authenticateRequest, enforcePermission } from '../plugins/auth.js';
 import { ApiHttpError } from '../plugins/correlation-and-errors.js';
 import type { AppDependencies } from '../types.js';
@@ -56,13 +60,26 @@ export function registerEvidenceRoutes(app: MeeroFastifyApp, deps: AppDependenci
       const amountRaw = fields.amountMinor?.value;
       const amountMinor =
         amountRaw && /^\d+$/.test(amountRaw) ? Number.parseInt(amountRaw, 10) : undefined;
-      let extractedText = '';
+      let analysis: AttachmentAnalysis = { extractionStatus: 'failed', extractedText: '' };
       let extractionError: string | undefined;
       try {
-        extractedText = await extractDocumentText(buffer, validation.verifiedMimeType, safeName);
+        analysis = await analyzeAttachment(buffer, validation.verifiedMimeType, safeName);
       } catch (error: unknown) {
         extractionError = error instanceof Error ? error.message : 'Attachment extraction failed.';
       }
+
+      const [matchedRecord] = analysis.transactionId
+        ? await db
+            .select({ id: companyRecords.id, verificationStatus: companyRecords.verificationStatus })
+            .from(companyRecords)
+            .where(
+              and(
+                eq(companyRecords.organizationId, actor.organizationId),
+                eq(companyRecords.externalId, analysis.transactionId),
+              ),
+            )
+            .limit(1)
+        : [];
 
       const [item] = await db
         .insert(evidenceItems)
@@ -100,9 +117,17 @@ export function registerEvidenceRoutes(app: MeeroFastifyApp, deps: AppDependenci
           extractedDataJson: {
             label,
             storageDriver,
-            extractedText: extractedText.slice(0, 100_000),
-            extractionStatus: extractionError ? 'failed' : 'extracted_unverified',
+            ...analysis,
+            extractionStatus: extractionError ? 'failed' : analysis.extractionStatus,
             ...(extractionError ? { extractionError } : {}),
+            ...(matchedRecord
+              ? {
+                  authoritativeRecord: {
+                    id: matchedRecord.id,
+                    verificationStatus: matchedRecord.verificationStatus,
+                  },
+                }
+              : {}),
             ...(amountMinor !== undefined ? { amountMinor, currencyCode: 'USD' } : {}),
           },
           uploadedBy: actor.principalId,

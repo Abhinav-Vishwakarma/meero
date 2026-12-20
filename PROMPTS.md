@@ -402,3 +402,58 @@ This file is a genuine, chronological record of AI-assisted development for **Me
 - **Remaining:** Durable vector outbox processing, multimodal attachment analysis/record comparison, asynchronous SSE run lifecycle, and authenticated isolated runtime tests remain `IN_PROGRESS`.
 
 - **Railway repair:** Added root `railway.json`, because Railway ignores `apps/api/railway.json` for a repository-root deployment. The root config runs `pnpm install --frozen-lockfile && pnpm --filter @meero/api... build` and starts `node apps/api/dist/server.js`; the filtered build passed locally.
+
+---
+
+## Entry 025 â€” Final Hackathon Sprint Core Repairs (`MEERO-030`)
+
+- **Date:** 2026-12-20
+- **Implemented:** Current-policy resolution now covers request resubmission as well as chat decisions. Upload analysis is Zod-validated and explicitly unverified; text/PDF/DOCX fields are extracted while unsupported binary/image inputs are marked unsupported. A transaction identifier may be matched only against the tenant's company records and never verifies an upload automatically.
+- **Verification:** API typecheck passed; API tests 17/17; decision-engine challenge suite 28/28; filtered API build passed; workspace production build completed successfully.
+- **Deferred by agreed scope:** durable queue/retries, multimodal image extraction, asynchronous SSE job lifecycle, token streaming, durable event history, and live Clerk/Railway browser acceptance tests.
+
+---
+
+## Entry 026 â€” P0 Natural-Language Refund Workflow Repair
+
+- **Date:** 2026-12-20
+- **Observed failure:** A normal request to process a refund for `TXN-9001` was routed to general conversation and produced a refusal instead of a simulated decision.
+- **Root cause and repair:** The intent regex was too narrow. Natural-language refund actions and contextual eligibility follow-ups now route to the deterministic path. That path resolves exact verified tenant-scoped customer and transaction records from PostgreSQL, supplies ledger evidence and authoritative purchase date, and marks the requester amount as a claim. Contradicted amounts deterministically reject.
+- **Verification:** API Vitest 20/20, API typecheck passed, decision-engine Vitest 29/29, workspace production build completed. Authenticated browser fixture verification has not been run.
+
+---
+
+## Entry 027 â€” Live Decision Activity and Simulation Label
+
+- **Date:** 2026-12-20
+- **Request:** Show decision stages in sequence after Enter rather than displaying all activity only with the result; explain the simulation marker.
+- **Implemented:** The conversation endpoint returns `202` and a registered run ID before evaluation. The assistant opens its authenticated SSE stream for that run, renders only real server-published milestones, and refetches the final persisted message on completion. The decision label now explicitly says `Simulation · no payment sent`.
+- **Verified:** API/web typecheck passed; UI build passed; API tests 20/20 and web tests 6/6 passed. Live Clerk-browser SSE verification remains pending.
+
+---
+
+## Entry 028 â€” SSE Disconnect and Workspace Usability Follow-up
+
+- **Date:** 2026-12-20
+- **Observed:** The activity client reported a disconnect; the chat composer was too small for multi-line requests; landing workspace controls bypassed explicit sign-in; Advanced Controls did not show user/sign-out details.
+- **Implemented:** Fastify now hijacks the SSE response so the subscription stays open. The composer auto-resizes. Landing workspace entry routes through Clerk sign-in. Advanced Controls has a signed-in user/logout footer.
+- **Verification:** API/web typecheck passed, API Vitest 20/20, web Vitest 6/6. Live browser SSE validation is pending after service restart.
+
+---
+
+## Entry 029 â€” SSE CORS Header Repair
+
+- **Date:** 2026-12-20
+- **Observed:** Browser blocked `GET /api/v1/runs/:runId/events` with a CORS error.
+- **Root cause:** The endpoint correctly passed CORS preflight, but `reply.hijack()` bypassed Fastify's normal hook that writes CORS headers on the actual SSE response.
+- **Implemented:** The stream response now copies `Access-Control-Allow-Origin` and credentials headers only when the browser origin is in the configured allowlist.
+- **Verification:** Local `OPTIONS` preflight from `http://localhost:3000` returned `204` with expected headers; API typecheck and 20/20 API tests passed. Browser stream verification is pending API restart.
+
+---
+
+## Entry 030 â€” Settled Decision Timeline State
+
+- **Date:** 2026-12-20
+- **Observed:** Completed decision timelines continued to show rotating indicators for earlier event rows.
+- **Implemented:** The renderer now derives a settled display state for earlier in-progress milestones once a real terminal event is present. It does not add or fabricate completion events.
+- **Verification:** Web typecheck and web Vitest 6/6 passed.

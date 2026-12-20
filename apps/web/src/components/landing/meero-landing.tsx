@@ -33,19 +33,18 @@ export function MeeroLanding(): React.ReactElement {
 
   const handleHeroSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const q = heroInput.trim();
-    router.push(q ? `/assistant?prompt=${encodeURIComponent(q)}` : '/assistant');
+    router.push('/sign-in');
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#030712] text-white">
       {/* 1. Full-viewport electric-blue atmospheric hero with animated Canvas 2D star field */}
-      <section className="relative min-h-[100svh] flex flex-col justify-between overflow-hidden meero-landing-hero-bg pb-20">
+      <section className="relative min-h-[100svh] flex flex-col justify-center overflow-hidden meero-landing-hero-bg px-6 pb-16 pt-24">
         <StarField />
         <div className="pointer-events-none absolute inset-0 meero-landing-stars opacity-35" aria-hidden="true" />
 
         {/* Minimal floating top navigation */}
-        <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+        <header className="absolute inset-x-0 top-0 z-10 mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
           <Link href="/" className="meero-focus-ring rounded-md">
             <MeeroLogo size={26} />
           </Link>
@@ -65,7 +64,7 @@ export function MeeroLanding(): React.ReactElement {
               Sign In
             </Link>
             <Link
-              href="/assistant"
+              href="/sign-in"
               className="rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#061024] shadow-sm transition-transform hover:scale-[1.02]"
             >
               Get Started
@@ -74,7 +73,7 @@ export function MeeroLanding(): React.ReactElement {
         </header>
 
         {/* Centered hero content */}
-        <div className="relative z-10 mx-auto max-w-4xl px-6 pt-16 pb-10 text-center sm:pt-24">
+        <div className="relative z-10 mx-auto w-full max-w-4xl text-center">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -154,7 +153,7 @@ export function MeeroLanding(): React.ReactElement {
             {SAMPLE_PROMPTS.map((sample) => (
               <Link
                 key={sample}
-                href={`/assistant?prompt=${encodeURIComponent(sample)}`}
+                href="/sign-in"
                 className="rounded-full border border-[#0B1220]/10 bg-white/75 px-3 py-1 text-[11px] font-medium text-[#0F172A] backdrop-blur-sm transition-colors hover:bg-white"
               >
                 {sample}
@@ -358,7 +357,7 @@ export function MeeroLanding(): React.ReactElement {
           </h2>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link
-              href="/assistant"
+              href="/sign-in"
               className="rounded-full bg-white px-6 py-2.5 text-xs font-semibold text-[#061024] transition-transform hover:scale-[1.02]"
             >
               Open Workspace
@@ -380,7 +379,7 @@ export function MeeroLanding(): React.ReactElement {
             <span>Verify before you act.</span>
           </div>
           <div className="flex flex-wrap items-center gap-5">
-            <Link href="/assistant" className="hover:text-white">Workspace</Link>
+            <Link href="/sign-in" className="hover:text-white">Workspace</Link>
             <Link href="/docs" className="hover:text-white">Documentation</Link>
             <Link href="/privacy" className="hover:text-white">Privacy</Link>
             <Link href="/terms" className="hover:text-white">Terms</Link>

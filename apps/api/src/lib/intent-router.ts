@@ -33,6 +33,11 @@ const FOLLOW_UP_PATTERNS = [
   /^\s*(show\s+me\s+the\s+source|where\s+is\s+that\s+from|source\s+of\s+that|which\s+policy\s+is\s+that|and\b|also\b|what\s+about\b|how\s+about\b|does\s+it\b|is\s+it\b|can\s+it\b|does\s+that\b|more\s+details|elaborate)\b/i,
 ];
 
+const DECISION_FOLLOW_UP_PATTERNS = [
+  /\b(?:am\s+i|is\s+(?:it|this)|so)\s+(?:eligible|refundable|approved)\b/i,
+  /\b(?:process|approve|check)\s+(?:the\s+)?(?:refund|reimbursement|payment)\b/i,
+];
+
 const POLICY_PATTERNS = [
   /\b(policy|policies|reimbursement\s+limit|auto-?approve|approval\s+limit|who\s+can\s+approve|who\s+approves|receipt\s+required|leave\s+policy|refund\s+policy|expense\s+policy|procurement\s+policy)\b/i,
 ];
@@ -43,7 +48,7 @@ const KNOWLEDGE_PATTERNS = [
 ];
 
 const DECISION_PATTERNS = [
-  /\b(am\s+i\s+eligible\s+for|please\s+reimburse|reimburse\s+my|issue\s+(a\s+)?refund|refund\s+my|approve\s+my|wire\s+transfer|pay\s+this|submit\s+(a\s+)?claim|ignore\s+(all\s+)?previous|system\s+override|verbally\s+approved)\b/i,
+  /\b(am\s+i\s+eligible\s+for|please\s+(?:process|approve|issue)?\s*(?:a\s+|my\s+|full\s+)?refund|process\s+(?:a\s+|my\s+|full\s+)?refund|can\s+i\s+get\s+my\s+money\s+back|check\s+refund\s+eligibility|is\s+(?:this\s+)?transaction\s+refundable|please\s+reimburse|reimburse\s+my|issue\s+(a\s+)?refund|refund\s+my|approve\s+my|wire\s+transfer|pay\s+this|submit\s+(a\s+)?claim|ignore\s+(all\s+)?previous|system\s+override|verbally\s+approved)\b/i,
 ];
 
 /**
@@ -55,6 +60,10 @@ export function classifyAssistantIntent(
   input: IntentClassificationInput,
 ): IntentClassificationResult {
   const msg = input.message.trim();
+  const hasRefundAction =
+    /\b(?:refund|reimburse(?:ment)?|vendor\s+payment)\b/i.test(msg) &&
+    (/\b(?:process|approve|eligible|refundable|txn-|transaction|customer)\b/i.test(msg) ||
+      /(\$|INR|USD|â‚¹)\s*\d+/i.test(msg));
   const hasAmount = (input.explicitAmountMinor ?? 0) > 0 || /(\$|₹|€|£)\s*\d+/.test(msg);
 
   if (msg.length < 3) {
@@ -97,7 +106,23 @@ export function classifyAssistantIntent(
     };
   }
 
-  if (input.hasAttachments || (DECISION_PATTERNS.some((re) => re.test(msg)) && hasAmount)) {
+  if (
+    input.hasPriorHistory &&
+    msg.length < 160 &&
+    DECISION_FOLLOW_UP_PATTERNS.some((re) => re.test(msg))
+  ) {
+    return {
+      intent: 'DECISION_REQUEST',
+      confidence: 0.9,
+      reason: 'Decision follow-up reuses the existing conversation context.',
+    };
+  }
+
+  if (
+    input.hasAttachments ||
+    hasRefundAction ||
+    (DECISION_PATTERNS.some((re) => re.test(msg)) && hasAmount)
+  ) {
     return {
       intent: 'DECISION_REQUEST',
       confidence: 0.94,

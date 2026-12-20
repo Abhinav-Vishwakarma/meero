@@ -32,11 +32,23 @@ export function registerRunRoutes(app: MeeroFastifyApp, deps: AppDependencies): 
           ? Number.parseInt(rawLastEventId, 10)
           : 0;
 
+      // Fastify must not auto-complete this reply while the SSE subscription is active.
+      reply.hijack();
+      const origin = req.headers.origin;
+      const allowedCorsHeaders =
+        origin && deps.corsAllowedOrigins.includes(origin)
+          ? {
+              'Access-Control-Allow-Origin': origin,
+              'Access-Control-Allow-Credentials': 'true',
+              Vary: 'Origin',
+            }
+          : {};
       reply.raw.writeHead(200, {
         'Content-Type': 'text/event-stream; charset=utf-8',
         'Cache-Control': 'no-cache, no-transform',
         Connection: 'keep-alive',
         'X-Request-Id': req.correlationId,
+        ...allowedCorsHeaders,
       });
 
       const missed = await deps.eventHub.listAfter(runId, parsedLastSeq);

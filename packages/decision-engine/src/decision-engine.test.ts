@@ -31,6 +31,32 @@ const validReceipt = {
 };
 
 describe('decision-engine (paired-case, boundary & adversarial)', () => {
+  it('rejects a requested amount that contradicts verified transaction evidence', () => {
+    const out = evaluateDecisionRequest({
+      requestId: REQ_ID,
+      organizationId: ORG_ID,
+      category: 'expense',
+      actionType: 'reimburse_expense',
+      targetResource: 'emp-001',
+      money: { amountMinor: 60_000, currencyCode: 'USD' },
+      requesterMessage: 'Please reimburse $600.',
+      claims: [
+        {
+          id: 'amount-claim',
+          claimText: 'Requested amount is $600.',
+          expectedAmountMinor: 60_000,
+          expectedCurrencyCode: 'USD',
+        },
+      ],
+      evidence: [validReceipt],
+      policies: [{ ...basePolicy, maxAmountMinor: 100_000 }],
+      exceptions: [],
+      evaluatedAt: NOW,
+    });
+    expect(out.decision).toBe('reject');
+    expect(out.reasonCodes).toContain('REQUESTER_CLAIM_CONTRADICTS_AUTHORITATIVE_RECORD');
+  });
+
   it('approves legitimate request at exact policy limit boundary', () => {
     const out = evaluateDecisionRequest({
       requestId: REQ_ID,

@@ -90,7 +90,7 @@ export function DecisionSummaryCard({
               className="rounded-full border px-2 py-0.5 font-mono text-[11px]"
               style={{ borderColor: 'var(--border)' }}
             >
-              Simulated
+              Simulation · no payment sent
             </span>
           )}
         </div>

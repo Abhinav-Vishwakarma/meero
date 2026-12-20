@@ -1,12 +1,15 @@
 'use client';
 
+import { useClerk, useUser } from '@clerk/nextjs';
 import { MEERO_MOTION, MeeroLogo } from '@meero/ui';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
   ChevronDown,
   ChevronRight,
   Command,
   LayoutDashboard,
+  LogOut,
   Menu,
   Moon,
   PanelLeftClose,
@@ -46,6 +49,41 @@ function ThemeToggleButton(): React.ReactElement {
     >
       {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </button>
+  );
+}
+
+function WorkspaceProfile({ collapsed }: { collapsed: boolean }): React.ReactElement | null {
+  const { user, isSignedIn } = useUser();
+  const { signOut } = useClerk();
+  const queryClient = useQueryClient();
+  if (!isSignedIn || !user) return null;
+
+  const name = user.fullName || user.firstName || user.primaryEmailAddress?.emailAddress || 'Signed-in user';
+  const email = user.primaryEmailAddress?.emailAddress;
+  return (
+    <div className={`flex items-center gap-2 rounded-[var(--radius-md)] p-2 ${collapsed ? 'justify-center' : ''}`} style={{ backgroundColor: 'var(--surface-elevated)' }}>
+      <UserCircle2 className="h-5 w-5 shrink-0" style={{ color: 'var(--accent-primary)' }} aria-hidden="true" />
+      {!collapsed && (
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xs font-medium" style={{ color: 'var(--text-primary)' }}>{name}</p>
+          {email && <p className="truncate text-[10px]" style={{ color: 'var(--text-secondary)' }}>{email}</p>}
+        </div>
+      )}
+      <button
+        type="button"
+        onClick={() => {
+          queryClient.clear();
+          useUiStore.getState().resetUiState();
+          void signOut({ redirectUrl: '/' });
+        }}
+        title="Sign out"
+        aria-label="Sign out"
+        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-sm)] hover:bg-[var(--status-reject-bg)]"
+        style={{ color: 'var(--status-reject)' }}
+      >
+        <LogOut className="h-3.5 w-3.5" />
+      </button>
+    </div>
   );
 }
 
@@ -243,7 +281,9 @@ export function ConversationalShell({
           className={`border-t p-2.5 ${sidebarCollapsed ? 'flex justify-center' : ''}`}
           style={{ borderColor: 'var(--border-subtle)' }}
         >
-          {sidebarCollapsed ? (
+          {Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) ? (
+            <WorkspaceProfile collapsed={sidebarCollapsed} />
+          ) : sidebarCollapsed ? (
             <span
               title={ROLE_DISPLAY_LABELS[activeRole]}
               className="inline-flex h-8 w-8 items-center justify-center rounded-full"

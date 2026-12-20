@@ -38,9 +38,10 @@ import { DecisionWorkflowCard, type WorkflowKind } from '@/components/chat/decis
 import { MarkdownMessage } from '@/components/chat/markdown-message';
 import { PolicyChatCard } from '@/components/chat/policy-chat-card';
 import { type SpeechLanguage, useSpeechRecognition } from '@/hooks/use-speech-recognition';
-import { apiFetch, apiUpload } from '@/lib/api-client';
+import { API_BASE_URL, apiFetch, apiUpload, getApiAuthToken } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
 import { filterSlashCommands, SLASH_COMMANDS, type SlashCommandDef } from '@/lib/slash-commands';
+import { mergeExecutionEvents, streamRunEvents } from '@/lib/sse-client';
 
 interface ConversationRow {
   id: string;
@@ -161,6 +162,7 @@ export function ChatFirstAssistant({
   const router = useRouter();
   const searchParams = useSearchParams();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -176,6 +178,18 @@ export function ChatFirstAssistant({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
+  const [liveRun, setLiveRun] = useState<{ runId: string; events: ExecutionEvent[] } | null>(null);
+
+  const resizeComposer = useCallback(() => {
+    const composer = composerRef.current;
+    if (!composer) return;
+    composer.style.height = 'auto';
+    composer.style.height = `${Math.min(composer.scrollHeight, 220)}px`;
+  }, []);
+
+  useEffect(() => {
+    resizeComposer();
+  }, [draft, resizeComposer]);
 
   // Sync deep links (?prompt=... & ?conversationId=...)
   useEffect(() => {
@@ -228,7 +242,7 @@ export function ChatFirstAssistant({
       }
       const controller = new AbortController();
       abortRef.current = controller;
-      const res = await apiFetch<{ message?: MessageRow }>(`/api/v1/conversations/${convId}/messages`, {
+      const res = await apiFetch<{ runId?: string; status?: string }>(`/api/v1/conversations/${convId}/messages`, {
         method: 'POST',
         body: {
           content: text,
@@ -253,12 +267,53 @@ export function ChatFirstAssistant({
         },
       ]);
     },
-    onSuccess: ({ convId, tempId }) => {
+    onSuccess: ({ convId, tempId, res }) => {
       setUploadedEvidence([]);
-      abortRef.current = null;
       setOptimisticMsgs((prev) => prev.filter((m) => m.id !== tempId));
       void qc.invalidateQueries({ queryKey: ['conversations', 'detail', convId] });
       void qc.invalidateQueries({ queryKey: queryKeys.conversations.all() });
+
+      if (!res.runId) {
+        abortRef.current = null;
+        return;
+      }
+
+      const controller = new AbortController();
+      abortRef.current = controller;
+      setLiveRun({ runId: res.runId, events: [] });
+      void (async () => {
+        const token = await getApiAuthToken();
+        if (!token) {
+          setSubmitError('Your session expired before the activity stream could connect.');
+          setLiveRun(null);
+          return;
+        }
+        await streamRunEvents({
+          apiBaseUrl: API_BASE_URL,
+          runId: res.runId as string,
+          token,
+          signal: controller.signal,
+          onEvent: (event) => {
+            setLiveRun((current) =>
+              current && current.runId === res.runId
+                ? { ...current, events: mergeExecutionEvents(current.events, event) }
+                : current,
+            );
+            if (
+              event.eventType === 'decision.completed' ||
+              event.eventType === 'run.failed' ||
+              event.eventType === 'run.cancelled'
+            ) {
+              controller.abort();
+            }
+          },
+          onError: () => setSubmitError('Live activity disconnected. The final decision will still appear when ready.'),
+        });
+        abortRef.current = null;
+        setLiveRun(null);
+        await qc.invalidateQueries({ queryKey: ['conversations', 'detail', convId] });
+        await qc.invalidateQueries({ queryKey: queryKeys.conversations.all() });
+      })();
     },
     onError: (e: unknown, { tempId }) => {
       abortRef.current = null;
@@ -272,7 +327,7 @@ export function ChatFirstAssistant({
 
   // Live elapsed timer during active AI request
   useEffect(() => {
-    if (!sendMutation.isPending) {
+    if (!sendMutation.isPending && !liveRun) {
       setElapsedSec(0);
       return undefined;
     }
@@ -281,7 +336,7 @@ export function ChatFirstAssistant({
       setElapsedSec(Math.floor((Date.now() - start) / 1000));
     }, 500);
     return () => window.clearInterval(timer);
-  }, [sendMutation.isPending]);
+  }, [liveRun, sendMutation.isPending]);
 
   const renameConvMutation = useMutation({
     mutationFn: ({ id, title }: { id: string; title: string }) =>
@@ -359,7 +414,7 @@ export function ChatFirstAssistant({
 
   const submitText = (text: string) => {
     const trimmed = text.trim();
-    if (!trimmed || sendMutation.isPending) return;
+    if (!trimmed || sendMutation.isPending || liveRun) return;
     if (trimmed.startsWith('/')) {
       const match = filterSlashCommands(trimmed)[0];
       if (match && trimmed.split(/\s+/)[0] === match.command) {
@@ -562,8 +617,24 @@ export function ChatFirstAssistant({
             );
           })}
 
-          {/* Live Thinking / Processing indicator while waiting for backend */}
-          {sendMutation.isPending && (
+          {liveRun && (
+            <div className="w-full max-w-2xl">
+              <AgentActivityTimeline
+                events={liveRun.events}
+                isActive
+                onCancel={() => {
+                  abortRef.current?.abort();
+                  void apiFetch(`/api/v1/runs/${liveRun.runId}/cancel`, { method: 'POST' });
+                }}
+              />
+              <p className="mt-1.5 font-mono text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                Live verification run · {elapsedSec}s
+              </p>
+            </div>
+          )}
+
+          {/* Waiting only for the API to create the run; milestones come from SSE. */}
+          {!liveRun && sendMutation.isPending && (
             <div
               className="inline-flex w-fit items-center gap-2.5 rounded-full border px-4 py-2 text-xs backdrop-blur-md"
               style={{
@@ -717,9 +788,13 @@ export function ChatFirstAssistant({
 
           <div className="meero-chat-composer-surface rounded-[28px] px-4 pt-3 pb-2.5">
             <textarea
+              ref={composerRef}
               rows={1}
               value={draft}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={(e) => {
+                setDraft(e.target.value);
+                resizeComposer();
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
                   e.preventDefault();
@@ -730,7 +805,7 @@ export function ChatFirstAssistant({
               }}
               placeholder="Type a message or / for actions…"
               aria-label="Message composer"
-              className="w-full resize-none bg-transparent text-sm text-[#0B1220] placeholder:text-[#0B1220]/50 focus:outline-none max-h-36"
+              className="w-full resize-none overflow-y-auto bg-transparent text-[15px] leading-6 text-[#0B1220] placeholder:text-[#0B1220]/50 focus:outline-none"
             />
 
             <div className="mt-2 flex items-center justify-between gap-2">

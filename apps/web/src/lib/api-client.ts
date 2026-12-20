@@ -39,6 +39,11 @@ async function resolveAuthToken(explicit?: string | null): Promise<string | null
   }
 }
 
+/** Supplies the same Clerk token used by the typed API client to authenticated SSE consumers. */
+export async function getApiAuthToken(): Promise<string | null> {
+  return resolveAuthToken();
+}
+
 function buildBaseHeaders(token?: string | null): Record<string, string> {
   const correlationId =
     typeof crypto !== 'undefined' && 'randomUUID' in crypto

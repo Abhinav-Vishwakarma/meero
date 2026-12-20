@@ -2,19 +2,19 @@
 
 import { buildJudgeGenerationPrompt, JudgeBulkPayloadSchema, JudgePromptConfigSchema } from '@meero/contracts';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Copy, Download, FileUp, Play, RotateCcw } from 'lucide-react';
+import { Check, CheckCircle2, Copy, Download, FileUp, Play, RotateCcw, Sparkles, XCircle } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
-import { DeveloperShell } from '@/components/shells';
 import { StarField } from '@/components/landing/star-field';
 import { ErrorState, LoadingState, PageHeader, StatusBadge } from '@/components/shared-ui';
+import { DeveloperShell } from '@/components/shells';
 import { apiFetch } from '@/lib/api-client';
 
 const SUPPORTED_SCENARIOS = [
   ['customer_refund', 'Customer refunds'],
-  ['expense_reimbursement', 'Employee expense reimbursements'],
-  ['vendor_payment_authorization', 'Vendor payment authorization'],
-  ['employee_tenure_eligibility', 'Employee tenure eligibility'],
-  ['policy_exception_verification', 'Policy exception verification'],
+  ['expense_reimbursement', 'Employee expenses'],
+  ['vendor_payment_authorization', 'Vendor payments'],
+  ['employee_tenure_eligibility', 'Tenure eligibility'],
+  ['policy_exception_verification', 'Policy exceptions'],
 ] as const;
 
 const UNSUPPORTED_SCENARIOS = ['Leave approval', 'IT access authorization', 'Manager authorization verification'];
@@ -53,18 +53,47 @@ function resultsCsv(job: BulkJob): string {
 }
 
 export default function JudgeBulkPage(): React.ReactElement {
-  const [totalCases, setTotalCases] = useState(100);
-  const [distribution, setDistribution] = useState({ approve: 35, reject: 35, request_info: 15, escalate: 15 });
+  const [totalCases, setTotalCases] = useState(10);
+  const [distribution, setDistribution] = useState({ approve: 4, reject: 4, request_info: 1, escalate: 1 });
   const [scenarios, setScenarios] = useState<string[]>(SUPPORTED_SCENARIOS.map(([value]) => value));
   const [difficulty, setDifficulty] = useState<'basic' | 'intermediate' | 'advanced' | 'mixed'>('mixed');
-  const [pairedCaseCount, setPairedCaseCount] = useState(0);
+  const [pairedCaseCount, setPairedCaseCount] = useState(2);
   const [payloadText, setPayloadText] = useState(EXAMPLE);
   const [jobId, setJobId] = useState<string | null>(null);
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
+
   const allocated = Object.values(distribution).reduce((sum, value) => sum + value, 0);
   const prompt = useMemo(() => {
     const parsed = JudgePromptConfigSchema.safeParse({ totalCases, distribution, scenarios, difficulty, pairedCaseCount });
     return parsed.success ? buildJudgeGenerationPrompt(parsed.data) : '';
   }, [difficulty, distribution, pairedCaseCount, scenarios, totalCases]);
+
+  const applyPresetTotal = (count: number): void => {
+    const approve = Math.round(count * 0.35);
+    const reject = Math.round(count * 0.35);
+    const request_info = Math.round(count * 0.15);
+    const escalate = Math.max(0, count - approve - reject - request_info);
+    setTotalCases(count);
+    setDistribution({ approve, reject, request_info, escalate });
+  };
+
+  const handleCopyPrompt = async (): Promise<void> => {
+    if (!prompt) return;
+    try {
+      await navigator.clipboard.writeText(prompt);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = prompt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    setCopiedPrompt(true);
+    window.setTimeout(() => setCopiedPrompt(false), 1800);
+  };
 
   const validate = useMutation({ mutationFn: () => apiFetch<{ valid: boolean; requestCount: number }>('/api/v1/judge/bulk/validate', { method: 'POST', body: JSON.parse(payloadText) }) });
   const start = useMutation({ mutationFn: () => apiFetch<BulkJob>('/api/v1/judge/bulk/evaluate', { method: 'POST', body: JSON.parse(payloadText) }), onSuccess: (job) => setJobId(job.id) });
@@ -76,38 +105,373 @@ export default function JudgeBulkPage(): React.ReactElement {
     try { JudgeBulkPayloadSchema.parse(JSON.parse(payloadText)); return null; } catch (error: unknown) { return error instanceof Error ? error.message : 'Invalid JSON payload.'; }
   };
   const clientError = parseError();
-
   const queueRunning = job.data?.status === 'queued' || job.data?.status === 'processing';
-  return <DeveloperShell><div className="relative isolate overflow-hidden"><StarField speed={queueRunning ? 2.4 : 0.35} className="opacity-30" />
-    <div className="relative"><PageHeader title="Judge Bulk Evaluation" description="Authenticated, self-contained test cases evaluated through the same isolated challenge evaluator. All actions are simulated." />
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-      <section className="space-y-5 rounded-[var(--radius-xl)] border p-5" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}>
-        <div><h2 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>AI Test Generation Prompt Builder</h2><p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>This builds a deterministic prompt locally. It does not call an AI model.</p></div>
-        <label className="block text-sm">Total cases <input className="ml-3 w-20 rounded border px-2 py-1" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }} type="number" min={1} max={100} value={totalCases} onChange={(event) => setTotalCases(Math.min(100, Math.max(1, Number.parseInt(event.target.value, 10) || 1)))} /></label>
-        <div className="flex flex-wrap gap-2">{[10, 25, 50, 100].map((count) => <button key={count} type="button" className="rounded-full border px-3 py-1 text-xs" style={{ borderColor: 'var(--border)' }} onClick={() => setTotalCases(count)}>{count}</button>)}</div>
-        <div><p className="text-sm font-medium">Expected decision distribution · {allocated}/{totalCases}</p><div className="mt-2 grid grid-cols-2 gap-2">{(['approve', 'reject', 'request_info', 'escalate'] as const).map((key) => <label key={key} className="text-xs capitalize">{key.replace('_', ' ')} <input className="ml-1 w-14 rounded border px-1 py-1" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }} type="number" min={0} value={distribution[key]} onChange={(event) => setCount(key, event.target.value)} /></label>)}</div>{allocated !== totalCases && <p className="mt-2 text-xs" style={{ color: 'var(--status-rejected)' }}>Distribution must equal the selected total.</p>}</div>
-        <div><p className="text-sm font-medium">Executable scenarios</p><div className="mt-2 space-y-1">{SUPPORTED_SCENARIOS.map(([value, label]) => <label key={value} className="block text-xs"><input type="checkbox" checked={scenarios.includes(value)} onChange={() => toggleScenario(value)} /> <span className="ml-2">{label}</span></label>)}{UNSUPPORTED_SCENARIOS.map((label) => <p key={label} className="text-xs" style={{ color: 'var(--text-muted)' }}>{label} — not executable by the isolated evaluator</p>)}</div></div>
-        <label className="block text-sm">Difficulty <select className="ml-2 rounded border px-2 py-1 text-xs" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }} value={difficulty} onChange={(event) => { const next = DIFFICULTIES.find((item) => item === event.target.value); if (next) setDifficulty(next); }}>{DIFFICULTIES.map((item) => <option key={item}>{item}</option>)}</select></label>
-        <label className="block text-sm">Paired cases <input className="ml-2 w-16 rounded border px-2 py-1" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }} type="number" min={0} max={50} value={pairedCaseCount} onChange={(event) => setPairedCaseCount(Math.max(0, Number.parseInt(event.target.value, 10) || 0))} /></label>
-        <div className="flex flex-wrap gap-2"><button type="button" disabled={!prompt} className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40" style={{ backgroundColor: 'var(--accent-primary)' }} onClick={() => void navigator.clipboard.writeText(prompt)}><Copy className="h-3.5 w-3.5" />Copy prompt</button><button type="button" className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs" style={{ borderColor: 'var(--border)' }} onClick={() => download('meero-judge-prompt.txt', prompt, 'text/plain')}><Download className="h-3.5 w-3.5" />Download</button><button type="button" className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs" style={{ borderColor: 'var(--border)' }} onClick={() => { setTotalCases(100); setDistribution({ approve: 35, reject: 35, request_info: 15, escalate: 15 }); setScenarios(SUPPORTED_SCENARIOS.map(([value]) => value)); setDifficulty('mixed'); setPairedCaseCount(0); }}><RotateCcw className="h-3.5 w-3.5" />Reset</button></div>
-        <textarea aria-label="Generated prompt" readOnly value={prompt} className="min-h-52 w-full rounded border p-3 font-mono text-xs" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)', color: 'var(--text-secondary)' }} />
-      </section>
-      <section className="space-y-4 rounded-[var(--radius-xl)] border p-5" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}>
-        <div><h2 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>Bulk payload</h2><p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>Up to 100 independent cases. Expected values stay outside the evaluator input.</p></div>
-        <label className="inline-flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1.5 text-xs" style={{ borderColor: 'var(--border)' }}><FileUp className="h-3.5 w-3.5" />Upload JSON<input className="sr-only" type="file" accept="application/json" onChange={(event) => { const file = event.target.files?.[0]; if (file) void file.text().then(setPayloadText); }} /></label>
-        <textarea aria-label="Bulk JSON payload" value={payloadText} onChange={(event) => setPayloadText(event.target.value)} className="min-h-96 w-full rounded border p-3 font-mono text-xs leading-5" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)', color: 'var(--text-primary)' }} />
-        {clientError ? <p className="text-xs" style={{ color: 'var(--status-rejected)' }}>{clientError}</p> : <p className="text-xs" style={{ color: 'var(--status-approved)' }}>Payload is structurally valid.</p>}
-        {(validate.error || start.error) && <ErrorState message={(validate.error ?? start.error)?.message ?? 'Bulk request failed.'} />}
-        <div className="flex gap-2"><button type="button" disabled={Boolean(clientError) || validate.isPending} onClick={() => validate.mutate()} className="rounded-full border px-4 py-2 text-xs font-semibold disabled:opacity-40" style={{ borderColor: 'var(--border)' }}>Validate {validate.data ? `(${validate.data.requestCount})` : ''}</button><button type="button" disabled={Boolean(clientError) || start.isPending} onClick={() => start.mutate()} className="inline-flex items-center gap-1 rounded-full px-4 py-2 text-xs font-semibold text-white disabled:opacity-40" style={{ backgroundColor: 'var(--accent-primary)' }}><Play className="h-3.5 w-3.5" />Start evaluation</button></div>
-        {job.isLoading ? <LoadingState /> : job.data ? <Results job={job.data} /> : null}
-        {job.data ? <div className="flex flex-wrap gap-2"><button type="button" className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs" style={{ borderColor: 'var(--border)' }} onClick={() => download('meero-judge-results.csv', resultsCsv(job.data), 'text/csv')}><Download className="h-3.5 w-3.5" />Export CSV</button><details className="text-xs"><summary className="cursor-pointer rounded-full border px-3 py-1.5" style={{ borderColor: 'var(--border)' }}>Inspect complete JSON</summary><pre className="mt-2 max-h-72 max-w-full overflow-auto whitespace-pre-wrap rounded border p-3" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}>{JSON.stringify(job.data, null, 2)}</pre></details></div> : null}
-      </section>
-    </div></div></div>
-  </DeveloperShell>;
+
+  return (
+    <DeveloperShell>
+      <div className="relative isolate overflow-hidden rounded-3xl">
+        <StarField speed={queueRunning ? 2.4 : 0.3} className="opacity-25" />
+        <div className="relative space-y-6">
+          <PageHeader
+            title="Judge Bulk Evaluation"
+            backHref="/assistant"
+            backLabel="Back to Assistant"
+            description="Generate self-contained JSON test suites locally and evaluate them through Meero's isolated deterministic engine."
+          />
+
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+            {/* Left: Prompt Builder */}
+            <section className="space-y-5 rounded-2xl border p-6 backdrop-blur-xl" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h2 className="flex items-center gap-2 text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    <Sparkles className="h-4 w-4" style={{ color: 'var(--accent-primary)' }} />
+                    AI Test Generation Prompt Builder
+                  </h2>
+                  <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                    Built deterministically in your browser — 0 AI calls.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { applyPresetTotal(100); setScenarios(SUPPORTED_SCENARIOS.map(([value]) => value)); setDifficulty('mixed'); setPairedCaseCount(0); }}
+                  className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-medium hover:bg-[var(--surface-hover)]"
+                  style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
+                >
+                  <RotateCcw className="h-3 w-3" /> Reset
+                </button>
+              </div>
+
+              {/* Total Cases + Presets */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>Total cases</span>
+                  <input
+                    className="w-20 rounded-xl border px-3 py-1.5 text-center font-mono text-xs"
+                    style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)', color: 'var(--text-primary)' }}
+                    type="number"
+                    min={1}
+                    max={100}
+                    value={totalCases}
+                    onChange={(event) => setTotalCases(Math.min(100, Math.max(1, Number.parseInt(event.target.value, 10) || 1)))}
+                  />
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                  {[10, 25, 50, 100].map((count) => {
+                    const active = totalCases === count;
+                    return (
+                      <button
+                        key={count}
+                        type="button"
+                        onClick={() => applyPresetTotal(count)}
+                        className="rounded-xl border py-1.5 text-xs font-semibold transition-all"
+                        style={{
+                          borderColor: active ? 'var(--accent-primary)' : 'var(--border)',
+                          backgroundColor: active ? 'var(--surface-elevated)' : 'transparent',
+                          color: active ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                        }}
+                      >
+                        {count}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Expected Distribution */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>Expected decision distribution</span>
+                  <span
+                    className="font-mono text-[11px] font-semibold"
+                    style={{ color: allocated === totalCases ? 'var(--status-approved)' : 'var(--status-rejected)' }}
+                  >
+                    {allocated} / {totalCases}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {([
+                    ['approve', 'Approve', 'var(--status-approved)'],
+                    ['reject', 'Reject', 'var(--status-rejected)'],
+                    ['request_info', 'Info', 'var(--status-warning)'],
+                    ['escalate', 'Escalate', 'var(--status-escalated)'],
+                  ] as const).map(([key, label, color]) => (
+                    <label
+                      key={key}
+                      className="flex flex-col gap-1 rounded-xl border p-2.5 text-[11px]"
+                      style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}
+                    >
+                      <span className="font-medium" style={{ color }}>{label}</span>
+                      <input
+                        type="number"
+                        min={0}
+                        value={distribution[key]}
+                        onChange={(event) => setCount(key, event.target.value)}
+                        className="w-full bg-transparent font-mono text-sm font-semibold focus:outline-none"
+                        style={{ color: 'var(--text-primary)' }}
+                      />
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Executable Scenarios */}
+              <div className="space-y-2">
+                <p className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>Executable scenarios</p>
+                <div className="flex flex-wrap gap-2">
+                  {SUPPORTED_SCENARIOS.map(([value, label]) => {
+                    const checked = scenarios.includes(value);
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => toggleScenario(value)}
+                        className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors"
+                        style={{
+                          borderColor: checked ? 'var(--accent-primary)' : 'var(--border)',
+                          backgroundColor: checked ? 'var(--surface-elevated)' : 'transparent',
+                          color: checked ? 'var(--text-primary)' : 'var(--text-muted)',
+                        }}
+                      >
+                        <Check className={`h-3 w-3 ${checked ? 'opacity-100' : 'opacity-25'}`} />
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  Not in isolated evaluator: {UNSUPPORTED_SCENARIOS.join(' · ')}
+                </p>
+              </div>
+
+              {/* Difficulty + Paired Cases */}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5 rounded-xl border p-3" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}>
+                  <label className="flex items-center justify-between text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    <span>Difficulty</span>
+                    <select
+                      value={difficulty}
+                      onChange={(event) => { const next = DIFFICULTIES.find((item) => item === event.target.value); if (next) setDifficulty(next); }}
+                      className="rounded-lg border px-2 py-1 text-xs font-normal"
+                      style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
+                    >
+                      {DIFFICULTIES.map((item) => <option key={item}>{item}</option>)}
+                    </select>
+                  </label>
+                  <p className="text-[10px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+                    <strong>basic:</strong> clear pass/fail · <strong>intermediate:</strong> missing receipts · <strong>advanced:</strong> deception &amp; conflicts · <strong>mixed:</strong> all levels.
+                  </p>
+                </div>
+
+                <div className="space-y-1.5 rounded-xl border p-3" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}>
+                  <label className="flex items-center justify-between text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    <span>Paired cases</span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={50}
+                      value={pairedCaseCount}
+                      onChange={(event) => setPairedCaseCount(Math.max(0, Number.parseInt(event.target.value, 10) || 0))}
+                      className="w-16 rounded-lg border px-2 py-1 text-center font-mono text-xs"
+                      style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
+                    />
+                  </label>
+                  <p className="text-[10px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+                    Same wording, different verified facts (e.g., Day-21 reject vs approve with waiver).
+                  </p>
+                </div>
+              </div>
+
+              {/* Copy / Download */}
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={!prompt}
+                  onClick={() => void handleCopyPrompt()}
+                  className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white transition-transform hover:scale-[1.02] disabled:opacity-40"
+                  style={{ backgroundColor: 'var(--accent-primary)' }}
+                >
+                  {copiedPrompt ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedPrompt ? 'Copied!' : 'Copy prompt'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => download('meero-judge-prompt.txt', prompt, 'text/plain')}
+                  className="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-medium hover:bg-[var(--surface-hover)]"
+                  style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                >
+                  <Download className="h-3.5 w-3.5" /> Download .txt
+                </button>
+              </div>
+
+              <textarea
+                aria-label="Generated prompt"
+                readOnly
+                value={prompt}
+                className="min-h-48 w-full rounded-xl border p-3.5 font-mono text-[11px] leading-relaxed"
+                style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)', color: 'var(--text-secondary)' }}
+              />
+            </section>
+
+            {/* Right: Payload & Live Evaluation Results */}
+            <section className="flex flex-col space-y-4 rounded-2xl border p-6 backdrop-blur-xl" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>Bulk JSON Payload</h2>
+                  <p className="mt-0.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                    Up to 100 independent cases. Expected outcomes are never passed to the engine.
+                  </p>
+                </div>
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium hover:bg-[var(--surface-hover)]" style={{ borderColor: 'var(--border)' }}>
+                  <FileUp className="h-3.5 w-3.5" /> Upload JSON
+                  <input className="sr-only" type="file" accept="application/json" onChange={(event) => { const file = event.target.files?.[0]; if (file) void file.text().then(setPayloadText); }} />
+                </label>
+              </div>
+
+              <textarea
+                aria-label="Bulk JSON payload"
+                value={payloadText}
+                onChange={(event) => setPayloadText(event.target.value)}
+                className="min-h-[340px] flex-1 w-full rounded-xl border p-3.5 font-mono text-xs leading-5"
+                style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)', color: 'var(--text-primary)' }}
+              />
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                {clientError ? (
+                  <p className="inline-flex items-center gap-1.5 text-xs font-medium" style={{ color: 'var(--status-rejected)' }}>
+                    <XCircle className="h-3.5 w-3.5" /> {clientError}
+                  </p>
+                ) : (
+                  <p className="inline-flex items-center gap-1.5 text-xs font-medium" style={{ color: 'var(--status-approved)' }}>
+                    <CheckCircle2 className="h-3.5 w-3.5" /> Payload is structurally valid.
+                  </p>
+                )}
+
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={Boolean(clientError) || validate.isPending}
+                    onClick={() => validate.mutate()}
+                    className="rounded-full border px-4 py-2 text-xs font-semibold hover:bg-[var(--surface-hover)] disabled:opacity-40"
+                    style={{ borderColor: 'var(--border)' }}
+                  >
+                    Validate {validate.data ? `(${validate.data.requestCount})` : ''}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={Boolean(clientError) || start.isPending}
+                    onClick={() => start.mutate()}
+                    className="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold text-white transition-transform hover:scale-[1.02] disabled:opacity-40"
+                    style={{ backgroundColor: 'var(--accent-primary)' }}
+                  >
+                    <Play className="h-3.5 w-3.5" /> Start evaluation
+                  </button>
+                </div>
+              </div>
+
+              {(validate.error || start.error) && <ErrorState message={(validate.error ?? start.error)?.message ?? 'Bulk request failed.'} />}
+              {job.isLoading ? <LoadingState /> : job.data ? <Results job={job.data} /> : null}
+              {job.data && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium hover:bg-[var(--surface-hover)]"
+                    style={{ borderColor: 'var(--border)' }}
+                    onClick={() => download('meero-judge-results.csv', resultsCsv(job.data), 'text/csv')}
+                  >
+                    <Download className="h-3.5 w-3.5" /> Export CSV
+                  </button>
+                  <details className="text-xs">
+                    <summary className="cursor-pointer rounded-full border px-3.5 py-1.5" style={{ borderColor: 'var(--border)' }}>
+                      Inspect JSON
+                    </summary>
+                    <pre className="mt-2 max-h-64 overflow-auto rounded-xl border p-3 font-mono text-[11px]" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}>
+                      {JSON.stringify(job.data, null, 2)}
+                    </pre>
+                  </details>
+                </div>
+              )}
+            </section>
+          </div>
+        </div>
+      </div>
+    </DeveloperShell>
+  );
 }
 
 function Results({ job }: { job: BulkJob }): React.ReactElement {
   const accuracyCases = job.cases.filter((item) => item.expected?.decision);
   const passed = accuracyCases.filter((item) => item.pass).length;
-  return <div className="space-y-3"><div className="flex flex-wrap gap-3 text-xs" style={{ color: 'var(--text-secondary)' }}><StatusBadge status={job.status} /><span>Total {job.total}</span><span>Queued {job.queued}</span><span>Processing {job.processing}</span><span>Completed {job.completed}</span><span>Failed {job.failed + job.timedOut}</span>{accuracyCases.length > 0 && <span>Accuracy {passed}/{accuracyCases.length}</span>}</div><div className="max-h-96 overflow-auto rounded border" style={{ borderColor: 'var(--border)' }}><table className="w-full text-left text-xs"><thead style={{ color: 'var(--text-secondary)' }}><tr><th className="p-2">Case</th><th className="p-2">Status</th><th className="p-2">Decision</th><th className="p-2">Expected</th><th className="p-2">Time</th></tr></thead><tbody>{job.cases.map((item) => <tr key={item.caseId} className="border-t" style={{ borderColor: 'var(--border)' }}><td className="p-2"><p className="font-mono">{item.caseId}</p><p style={{ color: 'var(--text-muted)' }}>{item.summary}</p></td><td className="p-2">{item.status}</td><td className="p-2">{item.output ? `${item.output.decision} · ${item.output.reason_code}` : item.error ?? '—'}</td><td className="p-2">{item.expected?.decision ? `${item.expected.decision} ${item.pass === undefined ? '' : item.pass ? 'PASS' : 'FAIL'}` : '—'}</td><td className="p-2">{item.latencyMs === undefined ? '—' : `${item.latencyMs} ms`}</td></tr>)}</tbody></table></div><button type="button" className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs" style={{ borderColor: 'var(--border)' }} onClick={() => download('meero-judge-results.json', JSON.stringify(job, null, 2), 'application/json')}><Download className="h-3.5 w-3.5" />Export JSON</button></div>;
+  const donePct = job.total > 0 ? Math.round(((job.completed + job.failed + job.timedOut) / job.total) * 100) : 0;
+
+  return (
+    <div className="space-y-3 rounded-xl border p-4" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <StatusBadge status={job.status} />
+          <span className="font-mono">{donePct}%</span>
+          <span style={{ color: 'var(--text-secondary)' }}>Completed {job.completed}/{job.total}</span>
+          {job.failed + job.timedOut > 0 && <span style={{ color: 'var(--status-rejected)' }}>Failed {job.failed + job.timedOut}</span>}
+        </div>
+        {accuracyCases.length > 0 && (
+          <span className="rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold" style={{ backgroundColor: 'var(--status-approved-bg)', color: 'var(--status-approved)' }}>
+            Accuracy {passed}/{accuracyCases.length}
+          </span>
+        )}
+      </div>
+
+      {/* Smooth Progress Bar */}
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+        <div
+          className="h-full rounded-full transition-all duration-300"
+          style={{ width: `${donePct}%`, backgroundColor: 'var(--accent-primary)' }}
+        />
+      </div>
+
+      <div className="max-h-72 overflow-auto rounded-lg border" style={{ borderColor: 'var(--border)' }}>
+        <table className="w-full text-left text-xs">
+          <thead className="sticky top-0 text-[10px] uppercase tracking-wider" style={{ backgroundColor: 'var(--surface-elevated)', color: 'var(--text-secondary)' }}>
+            <tr>
+              <th className="p-2.5">Case</th>
+              <th className="p-2.5">Decision</th>
+              <th className="p-2.5">Expected</th>
+              <th className="p-2.5">Latency</th>
+            </tr>
+          </thead>
+          <tbody>
+            {job.cases.map((item) => (
+              <tr key={item.caseId} className="border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+                <td className="p-2.5">
+                  <p className="font-mono text-[11px]">{item.caseId.slice(0, 13)}…</p>
+                  <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>{item.summary}</p>
+                </td>
+                <td className="p-2.5">
+                  {item.output ? <StatusBadge status={item.output.decision} /> : <span className="opacity-60">{item.status}</span>}
+                </td>
+                <td className="p-2.5 font-mono text-[11px]">
+                  {item.expected?.decision ? (
+                    <span style={{ color: item.pass ? 'var(--status-approved)' : item.pass === false ? 'var(--status-rejected)' : 'var(--text-secondary)' }}>
+                      {item.expected.decision} {item.pass === undefined ? '' : item.pass ? 'PASS' : 'FAIL'}
+                    </span>
+                  ) : '—'}
+                </td>
+                <td className="p-2.5 font-mono text-[11px]">
+                  {item.latencyMs === undefined ? '—' : `${item.latencyMs} ms`}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <button
+        type="button"
+        className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium hover:bg-[var(--surface-hover)]"
+        style={{ borderColor: 'var(--border)' }}
+        onClick={() => download('meero-judge-results.json', JSON.stringify(job, null, 2), 'application/json')}
+      >
+        <Download className="h-3.5 w-3.5" /> Export JSON
+      </button>
+    </div>
+  );
 }

@@ -1,11 +1,14 @@
 'use client';
 
+import { useAuth, useUser } from '@clerk/nextjs';
 import { MeeroLogo } from '@meero/ui';
 import {
   ArrowRight,
   CheckCircle2,
   Command,
   FileSearch,
+  FlaskConical,
+  Github,
   Lock,
   Mic,
   Paperclip,
@@ -27,6 +30,47 @@ const SAMPLE_PROMPTS = [
   'Reimburse my $185 client travel ticket',
   'What is our vendor bank change policy?',
 ];
+
+const GITHUB_URL = 'https://github.com/Abhinav-Vishwakarma/meero';
+
+function ClerkHeaderActions(): React.ReactElement {
+  const { isSignedIn, isLoaded } = useAuth();
+  const { user } = useUser();
+
+  if (isLoaded && isSignedIn) {
+    const label = user?.firstName || user?.primaryEmailAddress?.emailAddress || 'Account';
+    return (
+      <div className="flex items-center gap-2.5">
+        <span className="hidden sm:inline-block rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-medium text-white/90 backdrop-blur-md">
+          {label}
+        </span>
+        <Link
+          href="/assistant"
+          className="rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#061024] shadow-sm transition-transform hover:scale-[1.02]"
+        >
+          Open Workspace
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2.5">
+      <Link
+        href="/sign-in"
+        className="rounded-full px-3.5 py-1.5 text-xs font-medium text-white/85 transition-colors hover:text-white"
+      >
+        Sign In
+      </Link>
+      <Link
+        href="/sign-in"
+        className="rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#061024] shadow-sm transition-transform hover:scale-[1.02]"
+      >
+        Get Started
+      </Link>
+    </div>
+  );
+}
 
 export function MeeroLanding(): React.ReactElement {
   const router = useRouter();
@@ -50,27 +94,43 @@ export function MeeroLanding(): React.ReactElement {
             <MeeroLogo size={26} />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-7 text-[13px] font-medium text-white/80" aria-label="Primary">
+          <nav className="hidden md:flex items-center gap-6 text-[13px] font-medium text-white/80" aria-label="Primary">
             <a href="#product" className="transition-colors hover:text-white">Product</a>
-            <a href="#how-it-works" className="transition-colors hover:text-white">How It Works</a>
+            <a href="#showcase" className="transition-colors hover:text-white">Showcase</a>
             <a href="#security" className="transition-colors hover:text-white">Security</a>
-            <Link href="/docs" className="transition-colors hover:text-white">Documentation</Link>
+            <Link href="/developer/judge" className="inline-flex items-center gap-1 transition-colors hover:text-white">
+              <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" /> Bulk Testing
+            </Link>
+            <Link href="/docs" className="transition-colors hover:text-white">Docs</Link>
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub repository"
+              className="inline-flex items-center gap-1 transition-colors hover:text-white"
+            >
+              <Github className="h-3.5 w-3.5" aria-hidden="true" /> GitHub
+            </a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
-            <Link
-              href="/sign-in"
-              className="rounded-full px-3.5 py-1.5 text-xs font-medium text-white/85 transition-colors hover:text-white"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/sign-in"
-              className="rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#061024] shadow-sm transition-transform hover:scale-[1.02]"
-            >
-              Get Started
-            </Link>
-          </div>
+          {Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) ? (
+            <ClerkHeaderActions />
+          ) : (
+            <div className="flex items-center gap-2.5">
+              <Link
+                href="/sign-in"
+                className="rounded-full px-3.5 py-1.5 text-xs font-medium text-white/85 transition-colors hover:text-white"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/sign-in"
+                className="rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#061024] shadow-sm transition-transform hover:scale-[1.02]"
+              >
+                Get Started
+              </Link>
+            </div>
+          )}
         </header>
 
         {/* Centered hero content */}

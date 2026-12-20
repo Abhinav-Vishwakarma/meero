@@ -227,7 +227,7 @@ export function evaluatePolicies(params: {
     }
 
     // 4. Employee tenure / joining-date eligibility rule
-    if (policy.minEmploymentDays !== undefined) {
+    if (policy.minEmploymentDays !== undefined && policy.minEmploymentDays > 0) {
       if (!employeeJoiningDate) {
         hasMissingInfo = true;
         missingFieldsSet.add('employee_joining_date');

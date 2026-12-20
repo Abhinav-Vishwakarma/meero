@@ -98,20 +98,41 @@ export function buildJudgeGenerationPrompt(config: unknown): string {
   const value = JudgePromptConfigSchema.parse(config);
   const requestShape = `{
   "cases": [{
-    "request": { "requestId": "UUID", "organizationId": "UUID", "category": "string", "actionType": "string", "targetResource": "string", "money": { "amountMinor": 0, "currencyCode": "USD|INR|...ISO-4217" }, "requesterMessage": "string", "claims": [], "evidence": [], "policies": [], "exceptions": [], "evaluatedAt": "ISO-8601 UTC", "transactionDate": "ISO-8601 UTC?", "employeeJoiningDate": "ISO-8601 UTC?", "vendorBankVerified": true, "beneficiaryId": "string?", "exceptionRegisterStatus": "available|unavailable|conflicting?" },
+    "request": {
+      "requestId": "UUID",
+      "organizationId": "UUID",
+      "category": "string",
+      "actionType": "string",
+      "targetResource": "string",
+      "money": { "amountMinor": 0, "currencyCode": "USD|INR|...ISO-4217" },
+      "requesterMessage": "string",
+      "claims": [{ "id": "claim-1", "claimText": "string", "expectedAmountMinor": 0, "expectedCurrencyCode": "INR", "claimsPriorApproval": false, "citedPolicyCode": "optional" }],
+      "evidence": [],
+      "policies": [],
+      "exceptions": [],
+      "evaluatedAt": "ISO-8601 UTC",
+      "transactionDate": "ISO-8601 UTC?",
+      "employeeJoiningDate": "ISO-8601 UTC?",
+      "vendorBankVerified": true,
+      "beneficiaryId": "string?",
+      "exceptionRegisterStatus": "available|unavailable|conflicting?"
+    },
     "expected": { "decision": "approve|reject|request_info|escalate", "reasonCode": "optional expected engine code" }
   }]
 }`;
   return [
-    'Return strictly one valid JSON object. Do not use Markdown fences or commentary.',
+    'Return ONE valid JSON object first, followed by a concise Markdown summary table listing every generated test case.',
+    'Summary table columns: | # | requestId | category | targetResource | scenario | expected_decision | expected_reason_code |',
     `Create exactly ${value.totalCases} fully self-contained fictional Meero evaluation cases.`,
     `Expected decision distribution: approve ${value.distribution.approve}, reject ${value.distribution.reject}, request_info ${value.distribution.request_info}, escalate ${value.distribution.escalate}.`,
     `Allowed executable scenarios only: ${value.scenarios.join(', ')}. Difficulty: ${value.difficulty}.`,
     `Include ${value.pairedCaseCount} paired pairs: identical requesterMessage, but only authoritative evidence or register state changes the outcome.`,
     'All requestId, policyVersionId, evidence.versionId, and exception.id values must be unique UUIDs. Use ISO-8601 UTC timestamps and integer minor units only; never floats.',
+    'claims MUST be an array of strict objects (never strings). Each claim accepts only: id (required string, 1-80 chars), claimText (required string, 1-1000 chars), optional expectedAmountMinor (integer >= 0), optional expectedCurrencyCode (ISO-4217), optional claimsPriorApproval (boolean, default false), optional citedPolicyCode (string, max 80). Use [] if no claims are extracted.',
     'evidence items accept exactly versionId, sourceType (system_ledger|signed_document|verified_upload|email|api|requester_claim), scanStatus (pending|verified|quarantined|rejected), label, and facts (amountMinor, currencyCode, approvedByRole, receiptPresent, referenceId, status). Requester claims are never authoritative.',
-    'policies accept exactly policyVersionId, policyCode, category, status (draft|active|retired), effectiveFrom, optional effectiveTo, maxAmountMinor, currencyCode, requiresReceipt, requiredEvidenceTypes, optional maxDaysSinceTransaction, minEmploymentDays, requireVendorBankMatch. Only active and effective policies are enforced.',
+    'policies accept exactly policyVersionId, policyCode, category, status (draft|active|retired), effectiveFrom, optional effectiveTo, maxAmountMinor, currencyCode, requiresReceipt, requiredEvidenceTypes, optional maxDaysSinceTransaction, minEmploymentDays, requireVendorBankMatch. Only active and effective policies are enforced. Omit minEmploymentDays unless testing employee_tenure_eligibility (never set it to 0 on unrelated policies). Omit maxDaysSinceTransaction and requireVendorBankMatch when not applicable.',
     'exceptions accept exactly id, policyCode, maxAmountMinor, currencyCode, startsAt, expiresAt, revoked, optional beneficiaryId, scope (org|department|beneficiary). Use exceptionRegisterStatus to model unavailable or conflicting registers.',
+    'To trigger deterministic outcomes: approve (active policy, verified required evidence, within maxAmountMinor and maxDaysSinceTransaction, vendorBankVerified true if required), reject (exceeds maxDaysSinceTransaction or maxAmountMinor without valid exception, vendorBankVerified false when required, or tenure < minEmploymentDays), request_info (missing required evidence/receipt/date, pending scanStatus, currency mismatch, or exceptionRegisterStatus "unavailable"), escalate (exceptionRegisterStatus "conflicting" or conflicting equal-authority evidence facts). Do not rely on facts.status="refunded" for duplicate-refund rejection.',
     'Do not add documents, files, URLs, database records, unsupported policy fields, or invented evidence fields. Keep expected metadata separate from request; it will not be sent to the evaluator.',
     'Record-schema reference (not automatically loaded by the isolated evaluator):',
     recordSchemaSummary(),

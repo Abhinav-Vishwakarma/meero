@@ -121,6 +121,11 @@ function toView(job: StoredJob): JudgeBulkJobView {
   };
 }
 
+function parseStoredJob(raw: unknown): StoredJob {
+  const data: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  return StoredJobSchema.parse(data);
+}
+
 export class JudgeBulkQueue {
   constructor(private readonly deps: AppDependencies) {}
 
@@ -160,7 +165,7 @@ export class JudgeBulkQueue {
     if (!this.deps.cache) return null;
     const raw = await this.deps.cache.get(jobKey(jobId));
     if (!raw) return null;
-    const job = StoredJobSchema.parse(JSON.parse(raw));
+    const job = parseStoredJob(raw);
     return job.ownerOrganizationId === ownerOrganizationId ? toView(job) : null;
   }
 
@@ -172,7 +177,7 @@ export class JudgeBulkQueue {
   private async load(jobId: string): Promise<StoredJob | null> {
     if (!this.deps.cache) return null;
     const raw = await this.deps.cache.get(jobKey(jobId));
-    return raw ? StoredJobSchema.parse(JSON.parse(raw)) : null;
+    return raw ? parseStoredJob(raw) : null;
   }
 
   private async process(jobId: string): Promise<void> {

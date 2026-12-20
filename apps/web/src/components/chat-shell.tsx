@@ -10,6 +10,7 @@ import {
   Command,
   Copy,
   Database,
+  FlaskConical,
   HelpCircle,
   LogOut,
   Menu,
@@ -33,6 +34,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
+import { API_BASE_URL } from '@/lib/api-client';
 import { useUiStore } from '@/stores/ui-store';
 
 export interface ChatSidebarConversation {
@@ -417,6 +419,7 @@ export function ChatShell({
         {[
           { href: '/organization', label: 'Organization', icon: Building2 },
           { href: '/activity', label: 'Activity', icon: Activity },
+          { href: '/developer/judge', label: 'Bulk Judge Testing', icon: FlaskConical },
           { href: '/overview', label: 'Advanced Controls', icon: SlidersHorizontal },
           { href: '/settings', label: 'Settings', icon: Settings },
         ].map((item) => {
@@ -446,6 +449,21 @@ export function ChatShell({
             </Link>
           );
         })}
+
+        <a
+          href={`${API_BASE_URL}/docs`}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Swagger API Docs"
+          aria-label="Swagger API Docs"
+          className={`flex items-center rounded-xl text-xs font-medium transition-colors hover:bg-[var(--surface-hover)] ${
+            collapsed ? 'h-9 w-9 justify-center' : 'gap-2.5 px-2.5 py-2'
+          }`}
+          style={{ color: 'var(--text-secondary)' }}
+        >
+          <Command className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
+          {!collapsed && <span className="truncate">Swagger API</span>}
+        </a>
 
         <div className={`pt-2 ${collapsed ? '' : 'flex items-center'}`}>
           <button

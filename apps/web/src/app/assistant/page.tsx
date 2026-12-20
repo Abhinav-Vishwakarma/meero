@@ -1,16 +1,12 @@
-import React from 'react';
-import { LiveAssistant } from '@/components/live-assistant';
-import { ConversationalShell } from '@/components/shells';
+import React, { Suspense } from 'react';
+import { ChatFirstAssistant } from '@/components/chat-first-assistant';
 
-export default async function AssistantPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ conversationId?: string }>;
-}): Promise<React.ReactElement> {
-  const { conversationId } = await searchParams;
+export const dynamic = 'force-dynamic';
+
+export default function AssistantPage(): React.ReactElement {
   return (
-    <ConversationalShell title="Employee Assistant">
-      <LiveAssistant {...(conversationId ? { initialConversationId: conversationId } : {})} />
-    </ConversationalShell>
+    <Suspense fallback={<div className="h-screen w-full meero-chat-atmosphere" />}>
+      <ChatFirstAssistant />
+    </Suspense>
   );
 }

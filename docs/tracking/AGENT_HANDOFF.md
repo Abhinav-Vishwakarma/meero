@@ -4,6 +4,31 @@ Newest entry on top. Keep concise, factual, and grounded in actual executed chec
 
 ---
 
+## Handoff 019 — Chat-First Product Simplification & Reference-Matched UI (`MEERO-026`)
+
+- **Date:** 2026-12-20
+- **Previous Agent Attempted:** Execute approved `meero-chat-first-plan.md` across all 6 phases: disable public demo & Simulation Lab UI (preserving isolated organizer API & tests), match Reference Image 1 (Landing Page) and Reference Image 2 (avatar-free immersive Chat App), add 16 permission-aware slash commands, Web Speech API voice input (`en-IN`/`hi-IN`), context-aware record selectors, and chat-embedded workflow cards (`/refund`, `/expense`, `/payment`, `/import`, `/policy-create`, `/policy-edit`).
+- **Actually Changed:**
+  - `apps/web/src/lib/navigation-registry.ts`, `apps/web/src/components/shells.tsx`, `apps/web/src/app/{demo,simulations}/page.tsx` — disabled `/demo` & `/simulations` UI redirects, removed `DEMO_SWITCH_ROLES`, added `← Chat` link in `DashboardShell`, added `/organization` & `/activity` nav links.
+  - `packages/ui/src/tokens.css`, `apps/web/src/components/landing/meero-landing.tsx`, `apps/web/src/app/page.tsx` — Reference 1 electric-blue atmospheric landing page (midnight starfield → horizon glow → near-white overview → dark 2×2 technical bento grid → minimal footer).
+  - `apps/web/src/components/chat-shell.tsx`, `apps/web/src/app/{organization,activity}/page.tsx` — Reference 2 immersive atmospheric chat shell with rounded `+ New Chat` pill, integrated sidebar, floating right action rail, bottom-right `?` help button, and **completely empty upper-right corner (no avatar/face/persona)**.
+  - `packages/contracts/src/chat-parts.ts` + `index.ts` — Zod-validated discriminated union for 16 typed interactive message parts.
+  - `apps/web/src/lib/slash-commands.ts` — 16 permission-aware slash commands (zero AI calls to open/search).
+  - `apps/web/src/hooks/use-speech-recognition.ts` — browser-native Web Speech API (`en-IN`/`hi-IN`, interim/final text, zero audio persistence, never auto-submits).
+  - `apps/web/src/components/chat/{record-selector,decision-workflow-card,csv-import-card,policy-chat-card}.tsx`, `apps/web/src/components/chat-first-assistant.tsx`, `apps/web/src/app/assistant/page.tsx`.
+  - `apps/web/src/state.test.ts` — added slash-command & disabled-nav regression test.
+- **Commands & Actual Results:**
+  - `node scripts/check-boundaries.mjs` → **PASSED** (15 workspace packages, 0 cycles).
+  - `node scripts/check-docs-links.mjs` → **PASSED** (343 files scanned, 0 legacy brand refs).
+  - `pnpm run typecheck` → **PASSED** (15/15 packages).
+  - `pnpm run lint` → **PASSED** (0 errors).
+  - `pnpm run test` → **PASSED** (28/28 Turbo tasks incl. `@meero/web` 6/6, `@meero/api` 17/17, `@meero/decision-engine` 28/28, `@meero/model-gateway` 18/18, `@meero/ui` 3/3).
+  - `pnpm --filter @meero/web build` → **PASSED** (42/42 Next.js routes; `/` 6.89 kB, `/assistant` 14.1 kB, `/demo` 139 B redirect, `/simulations` 139 B redirect).
+- **Recommended Next Action:** Perform manual browser verification of `/`, `/assistant`, voice input, slash commands, `/refund`, `/import`, and `/policy-edit`, then deploy.
+- **Suggested Commit Message:** `feat(web,contracts): simplify into chat-first workspace with reference-matched UI, slash commands, and voice input`
+
+---
+
 ## Handoff 018 — Deception Challenge Compliance & Company Records Hub (`MEERO-022`–`MEERO-025`)
 
 - **Date:** 2026-12-20

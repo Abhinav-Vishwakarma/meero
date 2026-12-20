@@ -169,15 +169,6 @@ export const NAVIGATION_REGISTRY: readonly NavItem[] = [
     requiredPermission: 'policy:read',
     keywords: ['automation', 'pipeline', 'react flow'],
   },
-  {
-    id: 'simulations',
-    label: 'Simulation Lab',
-    href: '/simulations',
-    icon: 'flask',
-    group: 'governance',
-    requiredPermission: 'simulation:execute',
-    keywords: ['paired case', 'sandbox', 'test', 'adversarial'],
-  },
 
   // Insights & AI
   {
@@ -247,12 +238,20 @@ export const NAVIGATION_REGISTRY: readonly NavItem[] = [
 
   // Resources
   {
-    id: 'demo',
-    label: 'Demo Workspace',
-    href: '/demo',
-    icon: 'sparkles',
-    group: 'resources',
-    keywords: ['sandbox', 'fictional', 'try'],
+    id: 'organization',
+    label: 'Organization',
+    href: '/organization',
+    icon: 'users',
+    group: 'admin',
+    keywords: ['company', 'setup', 'onboarding', 'departments'],
+  },
+  {
+    id: 'activity',
+    label: 'Activity',
+    href: '/activity',
+    icon: 'activity',
+    group: 'workspace',
+    keywords: ['timeline', 'decisions', 'events', 'recent'],
   },
   {
     id: 'docs',

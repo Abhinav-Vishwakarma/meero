@@ -1,16 +1,9 @@
-import React from 'react';
-import { ChatWorkbench } from '@/components/chat-workbench';
-import { DemoShell } from '@/components/shells';
-import { DEMO_SCENARIOS } from '@/lib/demo-scenarios';
+import { redirect } from 'next/navigation';
 
-export default function DemoWorkspacePage(): React.ReactElement {
-  return (
-    <DemoShell>
-      <ChatWorkbench
-        scenarios={DEMO_SCENARIOS}
-        welcomeTitle="Isolated Demo Workspace"
-        welcomeSubtitle="Explore compliant approvals, missing receipts, equal-authority conflicts, and prompt-injection defenses using fictional data and simulated actions."
-      />
-    </DemoShell>
-  );
+/**
+ * Public demo workspace UI is disabled for the simplified chat-first product.
+ * Isolated organizer evaluation remains active at POST /api/v1/challenge/evaluate.
+ */
+export default function DemoDisabledPage(): never {
+  redirect('/sign-in');
 }

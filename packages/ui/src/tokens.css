@@ -102,6 +102,69 @@
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--focus-ring);
 }
 
+/* Reference 1 — Electric-blue atmospheric landing hero (midnight -> horizon -> near-white) */
+.meero-landing-hero-bg {
+  background:
+    radial-gradient(120% 70% at 50% 82%, rgba(245, 248, 252, 1) 0%, rgba(168, 214, 255, 0.92) 22%, rgba(41, 128, 242, 0.72) 44%, rgba(7, 25, 68, 0.96) 72%, #030712 100%),
+    linear-gradient(180deg, #02050E 0%, #071A42 42%, #1C6EDB 68%, #9FD3FF 86%, #F5F8FC 100%);
+}
+
+.meero-landing-stars {
+  background-image:
+    radial-gradient(1px 1px at 14% 18%, rgba(255,255,255,0.65) 50%, transparent 100%),
+    radial-gradient(1px 1px at 28% 12%, rgba(255,255,255,0.45) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 42% 24%, rgba(190,224,255,0.6) 50%, transparent 100%),
+    radial-gradient(1px 1px at 58% 9%, rgba(255,255,255,0.5) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 73% 21%, rgba(215,235,255,0.65) 50%, transparent 100%),
+    radial-gradient(1px 1px at 86% 14%, rgba(255,255,255,0.5) 50%, transparent 100%),
+    radial-gradient(1px 1px at 9% 35%, rgba(255,255,255,0.35) 50%, transparent 100%),
+    radial-gradient(1px 1px at 91% 31%, rgba(180,220,255,0.45) 50%, transparent 100%),
+    radial-gradient(1px 1px at 36% 6%, rgba(255,255,255,0.4) 50%, transparent 100%),
+    radial-gradient(1px 1px at 66% 32%, rgba(255,255,255,0.35) 50%, transparent 100%);
+}
+
+.meero-landing-bottom-horizon {
+  background:
+    radial-gradient(95% 110% at 50% 0%, rgba(126, 200, 255, 0.78) 0%, rgba(28, 108, 224, 0.55) 38%, rgba(4, 9, 20, 0.96) 76%, #03060E 100%);
+}
+
+/* Reference 2 — Immersive muted atmospheric chat canvas (zero hard box borders) */
+.meero-chat-atmosphere {
+  background:
+    radial-gradient(70% 60% at 78% 18%, rgba(219, 214, 240, 0.75) 0%, transparent 65%),
+    radial-gradient(65% 55% at 18% 85%, rgba(196, 214, 245, 0.65) 0%, transparent 65%),
+    linear-gradient(145deg, #F0EFF7 0%, #E9ECF6 48%, #F4F2F8 100%);
+}
+
+.dark .meero-chat-atmosphere {
+  background:
+    radial-gradient(65% 55% at 82% 20%, rgba(110, 92, 128, 0.34) 0%, transparent 62%),
+    radial-gradient(60% 55% at 22% 80%, rgba(62, 54, 82, 0.45) 0%, transparent 68%),
+    linear-gradient(145deg, #1E1929 0%, #312B3F 50%, #443B53 100%);
+}
+
+.meero-chat-pill-cta {
+  background-color: #1A1724;
+  color: #F6F2EB;
+}
+
+.dark .meero-chat-pill-cta {
+  background-color: #F6F2EB;
+  color: #1A1724;
+}
+
+.meero-chat-composer-surface {
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #1A1724;
+  box-shadow: 0 20px 50px -18px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+
+.dark .meero-chat-composer-surface {
+  background-color: #F6F2EB;
+  color: #1A1724;
+  box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .meero-active-glow,
   .meero-skeleton {

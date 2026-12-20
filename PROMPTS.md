@@ -322,3 +322,22 @@ This file is a genuine, chronological record of AI-assisted development for **Me
   - `@meero/web build` (clean `.next`): PASSED (41/41 routes).
   - `@meero/api build`: PASSED.
 - **Known Limitations:** `ISS-001` (official organizer API contract) remains unresolved; `MEERO-024` structured UI fields in `/policies/[id]` and verified `company_records` lookup in `/assistant` remain queued; live Qdrant startup and cloud deployment are pending user action.
+
+---
+
+## Entry 019 — Chat-First Product Simplification & Reference-Matched UI (`MEERO-026`)
+
+- **Date:** 2026-12-20
+- **Task:** `MEERO-026` (`VERIFIED`)
+- **Prompt / Instruction Summary:** Implement the approved `meero-chat-first-plan.md` across all 6 phases: match both attached UI references (electric-blue atmospheric landing page + avatar-free immersive chat app), disable public `/demo`, `/simulations`, and `DEMO_SWITCH_ROLES` UI while keeping `POST /api/v1/challenge/evaluate` and automated tests intact, add 16 permission-aware slash commands, Web Speech API voice input (`en-IN`/`hi-IN`), context-aware record selectors, and inline chat workflow cards.
+- **Problems Discovered & Fixed:**
+  - `KnowledgeCitation` uses `title` and `sectionHeading` (not `documentTitle` / `sectionTitle`); fixed in `chat-first-assistant.tsx`.
+  - `generateAiCsvPrompt` takes `(recordType, opts)` (2 arguments); fixed in `csv-import-card.tsx`.
+- **Tests and Actual Results:**
+  - `check:boundaries`: PASSED (15 packages, 0 cycles).
+  - `check:docs`: PASSED (343 files scanned, 0 legacy brand refs).
+  - `typecheck`: PASSED (15/15 packages).
+  - `lint`: PASSED (0 errors).
+  - `test`: PASSED (28/28 Turbo tasks incl. `@meero/web` 6/6, `@meero/api` 17/17, `@meero/decision-engine` 28/28).
+  - `@meero/web build`: PASSED (42/42 Next.js routes).
+- **Known Limitations:** Manual browser verification (visual polish, Web Speech mic check across browsers, live CSV import & policy edit flow) and `ISS-001` (official organizer contract) remain open.

@@ -186,3 +186,12 @@ export {
   type RecordSchemaDef,
   type AiCsvPromptOptions,
 } from './records.js';
+
+export {
+  ChatPartKindSchema,
+  PolicyDiffEntrySchema,
+  TypedChatPartSchema,
+  type ChatPartKind,
+  type PolicyDiffEntry,
+  type TypedChatPart,
+} from './chat-parts.js';

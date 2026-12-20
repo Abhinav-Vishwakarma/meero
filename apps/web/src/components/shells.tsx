@@ -1,8 +1,8 @@
 'use client';
 
-import type { RoleKey } from '@meero/contracts';
 import { MEERO_MOTION, MeeroLogo } from '@meero/ui';
 import {
+  ArrowLeft,
   ChevronDown,
   ChevronRight,
   Command,
@@ -11,7 +11,6 @@ import {
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
-  Sparkles,
   Sun,
   UserCircle2,
   X,
@@ -27,16 +26,6 @@ import {
 } from '@/lib/navigation-registry';
 import { useUiStore } from '@/stores/ui-store';
 import { CommandPalette, NavIcon } from './command-palette';
-
-const DEMO_SWITCH_ROLES: readonly RoleKey[] = [
-  'demo_superuser',
-  'employee',
-  'dept_manager',
-  'reviewer',
-  'policy_manager',
-  'auditor',
-  'developer',
-];
 
 function ThemeToggleButton(): React.ReactElement {
   const theme = useUiStore((s) => s.theme);
@@ -175,18 +164,18 @@ export function PublicShell({ children }: { children: React.ReactNode }): React.
               Docs
             </Link>
             <Link
-              href="/demo"
+              href="/sign-in"
               className="hidden sm:inline-flex rounded-[var(--radius-md)] px-2.5 py-1.5 font-medium transition-colors hover:bg-[var(--surface-hover)]"
               style={{ color: 'var(--text-secondary)' }}
             >
-              Demo
+              Sign In
             </Link>
             <Link
               href="/assistant"
               className="meero-focus-ring rounded-full px-3.5 py-1.5 text-xs font-semibold text-white"
               style={{ backgroundColor: 'var(--accent-primary)' }}
             >
-              Launch App
+              Get Started
             </Link>
             <ThemeToggleButton />
           </nav>
@@ -218,7 +207,6 @@ export function ConversationalShell({
   const setMobileNavOpen = useUiStore((s) => s.setMobileNavOpen);
   const setCommandPaletteOpen = useUiStore((s) => s.setCommandPaletteOpen);
   const activeRole = useUiStore((s) => s.activeDemoRole);
-  const setActiveDemoRole = useUiStore((s) => s.setActiveDemoRole);
   const hydratePreferences = useUiStore((s) => s.hydratePreferences);
 
   useEffect(() => {
@@ -333,21 +321,6 @@ export function ConversationalShell({
 
       {/* Main workspace column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {isDemo && (
-          <div
-            className="flex items-center justify-center gap-2 border-b px-3 py-1.5 text-xs font-medium"
-            style={{
-              borderColor: 'var(--border)',
-              backgroundColor: 'var(--status-escalated-bg)',
-              color: 'var(--status-escalated)',
-            }}
-            role="status"
-          >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            Isolated Demo Workspace — Fictional Data &amp; Simulated Actions Only
-          </div>
-        )}
-
         <header
           className="flex h-12 shrink-0 items-center justify-between gap-2 border-b px-3"
           style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
@@ -382,7 +355,7 @@ export function ConversationalShell({
             {/* Breadcrumb header */}
             <div className="flex min-w-0 items-center gap-1.5 text-sm">
               <span className="hidden sm:inline text-xs" style={{ color: 'var(--text-muted)' }}>
-                {isDemo ? 'Demo' : 'Meero'} /
+                {isDemo ? 'Meero' : 'Advanced Controls'} /
               </span>
               <h1 className="truncate text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
                 {title}
@@ -391,23 +364,18 @@ export function ConversationalShell({
           </div>
 
           <div className="flex items-center gap-2">
-            <select
-              value={activeRole}
-              onChange={(e) => setActiveDemoRole(e.target.value as RoleKey)}
-              aria-label="Switch workspace role preview"
-              className="meero-focus-ring hidden sm:inline-block rounded-[var(--radius-md)] border px-2 py-1 text-xs font-medium"
+            <Link
+              href="/assistant"
+              className="meero-focus-ring inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors hover:bg-[var(--surface-hover)]"
               style={{
                 borderColor: 'var(--border)',
                 backgroundColor: 'var(--surface-elevated)',
                 color: 'var(--text-primary)',
               }}
             >
-              {DEMO_SWITCH_ROLES.map((r) => (
-                <option key={r} value={r}>
-                  {ROLE_DISPLAY_LABELS[r]}
-                </option>
-              ))}
-            </select>
+              <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+              <span>Chat</span>
+            </Link>
 
             <button
               type="button"

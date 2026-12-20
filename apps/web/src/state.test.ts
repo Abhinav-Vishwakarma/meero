@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { filterNavItems, getVisibleNavItems } from './lib/navigation-registry.js';
 import { clearTenantQueryCache, queryKeys } from './lib/query-keys.js';
 import { mergeExecutionEvents, parseSseEventData } from './lib/sse-client.js';
+import { filterSlashCommands, SLASH_COMMANDS } from './lib/slash-commands.js';
 import { useUiStore } from './stores/ui-store.js';
 
 describe('apps/web state & SSE client', () => {
@@ -87,5 +88,22 @@ describe('apps/web state & SSE client', () => {
     useUiStore.getState().resetUiState();
     expect(useUiStore.getState().sidebarCollapsed).toBe(false);
     expect(useUiStore.getState().commandPaletteOpen).toBe(false);
+  });
+
+  it('registers all 16 slash commands and excludes disabled demo/simulation nav links', () => {
+    expect(SLASH_COMMANDS).toHaveLength(16);
+    const adminCmds = filterSlashCommands('/policy', ['policy:read', 'policy:create']);
+    expect(adminCmds.map((c) => c.id)).toEqual(
+      expect.arrayContaining(['policy', 'policy-create', 'policy-edit']),
+    );
+
+    const readOnlyCmds = filterSlashCommands('/policy', ['policy:read']);
+    expect(readOnlyCmds.some((c) => c.id === 'policy-create')).toBe(false);
+
+    const allNav = getVisibleNavItems('org_admin');
+    expect(allNav.some((i) => i.href === '/demo')).toBe(false);
+    expect(allNav.some((i) => i.href === '/simulations')).toBe(false);
+    expect(allNav.some((i) => i.href === '/organization')).toBe(true);
+    expect(allNav.some((i) => i.href === '/activity')).toBe(true);
   });
 });

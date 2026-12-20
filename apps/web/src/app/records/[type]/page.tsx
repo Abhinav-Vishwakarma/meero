@@ -15,10 +15,10 @@ import {
   Sparkles,
   UploadCloud,
 } from 'lucide-react';
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import React, { useRef, useState } from 'react';
 import {
+  DeleteButton,
   EmptyState,
   ErrorState,
   LoadingState,
@@ -99,6 +99,11 @@ export default function RecordModulePage(): React.ReactElement {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['records', type] }),
   });
 
+  const deleteMut = useMutation({
+    mutationFn: (id: string) => apiFetch(`/api/v1/records/${type}/${id}`, { method: 'DELETE' }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['records', type] }),
+  });
+
   const promptMut = useMutation({
     mutationFn: () =>
       apiFetch<{ prompt: string }>(`/api/v1/records/${type}/ai-prompt`, {
@@ -162,14 +167,10 @@ export default function RecordModulePage(): React.ReactElement {
 
   return (
     <DashboardShell title={`Records · ${schema.pluralLabel}`}>
-      <div className="mb-3">
-        <Link href="/records" className="text-xs underline" style={{ color: 'var(--accent-primary)' }}>
-          ← Back to Company Records Hub
-        </Link>
-      </div>
-
       <PageHeader
         title={schema.pluralLabel}
+        backHref="/records"
+        backLabel="Back to Company Records"
         description={schema.description}
         actions={
           <div className="flex flex-wrap gap-2">
@@ -462,6 +463,12 @@ export default function RecordModulePage(): React.ReactElement {
                       >
                         <Archive className="h-3.5 w-3.5" />
                       </button>
+                      <DeleteButton
+                        label=""
+                        ariaLabel={`Delete record ${r.externalId}`}
+                        pending={deleteMut.isPending}
+                        onConfirm={() => deleteMut.mutate(r.id)}
+                      />
                     </div>
                   </td>
                 </tr>

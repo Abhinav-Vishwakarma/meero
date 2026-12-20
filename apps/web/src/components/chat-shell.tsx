@@ -55,11 +55,11 @@ export function ChatShell({
   onOpenHelp,
 }: ChatShellProps): React.ReactElement {
   const pathname = usePathname();
-  const theme = useUiStore((s) => s.theme);
+  const resolvedTheme = useUiStore((s) => s.resolvedTheme);
   const setTheme = useUiStore((s) => s.setTheme);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const isDark = theme === 'dark';
+  const isDark = resolvedTheme === 'dark';
 
   const sidebarContent = (
     <div className="flex h-full flex-col px-4 py-5">

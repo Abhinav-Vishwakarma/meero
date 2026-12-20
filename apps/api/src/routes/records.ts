@@ -549,4 +549,42 @@ export function registerRecordRoutes(app: MeeroFastifyApp, deps: AppDependencies
       });
     },
   );
+
+  // Permanent delete of a company record
+  app.delete<{ Params: { type: string; id: string } }>(
+    '/api/v1/records/:type/:id',
+    { schema: { tags: ['records'] } },
+    async (req) => {
+      const actor = await authenticateRequest(req, deps);
+      enforcePermission(actor, 'policy:retire', actor.organizationId, actor.isDemoOrg);
+      const recordType = RecordTypeSchema.parse(req.params.type);
+      const db = requireDatabase(deps.db);
+
+      const [deleted] = await db
+        .delete(companyRecords)
+        .where(
+          and(
+            eq(companyRecords.id, req.params.id),
+            eq(companyRecords.organizationId, actor.organizationId),
+            eq(companyRecords.recordType, recordType),
+          ),
+        )
+        .returning();
+      if (!deleted) throw new ApiHttpError(404, 'NOT_FOUND', 'Record not found.');
+
+      await recordAuditEvent(db, {
+        organizationId: actor.organizationId,
+        correlationId: req.correlationId,
+        actorType: 'user',
+        actorId: actor.principalId,
+        action: `record.${recordType}.deleted`,
+        resourceType: 'company_record',
+        resourceId: deleted.id,
+        outcome: 'success',
+        metadata: { externalId: deleted.externalId },
+      });
+
+      return { deleted: true, id: deleted.id };
+    },
+  );
 }

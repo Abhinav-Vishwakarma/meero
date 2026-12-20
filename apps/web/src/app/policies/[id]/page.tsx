@@ -3,9 +3,9 @@
 import type { DecisionEvaluationOutput } from '@meero/contracts';
 import { DecisionSummaryCard } from '@meero/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import { ErrorState, LoadingState, PageHeader, StatusBadge } from '@/components/shared-ui';
+import { DeleteButton, ErrorState, LoadingState, PageHeader, StatusBadge } from '@/components/shared-ui';
 import { DashboardShell } from '@/components/shells';
 import { apiFetch } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
@@ -28,6 +28,7 @@ interface PolicyDetail {
 
 export default function PolicyDetailPage(): React.ReactElement {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const qc = useQueryClient();
   const [content, setContent] = useState('');
   const [maxUsd, setMaxUsd] = useState('500');
@@ -75,6 +76,14 @@ export default function PolicyDetailPage(): React.ReactElement {
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: () => apiFetch(`/api/v1/policies/${id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: queryKeys.policies.all() });
+      router.push('/policies');
+    },
+  });
+
   const testMutation = useMutation({
     mutationFn: () =>
       apiFetch<DecisionEvaluationOutput>(`/api/v1/policies/${id}/test`, {
@@ -99,9 +108,11 @@ export default function PolicyDetailPage(): React.ReactElement {
     <DashboardShell title={`Policy · ${pol.code}`}>
       <PageHeader
         title={pol.title}
+        backHref="/policies"
+        backLabel="Back to Policies"
         description={`Code: ${pol.code} · Category: ${pol.category} · ${pol.versions.length} version(s)`}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={pol.status} />
             <button
               type="button"
@@ -119,6 +130,11 @@ export default function PolicyDetailPage(): React.ReactElement {
             >
               Publish Latest
             </button>
+            <DeleteButton
+              ariaLabel={`Delete policy ${pol.code}`}
+              pending={deleteMutation.isPending}
+              onConfirm={() => deleteMutation.mutate()}
+            />
           </div>
         }
       />

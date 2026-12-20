@@ -28,16 +28,16 @@ import { useUiStore } from '@/stores/ui-store';
 import { CommandPalette, NavIcon } from './command-palette';
 
 function ThemeToggleButton(): React.ReactElement {
-  const theme = useUiStore((s) => s.theme);
+  const resolvedTheme = useUiStore((s) => s.resolvedTheme);
   const setTheme = useUiStore((s) => s.setTheme);
-  const isDark = theme === 'dark';
+  const isDark = resolvedTheme === 'dark';
 
   return (
     <button
       type="button"
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
       aria-label={`Switch to ${isDark ? 'light' : 'dark'} theme`}
-      className="meero-focus-ring inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] border transition-colors hover:bg-[var(--surface-hover)]"
+      className="meero-focus-ring inline-flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition-colors hover:bg-[var(--surface-hover)]"
       style={{
         borderColor: 'var(--border)',
         backgroundColor: 'var(--surface)',
@@ -214,7 +214,7 @@ export function ConversationalShell({
   }, [hydratePreferences]);
 
   return (
-    <div className="flex h-screen overflow-hidden" style={{ backgroundColor: 'var(--bg)' }}>
+    <div className="meero-app-atmosphere flex h-screen overflow-hidden">
       <CommandPalette />
 
       {/* Desktop animated collapsible sidebar */}
@@ -222,7 +222,7 @@ export function ConversationalShell({
         initial={false}
         animate={{ width: sidebarCollapsed ? 68 : 256 }}
         transition={{ duration: MEERO_MOTION.duration.component, ease: MEERO_MOTION.ease }}
-        className="hidden md:flex shrink-0 flex-col border-r"
+        className="hidden md:flex shrink-0 flex-col border-r backdrop-blur-xl"
         style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
       >
         <div
@@ -322,7 +322,7 @@ export function ConversationalShell({
       {/* Main workspace column */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header
-          className="flex h-12 shrink-0 items-center justify-between gap-2 border-b px-3"
+          className="flex h-12 shrink-0 items-center justify-between gap-2 border-b px-3 backdrop-blur-xl"
           style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
         >
           <div className="flex min-w-0 items-center gap-2">

@@ -103,6 +103,8 @@ function NewPolicyForm(): React.ReactElement {
   return (
     <DashboardShell title="Create Policy">
       <PageHeader
+        backHref="/policies"
+        backLabel="Back to Policies"
         title="Create Policy"
         description="Start from scratch, pick a template, or extract a draft from uploaded company documents. Drafts never activate without publishing."
       />

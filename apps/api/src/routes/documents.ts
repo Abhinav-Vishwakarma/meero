@@ -472,4 +472,58 @@ export function registerDocumentRoutes(app: MeeroFastifyApp, deps: AppDependenci
       });
     },
   );
+
+  app.delete<{ Params: { id: string } }>(
+    '/api/v1/documents/:id',
+    { schema: { tags: ['documents'] } },
+    async (req) => {
+      const actor = await authenticateRequest(req, deps);
+      enforcePermission(actor, 'policy:retire', actor.organizationId, actor.isDemoOrg);
+      if (!isUuid(req.params.id)) throw new ApiHttpError(400, 'VALIDATION_ERROR', 'Invalid document ID.');
+      const db = requireDatabase(deps.db);
+
+      const [existing] = await db
+        .select()
+        .from(companyDocuments)
+        .where(
+          and(
+            eq(companyDocuments.id, req.params.id),
+            eq(companyDocuments.organizationId, actor.organizationId),
+          ),
+        )
+        .limit(1);
+      if (!existing) throw new ApiHttpError(404, 'NOT_FOUND', 'Document not found.');
+
+      await deactivateKnowledgeSource(
+        db,
+        deps.vectorStore,
+        actor.organizationId,
+        'document',
+        existing.id,
+      ).catch(() => undefined);
+
+      await db
+        .delete(companyDocuments)
+        .where(
+          and(
+            eq(companyDocuments.id, req.params.id),
+            eq(companyDocuments.organizationId, actor.organizationId),
+          ),
+        );
+
+      await recordAuditEvent(db, {
+        organizationId: actor.organizationId,
+        correlationId: req.correlationId,
+        actorType: 'user',
+        actorId: actor.principalId,
+        action: 'document.deleted',
+        resourceType: 'document',
+        resourceId: existing.id,
+        outcome: 'success',
+        metadata: { title: existing.title },
+      });
+
+      return { deleted: true, id: existing.id };
+    },
+  );
 }

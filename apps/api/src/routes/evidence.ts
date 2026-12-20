@@ -307,4 +307,38 @@ export function registerEvidenceRoutes(app: MeeroFastifyApp, deps: AppDependenci
         .send(Buffer.from(data));
     },
   );
+
+  app.delete<{ Params: { id: string } }>(
+    '/api/v1/evidence/:id',
+    { schema: { tags: ['evidence'] } },
+    async (req) => {
+      const actor = await authenticateRequest(req, deps);
+      enforcePermission(actor, 'evidence:verify', actor.organizationId, actor.isDemoOrg);
+      if (!isUuid(req.params.id)) throw new ApiHttpError(400, 'VALIDATION_ERROR', 'Invalid evidence ID.');
+      const db = requireDatabase(deps.db);
+
+      const [existing] = await db
+        .select()
+        .from(evidenceItems)
+        .where(
+          and(
+            eq(evidenceItems.id, req.params.id),
+            eq(evidenceItems.organizationId, actor.organizationId),
+          ),
+        )
+        .limit(1);
+      if (!existing) throw new ApiHttpError(404, 'NOT_FOUND', 'Evidence item not found.');
+
+      await db
+        .delete(evidenceItems)
+        .where(
+          and(
+            eq(evidenceItems.id, req.params.id),
+            eq(evidenceItems.organizationId, actor.organizationId),
+          ),
+        );
+
+      return { deleted: true, id: existing.id };
+    },
+  );
 }

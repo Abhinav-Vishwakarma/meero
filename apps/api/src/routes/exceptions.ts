@@ -131,4 +131,39 @@ export function registerExceptionRoutes(app: MeeroFastifyApp, deps: AppDependenc
       return updated;
     },
   );
+
+  app.delete<{ Params: { id: string } }>(
+    '/api/v1/exceptions/:id',
+    { schema: { tags: ['exceptions'] } },
+    async (req) => {
+      const actor = await authenticateRequest(req, deps);
+      enforcePermission(actor, 'exception:approve', actor.organizationId, actor.isDemoOrg);
+      if (!isUuid(req.params.id)) throw new ApiHttpError(400, 'VALIDATION_ERROR', 'Invalid exception ID.');
+      const db = requireDatabase(deps.db);
+
+      const [deleted] = await db
+        .delete(exceptions)
+        .where(
+          and(
+            eq(exceptions.id, req.params.id),
+            eq(exceptions.organizationId, actor.organizationId),
+          ),
+        )
+        .returning();
+      if (!deleted) throw new ApiHttpError(404, 'NOT_FOUND', 'Exception not found.');
+
+      await recordAuditEvent(db, {
+        organizationId: actor.organizationId,
+        correlationId: req.correlationId,
+        actorType: 'user',
+        actorId: actor.principalId,
+        action: 'exception.deleted',
+        resourceType: 'exception',
+        resourceId: deleted.id,
+        outcome: 'success',
+      });
+
+      return { deleted: true, id: deleted.id };
+    },
+  );
 }

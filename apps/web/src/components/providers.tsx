@@ -27,11 +27,21 @@ export function AppProviders({ children }: { children: React.ReactNode }): React
   );
 
   const theme = useUiStore((s) => s.theme);
+  const hydratePreferences = useUiStore((s) => s.hydratePreferences);
+  const setResolvedTheme = useUiStore((s) => s.setResolvedTheme);
 
+  // Hydrate persisted theme & sidebar preferences on mount
+  useEffect(() => {
+    hydratePreferences();
+  }, [hydratePreferences]);
+
+  // Keep <html class="dark"> and resolvedTheme perfectly synchronized
   useEffect(() => {
     const root = document.documentElement;
     const applyTheme = (mode: 'light' | 'dark') => {
       root.classList.toggle('dark', mode === 'dark');
+      root.style.colorScheme = mode;
+      setResolvedTheme(mode);
     };
 
     if (theme === 'system') {
@@ -44,7 +54,7 @@ export function AppProviders({ children }: { children: React.ReactNode }): React
 
     applyTheme(theme);
     return undefined;
-  }, [theme]);
+  }, [theme, setResolvedTheme]);
 
   return (
     <MotionConfig reducedMotion="user">

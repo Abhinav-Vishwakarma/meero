@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import React, { useState } from 'react';
 import {
+  DeleteButton,
   EmptyState,
   ErrorState,
   LoadingState,
@@ -74,6 +75,11 @@ export default function ExceptionsPage(): React.ReactElement {
 
   const revokeMutation = useMutation({
     mutationFn: (id: string) => apiFetch(`/api/v1/exceptions/${id}/revoke`, { method: 'POST' }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.exceptions.all() }),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => apiFetch(`/api/v1/exceptions/${id}`, { method: 'DELETE' }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.exceptions.all() }),
   });
 
@@ -202,6 +208,11 @@ export default function ExceptionsPage(): React.ReactElement {
                     Revoke
                   </button>
                 )}
+                <DeleteButton
+                  ariaLabel={`Delete exception ${ex.policyCode}`}
+                  pending={deleteMutation.isPending}
+                  onConfirm={() => deleteMutation.mutate(ex.id)}
+                />
               </div>
             </div>
           ))}

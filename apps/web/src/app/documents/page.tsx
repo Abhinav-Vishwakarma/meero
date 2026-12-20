@@ -12,6 +12,7 @@ import {
 import Link from 'next/link';
 import React, { useRef, useState } from 'react';
 import {
+  DeleteButton,
   EmptyState,
   ErrorState,
   LoadingState,
@@ -91,6 +92,13 @@ export default function DocumentsPage(): React.ReactElement {
   const archiveMutation = useMutation({
     mutationFn: (id: string) => apiFetch(`/api/v1/documents/${id}/archive`, { method: 'POST' }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.documents.all() }),
+  });
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => apiFetch(`/api/v1/documents/${id}`, { method: 'DELETE' }),
+    onSuccess: (_res, id) => {
+      if (selectedDoc?.id === id) setSelectedDoc(null);
+      void qc.invalidateQueries({ queryKey: queryKeys.documents.all() });
+    },
   });
   const retryMutation = useMutation({
     mutationFn: (id: string) => apiFetch(`/api/v1/documents/${id}/retry`, { method: 'POST' }),
@@ -390,6 +398,13 @@ export default function DocumentsPage(): React.ReactElement {
                   >
                     Import to Policy →
                   </Link>
+                  <span onClick={(e) => e.stopPropagation()}>
+                    <DeleteButton
+                      ariaLabel={`Delete document ${doc.title}`}
+                      pending={deleteMutation.isPending}
+                      onConfirm={() => deleteMutation.mutate(doc.id)}
+                    />
+                  </span>
                 </div>
               </div>
             ))}

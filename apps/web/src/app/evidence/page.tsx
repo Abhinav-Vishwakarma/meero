@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Download, Plus, UploadCloud, XCircle } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 import {
+  DeleteButton,
   EmptyState,
   ErrorState,
   LoadingState,
@@ -64,6 +65,11 @@ export default function EvidencePage(): React.ReactElement {
 
   const rejectMutation = useMutation({
     mutationFn: (id: string) => apiFetch(`/api/v1/evidence/${id}/reject`, { method: 'POST' }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.evidence.all() }),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => apiFetch(`/api/v1/evidence/${id}`, { method: 'DELETE' }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.evidence.all() }),
   });
 
@@ -243,6 +249,11 @@ export default function EvidencePage(): React.ReactElement {
                 >
                   <Download className="h-3.5 w-3.5" /> Download
                 </button>
+                <DeleteButton
+                  ariaLabel="Delete evidence item"
+                  pending={deleteMutation.isPending}
+                  onConfirm={() => deleteMutation.mutate(item.id)}
+                />
               </div>
             </div>
           ))}

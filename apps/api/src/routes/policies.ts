@@ -447,4 +447,58 @@ export function registerPolicyRoutes(app: MeeroFastifyApp, deps: AppDependencies
       modelUsed: 'deterministic-extractor',
     };
   });
+
+  app.delete<{ Params: { id: string } }>(
+    '/api/v1/policies/:id',
+    { schema: { tags: ['policies'] } },
+    async (req) => {
+      const actor = await authenticateRequest(req, deps);
+      enforcePermission(actor, 'policy:retire', actor.organizationId, actor.isDemoOrg);
+      if (!isUuid(req.params.id)) throw new ApiHttpError(400, 'VALIDATION_ERROR', 'Invalid policy ID.');
+      const db = requireDatabase(deps.db);
+
+      const [existing] = await db
+        .select()
+        .from(policies)
+        .where(
+          and(
+            eq(policies.id, req.params.id),
+            eq(policies.organizationId, actor.organizationId),
+          ),
+        )
+        .limit(1);
+      if (!existing) throw new ApiHttpError(404, 'NOT_FOUND', 'Policy not found.');
+
+      await deactivateKnowledgeSource(
+        db,
+        deps.vectorStore,
+        actor.organizationId,
+        'policy',
+        existing.id,
+      ).catch(() => undefined);
+
+      await db
+        .delete(policies)
+        .where(
+          and(
+            eq(policies.id, req.params.id),
+            eq(policies.organizationId, actor.organizationId),
+          ),
+        );
+
+      await recordAuditEvent(db, {
+        organizationId: actor.organizationId,
+        correlationId: req.correlationId,
+        actorType: 'user',
+        actorId: actor.principalId,
+        action: 'policy.deleted',
+        resourceType: 'policy',
+        resourceId: existing.id,
+        outcome: 'success',
+        metadata: { code: existing.code, title: existing.title },
+      });
+
+      return { deleted: true, id: existing.id };
+    },
+  );
 }

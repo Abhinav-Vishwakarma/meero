@@ -5,6 +5,7 @@ import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
 import {
+  DeleteButton,
   EmptyState,
   ErrorState,
   LoadingState,
@@ -36,6 +37,11 @@ export default function PoliciesPage(): React.ReactElement {
 
   const publishMutation = useMutation({
     mutationFn: (id: string) => apiFetch(`/api/v1/policies/${id}/publish`, { method: 'POST' }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.policies.all() }),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => apiFetch(`/api/v1/policies/${id}`, { method: 'DELETE' }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.policies.all() }),
   });
 
@@ -111,6 +117,11 @@ export default function PoliciesPage(): React.ReactElement {
                       Publish
                     </button>
                   )}
+                  <DeleteButton
+                    ariaLabel={`Delete policy ${pol.code}`}
+                    pending={deleteMutation.isPending}
+                    onConfirm={() => deleteMutation.mutate(pol.id)}
+                  />
                 </div>
               </div>
             );

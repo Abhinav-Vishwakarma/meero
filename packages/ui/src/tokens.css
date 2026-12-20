@@ -1,33 +1,39 @@
 :root {
-  /* Light theme — finalized Meero semantic tokens (Linear clarity + Meero brand) */
-  --bg: #F8FAFC;
-  --surface: #FFFFFF;
-  --surface-elevated: #F1F5F9;
-  --surface-hover: #E8EEF5;
-  --border: #E2E8F0;
-  --border-subtle: #EDF2F7;
-  --text-primary: #0F172A;
-  --text-secondary: #64748B;
-  --text-muted: #94A3B8;
-  --accent-primary: #4F46E5;
-  --accent-primary-hover: #4338CA;
-  --focus-ring: rgba(79, 70, 229, 0.35);
+  /* Light theme — unified electric-blue luminous atmosphere */
+  --bg: #F5F8FC;
+  --surface: rgba(255, 255, 255, 0.86);
+  --surface-elevated: rgba(235, 243, 255, 0.78);
+  --surface-hover: rgba(219, 234, 254, 0.72);
+  --border: rgba(15, 23, 42, 0.11);
+  --border-subtle: rgba(15, 23, 42, 0.06);
+  --text-primary: #0B1220;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --accent-primary: #1D6FE2;
+  --accent-primary-hover: #1558B8;
+  --focus-ring: rgba(29, 111, 226, 0.35);
 
   /* Brand accents */
   --brand-cyan: #49D8FF;
-  --brand-indigo: #818CF8;
-  --brand-violet: #C084FC;
-  --brand-midnight: #0B0D17;
-  --brand-gradient: linear-gradient(135deg, #49D8FF, #818CF8, #C084FC);
-  --brand-glow-soft: 0 0 0 1px rgba(129, 140, 248, 0.25), 0 8px 24px -8px rgba(73, 216, 255, 0.2);
+  --brand-indigo: #3B82F6;
+  --brand-violet: #60B5FF;
+  --brand-midnight: #030712;
+  --brand-gradient: linear-gradient(135deg, #1D6FE2, #49A8FF, #7DD3FC);
+  --brand-glow-soft: 0 0 0 1px rgba(29, 111, 226, 0.22), 0 10px 28px -10px rgba(29, 111, 226, 0.25);
 
-  /* Accessible semantic status colors (light theme foreground variants) */
+  /* Accessible semantic status colors (+ aliases used by StatusBadge) */
   --status-approve: #15803D;
+  --status-approved: #15803D;
   --status-approve-bg: rgba(34, 197, 94, 0.12);
+  --status-approved-bg: rgba(34, 197, 94, 0.12);
   --status-reject: #B91C1C;
+  --status-rejected: #B91C1C;
   --status-reject-bg: rgba(239, 68, 68, 0.12);
+  --status-rejected-bg: rgba(239, 68, 68, 0.12);
   --status-pending: #B45309;
+  --status-warning: #B45309;
   --status-pending-bg: rgba(245, 158, 11, 0.14);
+  --status-warning-bg: rgba(245, 158, 11, 0.14);
   --status-info: #1D4ED8;
   --status-info-bg: rgba(59, 130, 246, 0.12);
   --status-escalated: #7E22CE;
@@ -35,7 +41,7 @@
 
   /* Shadows & radii */
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.1);
+  --shadow-md: 0 10px 30px -10px rgba(29, 111, 226, 0.14);
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
@@ -44,35 +50,41 @@
 }
 
 .dark {
-  /* Dark theme — finalized Meero semantic tokens (Midnight Galxe atmosphere + Linear precision) */
-  --bg: #0B0D17;
-  --surface: #121522;
-  --surface-elevated: #1A1E2E;
-  --surface-hover: #21263B;
-  --border: #282D40;
-  --border-subtle: #1E2235;
-  --text-primary: #F1F5F9;
-  --text-secondary: #B5B8CC;
-  --text-muted: #7C8199;
-  --accent-primary: #818CF8;
-  --accent-primary-hover: #A5B4FC;
-  --focus-ring: rgba(129, 140, 248, 0.45);
-  --brand-glow-soft: 0 0 0 1px rgba(129, 140, 248, 0.35), 0 12px 32px -12px rgba(73, 216, 255, 0.25);
+  /* Dark theme — unified midnight-blue + electric-blue horizon scheme */
+  --bg: #030712;
+  --surface: rgba(7, 16, 36, 0.78);
+  --surface-elevated: rgba(12, 26, 54, 0.8);
+  --surface-hover: rgba(24, 48, 92, 0.65);
+  --border: rgba(96, 181, 255, 0.18);
+  --border-subtle: rgba(96, 181, 255, 0.09);
+  --text-primary: #F1F6FF;
+  --text-secondary: #A9BDD8;
+  --text-muted: #7088AA;
+  --accent-primary: #60B5FF;
+  --accent-primary-hover: #8ACEFF;
+  --focus-ring: rgba(96, 181, 255, 0.45);
+  --brand-glow-soft: 0 0 0 1px rgba(96, 181, 255, 0.3), 0 14px 36px -12px rgba(29, 111, 226, 0.4);
 
-  /* Accessible semantic status colors (dark theme foreground variants) */
+  /* Accessible semantic status colors (+ aliases) */
   --status-approve: #4ADE80;
+  --status-approved: #4ADE80;
   --status-approve-bg: rgba(34, 197, 94, 0.16);
+  --status-approved-bg: rgba(34, 197, 94, 0.16);
   --status-reject: #F87171;
-  --status-reject-bg: rgba(239, 68, 68, 0.16);
+  --status-rejected: #F87171;
+  --status-reject-bg: rgba(239, 68, 68, 0.18);
+  --status-rejected-bg: rgba(239, 68, 68, 0.18);
   --status-pending: #FBBF24;
-  --status-pending-bg: rgba(245, 158, 11, 0.16);
+  --status-warning: #FBBF24;
+  --status-pending-bg: rgba(245, 158, 11, 0.18);
+  --status-warning-bg: rgba(245, 158, 11, 0.18);
   --status-info: #60A5FA;
-  --status-info-bg: rgba(59, 130, 246, 0.16);
+  --status-info-bg: rgba(59, 130, 246, 0.18);
   --status-escalated: #C084FC;
-  --status-escalated-bg: rgba(168, 85, 247, 0.18);
+  --status-escalated-bg: rgba(168, 85, 247, 0.2);
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 14px 36px -8px rgba(0, 0, 0, 0.55);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 18px 42px -12px rgba(0, 0, 0, 0.65);
 }
 
 @keyframes meero-gradient-shift {
@@ -81,8 +93,13 @@
 }
 
 @keyframes meero-skeleton-pulse {
-  0%, 100% { opacity: 0.55; }
+  0%, 100% { opacity: 0.5; }
   50% { opacity: 0.9; }
+}
+
+@keyframes meero-horizon-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -10px, 0) scale(1.03); }
 }
 
 .meero-active-glow {
@@ -102,7 +119,7 @@
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--focus-ring);
 }
 
-/* Reference 1 — Electric-blue atmospheric landing hero (midnight -> horizon -> near-white) */
+/* Landing page hero atmosphere (midnight -> electric blue horizon -> near-white) */
 .meero-landing-hero-bg {
   background:
     radial-gradient(120% 70% at 50% 82%, rgba(245, 248, 252, 1) 0%, rgba(168, 214, 255, 0.92) 22%, rgba(41, 128, 242, 0.72) 44%, rgba(7, 25, 68, 0.96) 72%, #030712 100%),
@@ -128,41 +145,51 @@
     radial-gradient(95% 110% at 50% 0%, rgba(126, 200, 255, 0.78) 0%, rgba(28, 108, 224, 0.55) 38%, rgba(4, 9, 20, 0.96) 76%, #03060E 100%);
 }
 
-/* Reference 2 — Immersive muted atmospheric chat canvas (zero hard box borders) */
+/* Global unified electric-blue atmospheric background for ALL app UI */
+.meero-app-atmosphere,
 .meero-chat-atmosphere {
-  background:
-    radial-gradient(70% 60% at 78% 18%, rgba(219, 214, 240, 0.75) 0%, transparent 65%),
-    radial-gradient(65% 55% at 18% 85%, rgba(196, 214, 245, 0.65) 0%, transparent 65%),
-    linear-gradient(145deg, #F0EFF7 0%, #E9ECF6 48%, #F4F2F8 100%);
+  background-color: #F5F8FC;
+  background-image:
+    radial-gradient(75% 55% at 85% 12%, rgba(96, 181, 255, 0.28) 0%, transparent 62%),
+    radial-gradient(70% 55% at 15% 88%, rgba(29, 111, 226, 0.16) 0%, transparent 65%),
+    linear-gradient(160deg, #F8FBFF 0%, #EEF5FF 52%, #F5F8FC 100%);
+  color: var(--text-primary);
 }
 
+.dark .meero-app-atmosphere,
 .dark .meero-chat-atmosphere {
-  background:
-    radial-gradient(65% 55% at 82% 20%, rgba(110, 92, 128, 0.34) 0%, transparent 62%),
-    radial-gradient(60% 55% at 22% 80%, rgba(62, 54, 82, 0.45) 0%, transparent 68%),
-    linear-gradient(145deg, #1E1929 0%, #312B3F 50%, #443B53 100%);
+  background-color: #030712;
+  background-image:
+    radial-gradient(1.1px 1.1px at 12% 16%, rgba(215, 236, 255, 0.45) 50%, transparent 100%),
+    radial-gradient(1px 1px at 34% 24%, rgba(190, 224, 255, 0.35) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 68% 12%, rgba(255, 255, 255, 0.42) 50%, transparent 100%),
+    radial-gradient(1px 1px at 84% 28%, rgba(180, 220, 255, 0.35) 50%, transparent 100%),
+    radial-gradient(85% 60% at 50% 100%, rgba(29, 111, 226, 0.34) 0%, rgba(12, 42, 96, 0.28) 38%, transparent 72%),
+    radial-gradient(60% 50% at 82% 15%, rgba(56, 152, 255, 0.2) 0%, transparent 62%),
+    linear-gradient(165deg, #02050E 0%, #061229 48%, #071A3C 100%);
+  color: var(--text-primary);
 }
 
 .meero-chat-pill-cta {
-  background-color: #1A1724;
-  color: #F6F2EB;
+  background: linear-gradient(135deg, #0B1220, #1D6FE2);
+  color: #FFFFFF;
 }
 
 .dark .meero-chat-pill-cta {
-  background-color: #F6F2EB;
-  color: #1A1724;
+  background: linear-gradient(135deg, #FFFFFF, #CFE8FF);
+  color: #061024;
 }
 
 .meero-chat-composer-surface {
-  background-color: rgba(255, 255, 255, 0.92);
-  color: #1A1724;
-  box-shadow: 0 20px 50px -18px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  background-color: rgba(255, 255, 255, 0.94);
+  color: #0B1220;
+  box-shadow: 0 20px 50px -18px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(29, 111, 226, 0.16);
 }
 
 .dark .meero-chat-composer-surface {
-  background-color: #F6F2EB;
-  color: #1A1724;
-  box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.16);
+  background-color: rgba(244, 248, 255, 0.96);
+  color: #0B1220;
+  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(125, 211, 252, 0.35);
 }
 
 @media (prefers-reduced-motion: reduce) {

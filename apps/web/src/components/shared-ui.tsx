@@ -9,32 +9,128 @@ import {
   type ColumnDef,
   type SortingState,
 } from '@tanstack/react-table';
-import { AlertCircle, ArrowUpDown, Loader2, Search } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowUpDown, Loader2, Search, Trash2 } from 'lucide-react';
+import { motion } from 'motion/react';
+import Link from 'next/link';
 import React, { useState } from 'react';
+
+/** Consistently formatted pill Back button used across detail and sub-pages. */
+export function BackButton({
+  href,
+  label = 'Back',
+}: {
+  href: string;
+  label?: string;
+}): React.ReactElement {
+  return (
+    <Link
+      href={href}
+      className="meero-focus-ring group mb-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium backdrop-blur-md transition-colors hover:bg-[var(--surface-hover)]"
+      style={{
+        borderColor: 'var(--border)',
+        backgroundColor: 'var(--surface)',
+        color: 'var(--text-primary)',
+      }}
+    >
+      <ArrowLeft
+        className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5"
+        aria-hidden="true"
+      />
+      <span>{label}</span>
+    </Link>
+  );
+}
+
+/** Accessible inline confirm-delete button preventing accidental deletion. */
+export function DeleteButton({
+  onConfirm,
+  pending = false,
+  label = 'Delete',
+  ariaLabel = 'Delete item',
+}: {
+  onConfirm: () => void;
+  pending?: boolean;
+  label?: string;
+  ariaLabel?: string;
+}): React.ReactElement {
+  const [confirming, setConfirming] = useState(false);
+
+  if (confirming) {
+    return (
+      <span className="inline-flex items-center gap-1">
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => {
+            onConfirm();
+            setConfirming(false);
+          }}
+          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white transition-opacity disabled:opacity-50"
+          style={{ backgroundColor: 'var(--status-reject)' }}
+        >
+          {pending ? <Loader2 className="h-3 w-3 animate-spin" /> : 'Confirm'}
+        </button>
+        <button
+          type="button"
+          onClick={() => setConfirming(false)}
+          className="rounded-full border px-2 py-1 text-[11px] font-medium"
+          style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
+        >
+          Cancel
+        </button>
+      </span>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => setConfirming(true)}
+      aria-label={ariaLabel}
+      className="meero-focus-ring inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors hover:bg-[var(--status-reject-bg)]"
+      style={{ borderColor: 'var(--border)', color: 'var(--status-reject)' }}
+    >
+      <Trash2 className="h-3 w-3" aria-hidden="true" />
+      <span>{label}</span>
+    </button>
+  );
+}
 
 export function PageHeader({
   title,
   description,
   actions,
+  backHref,
+  backLabel,
 }: {
   title: string;
   description?: string;
   actions?: React.ReactNode;
+  backHref?: string;
+  backLabel?: string;
 }): React.ReactElement {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h2 className="text-xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-          {title}
-        </h2>
-        {description && (
-          <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
-            {description}
-          </p>
-        )}
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28 }}
+      className="mb-6"
+    >
+      {backHref && <BackButton href={backHref} label={backLabel ?? 'Back'} />}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+            {title}
+          </h2>
+          {description && (
+            <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
+              {description}
+            </p>
+          )}
+        </div>
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-    </div>
+    </motion.div>
   );
 }
 

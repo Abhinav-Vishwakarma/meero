@@ -1,0 +1,4 @@
+department_id,department_name,manager_id,status
+DEPT-ENG,Engineering,EMP-002,active
+DEPT-FIN,Finance,EMP-003,active
+DEPT-OPS,Operations,EMP-002,active

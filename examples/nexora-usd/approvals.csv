@@ -1,0 +1,3 @@
+approval_id,approver_id,resource_type,resource_id,authorization_scope,status,approved_at
+APR-501,EMP-003,expense,EXP-2026-002,"Up to USD 1,000.00",approved,2026-12-12T10:30:00Z
+APR-502,EMP-003,invoice,INV-8810,"Up to USD 2,000.00",approved,2026-12-05T11:00:00Z

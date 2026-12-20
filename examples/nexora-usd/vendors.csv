@@ -1,0 +1,4 @@
+vendor_id,vendor_name,verification_status,bank_account_reference
+VND-101,CloudMatrix Systems Inc,verified,MASKED-4102
+VND-102,RapidHost Cloud,unverified_bank_change,MASKED-7788
+VND-103,Zenith Office Supplies,verified,MASKED-2291

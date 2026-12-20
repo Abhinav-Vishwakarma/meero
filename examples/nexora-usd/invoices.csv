@@ -1,0 +1,4 @@
+invoice_id,vendor_id,invoice_date,amount_minor,currency_code,payment_status
+INV-8810,VND-101,2026-12-01,180000,USD,verified
+INV-8811,VND-102,2026-12-12,45000,USD,pending
+INV-8812,VND-103,2026-12-14,25000,USD,verified

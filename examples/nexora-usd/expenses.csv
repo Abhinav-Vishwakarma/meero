@@ -1,0 +1,4 @@
+expense_id,employee_id,expense_date,amount_minor,currency_code,category,receipt_id,status
+EXP-2026-001,EMP-001,2026-12-10,7500,USD,travel_meal,RCP-401,submitted
+EXP-2026-002,EMP-001,2026-12-11,65000,USD,equipment,RCP-402,submitted
+EXP-2026-003,EMP-004,2026-12-15,5000,USD,travel_meal,,submitted

@@ -1,0 +1,5 @@
+transaction_id,customer_id,purchase_date,amount_minor,currency_code,payment_status
+TXN-9001,CUST-1001,2026-12-10,5000,USD,captured
+TXN-9002,CUST-1002,2026-11-29,12000,USD,captured
+TXN-9003,CUST-1003,2026-11-29,12000,USD,captured
+TXN-9004,CUST-1001,2026-12-05,4200,USD,duplicate

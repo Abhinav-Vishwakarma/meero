@@ -1,0 +1,4 @@
+customer_id,full_name,email,account_status
+CUST-1001,Ananya Sharma,ananya.demo@example.com,active
+CUST-1002,Rohan Verma,rohan.demo@example.com,active
+CUST-1003,Meera Iyer,meera.demo@example.com,active

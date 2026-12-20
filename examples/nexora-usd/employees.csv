@@ -1,0 +1,5 @@
+employee_id,full_name,email,department_id,designation,manager_id,joining_date,employment_status
+EMP-001,Aarav Menon,aarav.demo@example.com,DEPT-ENG,Senior Engineer,EMP-002,2024-03-15,active
+EMP-002,Priya Nair,priya.demo@example.com,DEPT-ENG,Engineering Manager,EMP-003,2022-06-01,active
+EMP-003,Vikram Rao,vikram.demo@example.com,DEPT-FIN,Finance Director,,2021-01-10,active
+EMP-004,Neha Kapoor,neha.demo@example.com,DEPT-OPS,Operations Associate,EMP-002,2026-11-15,probation

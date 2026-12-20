@@ -510,3 +510,14 @@ Newest entry on top. Keep concise, factual, and grounded in actual executed chec
 - **Changed:** Hijacked the SSE response before writing event frames. The chat composer now auto-grows to a readable maximum height. Landing workspace actions route unauthenticated users through Clerk sign-in. The Advanced Controls shell includes the signed-in user identity and logout control.
 - **Verification:** API/web typechecks passed; API Vitest 20/20; web Vitest 6/6; web production build was invoked successfully. Browser verification remains required.
 - **Suggested Commit Message:** `fix(ui): retain SSE stream and improve workspace entry`
+
+---
+
+## Handoff 028 â€” Judge Input Specification and Bulk Evaluation (`MEERO-031`)
+
+- **Date:** 2026-12-20
+- **Changed:** Added exact judge documentation, four schema-validated example datasets, shared `JudgeBulkPayloadSchema`, deterministic external-AI prompt builder, authenticated `/developer/judge` workspace, and Redis-compatible job state/lock. `evaluateJudgeCase` is shared by the public challenge route and bulk queue, so the organizer-shaped result is identical and expected metadata is never evaluated.
+- **Security/runtime:** The API requires `agent:manage`; jobs are scoped to the authenticated organization. The queue starts one case every three seconds and permits one active job globally via atomic cache lock. Results expire after 24 hours. Worker execution is process-resident and cannot resume after an API restart; do not call it durable processing.
+- **Verification:** contracts/cache builds, API/web typechecks, API Vitest 21/21, web Vitest 6/6, and `check:docs` all passed. All 1/2/10/100 sample JSON files validated with `JudgeBulkPayloadSchema` and matched deterministic-engine expected outputs.
+- **Remaining:** Real Clerk/Redis browser smoke of `/developer/judge`; no automated browser test exists by scope.
+- **Suggested Commit Message:** `feat(judge): add self-contained bulk evaluation workspace`

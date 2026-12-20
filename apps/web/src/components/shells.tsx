@@ -281,7 +281,7 @@ export function ConversationalShell({
           className={`border-t p-2.5 ${sidebarCollapsed ? 'flex justify-center' : ''}`}
           style={{ borderColor: 'var(--border-subtle)' }}
         >
-          {Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) ? (
+          {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? (
             <WorkspaceProfile collapsed={sidebarCollapsed} />
           ) : sidebarCollapsed ? (
             <span

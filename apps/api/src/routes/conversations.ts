@@ -58,10 +58,6 @@ function inferAmountAndCurrency(text: string): { amountMinor: number; currencyCo
   return { amountMinor: 0, currencyCode: /\b(?:INR|rupee|rs\.?)\b|₹/i.test(text) ? 'INR' : 'USD' };
 }
 
-function inferAmountMinor(text: string): number {
-  return inferAmountAndCurrency(text).amountMinor;
-}
-
 function inferCategory(text: string): 'expense' | 'refund' | 'purchase' {
   const lower = text.toLowerCase();
   if (lower.includes('refund') || lower.includes('chargeback')) return 'refund';
@@ -832,7 +828,7 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
       }
 
       // Persist assistant message linked to request & decision
-      const [assistantMsg] = await db
+      await db
         .insert(messages)
         .values({
           organizationId: actor.organizationId,

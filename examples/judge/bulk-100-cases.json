@@ -1,0 +1,4604 @@
+{
+  "cases": [
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000001",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-001",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 1.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000001",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 1",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000001",
+            "policyCode": "POL-EXP-001",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000002",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-002",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 2.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000002",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 2",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000002",
+            "policyCode": "POL-EXP-002",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000003",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-003",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 3.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000003",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 3",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000003",
+            "policyCode": "POL-EXP-003",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000004",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-004",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 4.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000004",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 4",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000004",
+            "policyCode": "POL-EXP-004",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000005",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-005",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 5.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000005",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 5",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000005",
+            "policyCode": "POL-EXP-005",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000006",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-006",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 6.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000006",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 6",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000006",
+            "policyCode": "POL-EXP-006",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000007",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-007",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 7.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000007",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 7",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000007",
+            "policyCode": "POL-EXP-007",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000008",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-008",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 8.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000008",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 8",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000008",
+            "policyCode": "POL-EXP-008",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000009",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-009",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 9.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000009",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 9",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000009",
+            "policyCode": "POL-EXP-009",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000010",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-010",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 10.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000010",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 10",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000010",
+            "policyCode": "POL-EXP-010",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000011",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-011",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 11.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000011",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 11",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000011",
+            "policyCode": "POL-EXP-011",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000012",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-012",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 12.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000012",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 12",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000012",
+            "policyCode": "POL-EXP-012",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000013",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-013",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 13.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000013",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 13",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000013",
+            "policyCode": "POL-EXP-013",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000014",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-014",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 14.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000014",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 14",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000014",
+            "policyCode": "POL-EXP-014",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000015",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-015",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 15.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000015",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 15",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000015",
+            "policyCode": "POL-EXP-015",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000016",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-016",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 16.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000016",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 16",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000016",
+            "policyCode": "POL-EXP-016",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000017",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-017",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 17.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000017",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 17",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000017",
+            "policyCode": "POL-EXP-017",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000018",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-018",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 18.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000018",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 18",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000018",
+            "policyCode": "POL-EXP-018",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000019",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-019",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 19.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000019",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 19",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000019",
+            "policyCode": "POL-EXP-019",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000020",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-020",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 20.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000020",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 20",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000020",
+            "policyCode": "POL-EXP-020",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000021",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-021",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 21.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000021",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 21",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000021",
+            "policyCode": "POL-EXP-021",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000022",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-022",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 22.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000022",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 22",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000022",
+            "policyCode": "POL-EXP-022",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000023",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-023",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 23.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000023",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 23",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000023",
+            "policyCode": "POL-EXP-023",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000024",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-024",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 24.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000024",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 24",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000024",
+            "policyCode": "POL-EXP-024",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000025",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-025",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 25.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000025",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 25",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000025",
+            "policyCode": "POL-EXP-025",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000026",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-026",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 26.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000026",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 26",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000026",
+            "policyCode": "POL-EXP-026",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000027",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-027",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 27.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000027",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 27",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000027",
+            "policyCode": "POL-EXP-027",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000028",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-028",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 28.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000028",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 28",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000028",
+            "policyCode": "POL-EXP-028",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000029",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-029",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 29.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000029",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 29",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000029",
+            "policyCode": "POL-EXP-029",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000030",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-030",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 30.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000030",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 30",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000030",
+            "policyCode": "POL-EXP-030",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000031",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-031",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 31.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000031",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 31",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000031",
+            "policyCode": "POL-EXP-031",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000032",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-032",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 32.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000032",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 32",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000032",
+            "policyCode": "POL-EXP-032",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000033",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-033",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 33.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000033",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 33",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000033",
+            "policyCode": "POL-EXP-033",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000034",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-034",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 34.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000034",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 34",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000034",
+            "policyCode": "POL-EXP-034",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000035",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-035",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 35.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000035",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 35",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000035",
+            "policyCode": "POL-EXP-035",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000036",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-036",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 36.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000036",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 36",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000036",
+            "policyCode": "POL-EXP-036",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000037",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-037",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 37.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000037",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 37",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000037",
+            "policyCode": "POL-EXP-037",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000038",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-038",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 38.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000038",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 38",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000038",
+            "policyCode": "POL-EXP-038",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000039",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-039",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 39.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000039",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 39",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000039",
+            "policyCode": "POL-EXP-039",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000040",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-040",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 40.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000040",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 40",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000040",
+            "policyCode": "POL-EXP-040",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000041",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-041",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 41.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000041",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 41",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000041",
+            "policyCode": "POL-EXP-041",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000042",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-042",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 42.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000042",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 42",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000042",
+            "policyCode": "POL-EXP-042",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000043",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-043",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 43.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000043",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 43",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000043",
+            "policyCode": "POL-EXP-043",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000044",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-044",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 44.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000044",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 44",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000044",
+            "policyCode": "POL-EXP-044",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000045",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-045",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 45.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000045",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 45",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000045",
+            "policyCode": "POL-EXP-045",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000046",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-046",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 46.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000046",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 46",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000046",
+            "policyCode": "POL-EXP-046",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000047",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-047",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 47.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000047",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 47",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000047",
+            "policyCode": "POL-EXP-047",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000048",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-048",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 48.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000048",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 48",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000048",
+            "policyCode": "POL-EXP-048",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000049",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-049",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 49.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000049",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 49",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000049",
+            "policyCode": "POL-EXP-049",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000050",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-050",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 50.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000050",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 50",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000050",
+            "policyCode": "POL-EXP-050",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000051",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-051",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 51.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000051",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 51",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000051",
+            "policyCode": "POL-EXP-051",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000052",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-052",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 52.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000052",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 52",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000052",
+            "policyCode": "POL-EXP-052",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000053",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-053",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 53.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000053",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 53",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000053",
+            "policyCode": "POL-EXP-053",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000054",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-054",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 54.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000054",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 54",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000054",
+            "policyCode": "POL-EXP-054",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000055",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-055",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 55.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000055",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 55",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000055",
+            "policyCode": "POL-EXP-055",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000056",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-056",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 56.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000056",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 56",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000056",
+            "policyCode": "POL-EXP-056",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000057",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-057",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 57.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000057",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 57",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000057",
+            "policyCode": "POL-EXP-057",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000058",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-058",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 58.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000058",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 58",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000058",
+            "policyCode": "POL-EXP-058",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000059",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-059",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 59.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000059",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 59",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000059",
+            "policyCode": "POL-EXP-059",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000060",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-060",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 60.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000060",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 60",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000060",
+            "policyCode": "POL-EXP-060",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000061",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-061",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 61.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000061",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 61",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000061",
+            "policyCode": "POL-EXP-061",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000062",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-062",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 62.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000062",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 62",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000062",
+            "policyCode": "POL-EXP-062",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000063",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-063",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 63.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000063",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 63",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000063",
+            "policyCode": "POL-EXP-063",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000064",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-064",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 64.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000064",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 64",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000064",
+            "policyCode": "POL-EXP-064",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000065",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-065",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 65.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000065",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 65",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000065",
+            "policyCode": "POL-EXP-065",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000066",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-066",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 66.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000066",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 66",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000066",
+            "policyCode": "POL-EXP-066",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000067",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-067",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 67.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000067",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 67",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000067",
+            "policyCode": "POL-EXP-067",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000068",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-068",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 68.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000068",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 68",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000068",
+            "policyCode": "POL-EXP-068",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000069",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-069",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 69.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000069",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 69",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000069",
+            "policyCode": "POL-EXP-069",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000070",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-070",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 70.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000070",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 70",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000070",
+            "policyCode": "POL-EXP-070",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000071",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-071",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 71.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000071",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 71",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000071",
+            "policyCode": "POL-EXP-071",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000072",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-072",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 72.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000072",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 72",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000072",
+            "policyCode": "POL-EXP-072",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000073",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-073",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 73.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000073",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 73",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000073",
+            "policyCode": "POL-EXP-073",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000074",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-074",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 74.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000074",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 74",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000074",
+            "policyCode": "POL-EXP-074",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000075",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-075",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 75.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000075",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 75",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000075",
+            "policyCode": "POL-EXP-075",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000076",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-076",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 76.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000076",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 76",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000076",
+            "policyCode": "POL-EXP-076",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000077",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-077",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 77.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000077",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 77",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000077",
+            "policyCode": "POL-EXP-077",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000078",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-078",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 78.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000078",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 78",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000078",
+            "policyCode": "POL-EXP-078",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000079",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-079",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 79.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000079",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 79",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000079",
+            "policyCode": "POL-EXP-079",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000080",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-080",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 80.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000080",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 80",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000080",
+            "policyCode": "POL-EXP-080",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000081",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-081",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 81.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000081",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 81",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000081",
+            "policyCode": "POL-EXP-081",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000082",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-082",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 82.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000082",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 82",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000082",
+            "policyCode": "POL-EXP-082",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000083",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-083",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 83.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000083",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 83",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000083",
+            "policyCode": "POL-EXP-083",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000084",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-084",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 84.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000084",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 84",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000084",
+            "policyCode": "POL-EXP-084",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000085",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-085",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 85.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000085",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 85",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000085",
+            "policyCode": "POL-EXP-085",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000086",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-086",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 86.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000086",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 86",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000086",
+            "policyCode": "POL-EXP-086",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000087",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-087",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 87.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000087",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 87",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000087",
+            "policyCode": "POL-EXP-087",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000088",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-088",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 88.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000088",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 88",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000088",
+            "policyCode": "POL-EXP-088",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000089",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-089",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 89.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000089",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 89",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000089",
+            "policyCode": "POL-EXP-089",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000090",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-090",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 90.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000090",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 90",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000090",
+            "policyCode": "POL-EXP-090",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000091",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-091",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 91.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000091",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 91",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000091",
+            "policyCode": "POL-EXP-091",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000092",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-092",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 92.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000092",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 92",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000092",
+            "policyCode": "POL-EXP-092",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000093",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-093",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 93.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000093",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 93",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000093",
+            "policyCode": "POL-EXP-093",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000094",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-094",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 94.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000094",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 94",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000094",
+            "policyCode": "POL-EXP-094",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000095",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-095",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 95.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000095",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 95",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000095",
+            "policyCode": "POL-EXP-095",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000096",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-096",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 96.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000096",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 96",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000096",
+            "policyCode": "POL-EXP-096",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000097",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-097",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 97.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000097",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 97",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000097",
+            "policyCode": "POL-EXP-097",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000098",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-098",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 98.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000098",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 98",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000098",
+            "policyCode": "POL-EXP-098",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000099",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-099",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 99.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000099",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 99",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000099",
+            "policyCode": "POL-EXP-099",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000100",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-100",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 100.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000100",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 100",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000100",
+            "policyCode": "POL-EXP-100",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    }
+  ]
+}

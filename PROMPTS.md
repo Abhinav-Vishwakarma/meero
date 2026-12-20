@@ -457,3 +457,13 @@ This file is a genuine, chronological record of AI-assisted development for **Me
 - **Observed:** Completed decision timelines continued to show rotating indicators for earlier event rows.
 - **Implemented:** The renderer now derives a settled display state for earlier in-progress milestones once a real terminal event is present. It does not add or fabricate completion events.
 - **Verification:** Web typecheck and web Vitest 6/6 passed.
+
+---
+
+## Entry 031 â€” Judge Input Specification and Bulk Evaluation
+
+- **Date:** 2026-12-20
+- **Request:** Give judges an exact self-contained input specification, examples, deterministic AI dataset-generation prompt, and authenticated bulk evaluation workspace without changing the public organizer endpoint.
+- **Implemented:** Added `docs/hackathon` guides, `examples/judge` datasets (1/2/10/100 cases), shared Zod bulk contracts, a Redis-compatible single-job queue, shared public/bulk evaluator mapper, and `/developer/judge` prompt-builder/editor/results UI. The starfield responds to queue activity and honors the existing reduced-motion behavior.
+- **Actual verification:** contracts/cache builds passed; API/web typechecks passed; API Vitest 21/21; web Vitest 6/6; docs check passed; all sample files validated and engine-executed with matching expected outcomes.
+- **Limitation:** Queue state is cached for 24 hours and runner execution is process-resident, so a deployment restart does not resume an in-flight job. Clerk and Redis browser smoke remain pending.

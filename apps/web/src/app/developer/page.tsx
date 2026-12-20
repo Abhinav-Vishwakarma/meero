@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, Trash2 } from 'lucide-react';
+import Link from 'next/link';
 import React, { useState } from 'react';
 import { ErrorState, LoadingState, PageHeader, StatusBadge } from '@/components/shared-ui';
 import { DeveloperShell } from '@/components/shells';
@@ -66,17 +67,7 @@ export default function DeveloperPage(): React.ReactElement {
       <PageHeader
         title="Developer Console"
         description="Scoped API keys (SHA-256 hashed at rest), simulated webhooks, and Swagger OpenAPI reference."
-        actions={
-          <a
-            href={`${API_BASE_URL}/docs`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-white"
-            style={{ backgroundColor: 'var(--accent-primary)' }}
-          >
-            Open Swagger UI <ExternalLink className="h-3.5 w-3.5" />
-          </a>
-        }
+        actions={<div className="flex items-center gap-2"><Link href="/developer/judge" className="rounded-full border px-4 py-1.5 text-xs font-semibold" style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }}>Judge Bulk Evaluation</Link><a href={`${API_BASE_URL}/docs`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-white" style={{ backgroundColor: 'var(--accent-primary)' }}>Open Swagger UI <ExternalLink className="h-3.5 w-3.5" /></a></div>}
       />
 
       {keysQ.isLoading ? (

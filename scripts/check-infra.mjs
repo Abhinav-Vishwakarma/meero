@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { URL } from 'node:url';
 
 // Load root .env without external dependencies (never prints secret values)
 function loadDotEnv() {

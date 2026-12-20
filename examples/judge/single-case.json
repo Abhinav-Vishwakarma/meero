@@ -1,0 +1,50 @@
+{
+  "cases": [
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000001",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "expense",
+        "actionType": "reimburse_expense",
+        "targetResource": "EMP-001",
+        "money": {
+          "amountMinor": 25000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Fictional reimbursable workshop expense 1.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000001",
+            "sourceType": "verified_upload",
+            "scanStatus": "verified",
+            "label": "Receipt 1",
+            "facts": {
+              "amountMinor": 25000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000001",
+            "policyCode": "POL-EXP-001",
+            "category": "expense",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 50000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": []
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    }
+  ]
+}

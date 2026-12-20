@@ -18,7 +18,7 @@ interface Star {
  * - Pauses automatically when tab is hidden.
  * - Honors prefers-reduced-motion.
  */
-export function StarField({ className = '' }: { className?: string }): React.ReactElement {
+export function StarField({ className = '', speed = 1 }: { className?: string; speed?: number }): React.ReactElement {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -30,6 +30,7 @@ export function StarField({ className = '' }: { className?: string }): React.Rea
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const driftSpeed = Number.isFinite(speed) ? Math.min(3, Math.max(0, speed)) : 1;
 
     let width = 0;
     let height = 0;
@@ -72,7 +73,7 @@ export function StarField({ className = '' }: { className?: string }): React.Rea
         if (!s) continue;
 
         if (!prefersReduced) {
-          s.z -= 0.00055;
+          s.z -= 0.00055 * driftSpeed;
           if (s.z <= 0.08) {
             stars[i] = createStar(false);
             continue;

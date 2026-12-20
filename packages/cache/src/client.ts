@@ -4,6 +4,8 @@ import { Redis as IoRedis } from 'ioredis';
 export interface CacheClient {
   get(key: string): Promise<string | null>;
   set(key: string, value: string, ttlSeconds?: number): Promise<void>;
+  /** Atomically acquire a short-lived distributed lock when the key is absent. */
+  setIfAbsent(key: string, value: string, ttlSeconds: number): Promise<boolean>;
   del(key: string): Promise<void>;
   ping(): Promise<string>;
   disconnect(): Promise<void>;
@@ -44,6 +46,10 @@ export function createCacheClient(config: CacheClientConfig): CacheClient {
           await client.set(key, value);
         }
       },
+      setIfAbsent: async (key, value, ttlSeconds) => {
+        const result = await client.set(key, value, { ex: ttlSeconds, nx: true });
+        return result === 'OK';
+      },
       del: async (key) => {
         await client.del(key);
       },
@@ -61,6 +67,10 @@ export function createCacheClient(config: CacheClientConfig): CacheClient {
       } else {
         await client.set(key, value);
       }
+    },
+    setIfAbsent: async (key, value, ttlSeconds) => {
+      const result = await client.set(key, value, 'EX', ttlSeconds, 'NX');
+      return result === 'OK';
     },
     del: async (key) => {
       await client.del(key);

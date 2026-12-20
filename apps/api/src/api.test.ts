@@ -24,6 +24,7 @@ function createTestDeps(overrides: Partial<AppDependencies> = {}): AppDependenci
     isDemoOrg: false,
   };
 
+  const values = new Map<string, string>();
   return {
     logger: createLogger({ level: 'silent', stream: silentStream }),
     metrics: new MetricsCollector(),
@@ -40,6 +41,22 @@ function createTestDeps(overrides: Partial<AppDependencies> = {}): AppDependenci
     resolveActor: async (id) => (id.clerkUserId === 'clerk-a' ? actorA : null),
     evaluateDecision: evaluateDecisionRequest,
     checkReadiness: async () => ({ db: 'ok', cache: 'ok' }),
+    cache: {
+      get: async (key) => values.get(key) ?? null,
+      set: async (key, value) => {
+        values.set(key, value);
+      },
+      setIfAbsent: async (key, value) => {
+        if (values.has(key)) return false;
+        values.set(key, value);
+        return true;
+      },
+      del: async (key) => {
+        values.delete(key);
+      },
+      ping: async () => 'PONG',
+      disconnect: async () => undefined,
+    },
     ...overrides,
   };
 }
@@ -296,6 +313,43 @@ describe('Meero Platform API', () => {
     expect(caseD.statusCode).toBe(200);
     expect(caseD.json().decision).toBe('escalate');
 
+    await app.close();
+  });
+
+  it('validates and queues authenticated self-contained judge bulk cases without exposing expected answers', async () => {
+    const app = await buildApp(createTestDeps());
+    const payload = {
+      cases: [
+        {
+          request: {
+            requestId: '77777777-7777-4777-8777-777777777777',
+            organizationId: ORG_A,
+            category: 'expense',
+            actionType: 'reimburse_expense',
+            targetResource: 'emp-001',
+            money: { amountMinor: 25000, currencyCode: 'USD' },
+            requesterMessage: 'Reimburse an eligible workshop expense.',
+            evidence: [{ versionId: EV_1, sourceType: 'verified_upload', scanStatus: 'verified', label: 'Receipt', facts: { amountMinor: 25000, currencyCode: 'USD', receiptPresent: true } }],
+            policies: [{ policyVersionId: POL_V1, policyCode: 'POL-EXP-001', category: 'expense', status: 'active', effectiveFrom: '2026-01-01T00:00:00.000Z', maxAmountMinor: 50000, currencyCode: 'USD', requiresReceipt: true }],
+          },
+          expected: { decision: 'approve' },
+        },
+      ],
+    };
+    const headers = { authorization: 'Bearer valid-a' };
+    const validate = await app.inject({ method: 'POST', url: '/api/v1/judge/bulk/validate', headers, payload });
+    expect(validate.statusCode).toBe(200);
+    expect(validate.json().requestCount).toBe(1);
+
+    const start = await app.inject({ method: 'POST', url: '/api/v1/judge/bulk/evaluate', headers, payload });
+    expect(start.statusCode).toBe(202);
+    const job = start.json();
+    expect(job.cases[0].output).toBeUndefined();
+    await new Promise<void>((resolve) => setTimeout(resolve, 20));
+    const status = await app.inject({ method: 'GET', url: `/api/v1/judge/bulk/${job.id}`, headers });
+    expect(status.statusCode).toBe(200);
+    expect(status.json().cases[0].output.decision).toBe('approve');
+    expect(status.json().cases[0].pass).toBe(true);
     await app.close();
   });
 });

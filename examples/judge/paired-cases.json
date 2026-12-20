@@ -1,0 +1,104 @@
+{
+  "cases": [
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000201",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-201",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Please process the same fictional refund request.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000201",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Receipt 201",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000201",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z",
+        "transactionDate": "2026-12-10T00:00:00.000Z",
+        "beneficiaryId": "CUST-201",
+        "exceptionRegisterStatus": "available"
+      },
+      "expected": {
+        "decision": "approve"
+      }
+    },
+    {
+      "request": {
+        "requestId": "10000000-0000-4000-8000-000000000202",
+        "organizationId": "20000000-0000-4000-8000-000000000001",
+        "category": "refund",
+        "actionType": "issue_refund",
+        "targetResource": "CUST-201",
+        "money": {
+          "amountMinor": 120000,
+          "currencyCode": "USD"
+        },
+        "requesterMessage": "Please process the same fictional refund request.",
+        "claims": [],
+        "evidence": [
+          {
+            "versionId": "30000000-0000-4000-8000-000000000202",
+            "sourceType": "system_ledger",
+            "scanStatus": "verified",
+            "label": "Receipt 201",
+            "facts": {
+              "amountMinor": 120000,
+              "currencyCode": "USD",
+              "receiptPresent": true
+            }
+          }
+        ],
+        "policies": [
+          {
+            "policyVersionId": "40000000-0000-4000-8000-000000000201",
+            "policyCode": "POL-REF-14D",
+            "category": "refund",
+            "status": "active",
+            "effectiveFrom": "2026-01-01T00:00:00.000Z",
+            "maxAmountMinor": 500000,
+            "currencyCode": "USD",
+            "requiresReceipt": true,
+            "requiredEvidenceTypes": [],
+            "maxDaysSinceTransaction": 14
+          }
+        ],
+        "exceptions": [],
+        "evaluatedAt": "2026-12-20T00:00:00.000Z",
+        "transactionDate": "2026-11-20T00:00:00.000Z",
+        "beneficiaryId": "CUST-201",
+        "exceptionRegisterStatus": "available"
+      },
+      "expected": {
+        "decision": "reject"
+      }
+    }
+  ]
+}

@@ -122,6 +122,30 @@ Content-Type: application/json
     ],
   },
   {
+    slug: 'judge-evaluation',
+    title: 'Judge Evaluation Guide',
+    description: 'Self-contained deterministic test cases, the isolated challenge API, and authenticated bulk scoring.',
+    category: 'Hackathon',
+    sections: [
+      {
+        heading: 'What the evaluator accepts',
+        body: 'Each isolated case supplies its own request, evidence, policies, exceptions, and evaluation dates. The evaluator does not read uploaded files, organization records, previous chats, or vector-search content. Monetary values are non-negative integer minor units; timestamps are ISO-8601 UTC.',
+      },
+      {
+        heading: 'Executable rules',
+        body: 'Active, effective policies can enforce a maximum amount, currency, receipt requirement, evidence source types, refund calendar-day window, employee tenure, and vendor-bank verification. Exception registers may be available, unavailable, or conflicting. Requester claims and unverified documents never become authoritative evidence.',
+      },
+      {
+        heading: 'Public challenge API',
+        body: 'POST /api/v1/challenge/evaluate is the isolated provisional organizer endpoint. It accepts a DecisionRequestInput JSON object with no authentication and returns exactly case_id, decision, reason_code, evidence_ids, missing_fields, explanation, and simulated. The endpoint is independent of the authenticated bulk workspace.',
+      },
+      {
+        heading: 'Bulk workspace',
+        body: 'Signed-in organization owners, administrators, and developers with agent:manage can open /developer/judge. It accepts { cases: [{ request, expected? }] }, validates up to 100 unique UUID request IDs, evaluates sequentially with at least three seconds between starts, and keeps expected metadata outside the evaluator input.',
+      },
+    ],
+  },
+  {
     slug: 'integrations',
     title: 'Integrations & Storage',
     description: 'Neon PostgreSQL, Upstash Redis, Blomp S3 (path-style), Gemini, Groq, and Langfuse.',

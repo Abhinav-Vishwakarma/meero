@@ -2,6 +2,7 @@
 
 - **Last Updated:** 2026-12-20
 - **Current Phase:** Final hackathon sprint in review (`MEERO-030`). Challenge tests, current-policy resolution, safe attachment claims, and Railway root deployment configuration are implemented; live browser/cloud verification remains.
+- **Judge bulk evaluation (`MEERO-031`):** Public docs now include a repository-derived judge guide; `/developer/judge` is a server-authorized bulk workspace. It validates 1-100 self-contained cases and queues them in the configured Redis-compatible cache with an atomic single-job lock and three-second dispatch spacing. Expected metadata is never passed to the evaluator. Browser/Redis deployment verification remains pending.
 - **Railway:** Root `railway.json` now supplies Railpack's API build/start commands; `pnpm --filter @meero/api... build` passed locally.
 - **Latest verification (2026-12-20):** API typecheck passed; API Vitest 17/17; decision-engine Vitest 28/28 (including 16 challenge scenarios); production workspace build completed successfully.
 - **P0 refund workflow repair:** Natural-language evaluation requests now bypass general-chat refusal, resolve exact verified tenant transaction/customer records, and invoke the deterministic engine. API tests are now 20/20 and decision-engine tests 29/29. Browser verification is still pending.

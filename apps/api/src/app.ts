@@ -26,6 +26,7 @@ import { registerEvidenceRoutes } from './routes/evidence.js';
 import { registerExceptionRoutes } from './routes/exceptions.js';
 import { registerHealthRoutes } from './routes/health.js';
 import { registerKnowledgeRoutes } from './routes/knowledge.js';
+import { registerJudgeBulkRoutes } from './routes/judge-bulk.js';
 import { registerMetricsRoutes } from './routes/metrics.js';
 import { registerNotificationRoutes } from './routes/notifications.js';
 import { registerOrganizationRoutes } from './routes/organizations.js';
@@ -111,6 +112,7 @@ export async function buildApp(deps: AppDependencies): Promise<MeeroFastifyApp> 
   registerCorrelationAndErrors(app, deps.metrics);
   registerHealthRoutes(app, deps);
   registerChallengeRoutes(app, deps);
+  registerJudgeBulkRoutes(app, deps);
   registerDemoRoutes(app, deps);
   registerAuthRoutes(app, deps);
   registerDecisionRoutes(app, deps);

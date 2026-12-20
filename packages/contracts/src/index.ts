@@ -73,6 +73,24 @@ export {
 } from './decision-pipeline.js';
 
 export {
+  JudgeExpectedResultSchema,
+  JudgeBulkCaseSchema,
+  JudgeBulkPayloadSchema,
+  JudgeBulkJobStatusSchema,
+  JudgeBulkCaseStatusSchema,
+  JudgeScenarioSchema,
+  JudgePromptConfigSchema,
+  buildJudgeGenerationPrompt,
+  type JudgeExpectedResult,
+  type JudgeBulkCase,
+  type JudgeBulkPayload,
+  type JudgeBulkJobStatus,
+  type JudgeBulkCaseStatus,
+  type JudgeScenario,
+  type JudgePromptConfig,
+} from './judge-bulk.js';
+
+export {
   ProbabilitySchema,
   NoulQuestionSchema,
   ChoiceQuestionSchema,

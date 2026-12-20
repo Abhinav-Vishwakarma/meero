@@ -9,6 +9,7 @@ applications:
             - cd ../.. && pnpm install --frozen-lockfile
         build:
           commands:
+            - cd ../.. && node scripts/deploy-bootstrap.mjs
             - cd ../.. && pnpm --filter @meero/web... build
       artifacts:
         baseDirectory: .next

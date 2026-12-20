@@ -20,6 +20,7 @@
     "db:generate": "pnpm --filter @meero/database db:generate",
     "db:migrate": "pnpm --filter @meero/database db:migrate",
     "db:seed": "pnpm --filter @meero/database db:seed",
+    "deploy:bootstrap": "node scripts/deploy-bootstrap.mjs",
     "dev:api": "pnpm --filter @meero/api dev",
     "dev:web": "pnpm --filter @meero/web dev"
   },

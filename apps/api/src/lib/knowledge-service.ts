@@ -31,6 +31,7 @@ export interface KnowledgeRetrievalParams {
   topK?: number;
   minSimilarity?: number;
   includeHistorical?: boolean;
+  applicablePolicyVersionIds?: readonly string[];
 }
 
 export interface KnowledgeRetrievalResult {
@@ -624,6 +625,13 @@ export async function retrieveKnowledge(
     for (const hit of qdrantHits) {
       const row = dbChunks.find((c) => c.id === hit.chunkId);
       if (!row) continue;
+      if (
+        row.sourceType === 'policy' &&
+        !params.includeHistorical &&
+        (!params.applicablePolicyVersionIds || !params.applicablePolicyVersionIds.includes(row.versionId))
+      ) {
+        continue;
+      }
       if (!allowAllDepts && row.visibilityScope === 'department' && row.departmentId !== params.actorDepartmentId) {
         continue;
       }
@@ -670,9 +678,12 @@ export async function retrieveKnowledge(
       .filter((r) => !existingIds.has(r.id))
       .filter(
         (r) =>
-          allowAllDepts ||
-          r.visibilityScope === 'org' ||
-          r.departmentId === params.actorDepartmentId,
+          (r.sourceType !== 'policy' ||
+            params.includeHistorical ||
+            Boolean(params.applicablePolicyVersionIds?.includes(r.versionId))) &&
+          (allowAllDepts ||
+            r.visibilityScope === 'org' ||
+            r.departmentId === params.actorDepartmentId),
       )
       .map((r) => {
         const hay = `${r.title} ${r.sectionHeading ?? ''} ${r.content}`.toLowerCase();

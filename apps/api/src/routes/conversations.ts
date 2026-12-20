@@ -14,8 +14,6 @@ import {
   exceptions,
   inArray,
   messages,
-  policies,
-  policyVersions,
 } from '@meero/database';
 import type { MeeroFastifyApp } from '../app.js';
 import {
@@ -27,6 +25,7 @@ import {
 } from '../lib/audit.js';
 import { classifyAssistantIntent } from '../lib/intent-router.js';
 import { retrieveKnowledge } from '../lib/knowledge-service.js';
+import { resolveApplicablePolicyVersions } from '../lib/policy-resolver.js';
 import { authenticateRequest, enforcePermission } from '../plugins/auth.js';
 import { ApiHttpError } from '../plugins/correlation-and-errors.js';
 import type { AppDependencies } from '../types.js';
@@ -402,6 +401,11 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
 
         const includeHistorical = intentResult.intent === 'POLICY_COMPARISON';
 
+        const applicablePolicies = await resolveApplicablePolicyVersions(
+          db,
+          actor.organizationId,
+          actor.departmentId,
+        );
         const retrieval = await retrieveKnowledge(db, deps.embeddings, deps.vectorStore, {
           organizationId: actor.organizationId,
           query: retrievalQuery,
@@ -410,6 +414,7 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
           topK: deps.ragTopK ?? 6,
           minSimilarity: deps.ragMinSimilarity ?? 0.35,
           includeHistorical,
+          applicablePolicyVersionIds: applicablePolicies.map(({ version }) => version.id),
         });
 
         let responseType:
@@ -529,40 +534,24 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
       });
 
       // Retrieve org's ACTIVE policies from PostgreSQL
-      const activePolicies = await db
-        .select()
-        .from(policies)
-        .where(
-          and(
-            eq(policies.organizationId, actor.organizationId),
-            eq(policies.status, 'active'),
-          ),
-        );
+      const applicablePolicies = await resolveApplicablePolicyVersions(
+        db,
+        actor.organizationId,
+        actor.departmentId,
+      );
 
-      const activeVersionIds = activePolicies
-        .map((p) => p.activeVersionId)
-        .filter((id): id is string => Boolean(id));
-      const pVersions =
-        activeVersionIds.length > 0
-          ? await db
-              .select()
-              .from(policyVersions)
-              .where(inArray(policyVersions.id, activeVersionIds))
-          : [];
-
-      const policyInputs = activePolicies.map((pol) => {
-        const ver = pVersions.find((v) => v.id === pol.activeVersionId);
+      const policyInputs = applicablePolicies.map(({ policy: pol, version: ver }) => {
         const rules = (ver?.rulesJson ?? {}) as {
           maxAutoApproveMinor?: number;
           currencyCode?: string;
           requiresReceipt?: boolean;
         };
         return {
-          policyVersionId: ver?.id ?? pol.id,
+          policyVersionId: ver.id,
           policyCode: pol.code,
           category: pol.category,
           status: 'active' as const,
-          effectiveFrom: ver?.effectiveFrom.toISOString() ?? '2026-01-01T00:00:00.000Z',
+          effectiveFrom: ver.effectiveFrom.toISOString(),
           maxAmountMinor: rules.maxAutoApproveMinor ?? 50_000,
           currencyCode: rules.currencyCode ?? 'USD',
           requiresReceipt: rules.requiresReceipt ?? true,
@@ -620,7 +609,7 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
           facts: {
             amountMinor: extracted.amountMinor ?? amountMinor,
             currencyCode: extracted.currencyCode ?? currencyCode,
-            receiptPresent: extracted.receiptPresent ?? true,
+            receiptPresent: extracted.receiptPresent === true,
           },
         };
       });
@@ -636,7 +625,7 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
           ),
         );
       const exceptionInputs = activeExceptions.map((ex) => {
-        const matchingPol = activePolicies.find((p) => p.id === ex.policyId);
+        const matchingPol = applicablePolicies.find(({ policy }) => policy.id === ex.policyId)?.policy;
         return {
           id: ex.id,
           policyCode: matchingPol?.code ?? 'POL-GEN',

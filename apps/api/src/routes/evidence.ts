@@ -4,6 +4,7 @@ import { and, desc, eq, evidenceItems, evidenceVersions } from '@meero/database'
 import { buildTenantObjectKey, sanitizeFilename, validateFileBuffer } from '@meero/storage';
 import type { MeeroFastifyApp } from '../app.js';
 import { isUuid, recordAuditEvent, requireDatabase } from '../lib/audit.js';
+import { extractDocumentText } from '../lib/document-parser.js';
 import { authenticateRequest, enforcePermission } from '../plugins/auth.js';
 import { ApiHttpError } from '../plugins/correlation-and-errors.js';
 import type { AppDependencies } from '../types.js';
@@ -55,6 +56,13 @@ export function registerEvidenceRoutes(app: MeeroFastifyApp, deps: AppDependenci
       const amountRaw = fields.amountMinor?.value;
       const amountMinor =
         amountRaw && /^\d+$/.test(amountRaw) ? Number.parseInt(amountRaw, 10) : undefined;
+      let extractedText = '';
+      let extractionError: string | undefined;
+      try {
+        extractedText = await extractDocumentText(buffer, validation.verifiedMimeType, safeName);
+      } catch (error: unknown) {
+        extractionError = error instanceof Error ? error.message : 'Attachment extraction failed.';
+      }
 
       const [item] = await db
         .insert(evidenceItems)
@@ -91,8 +99,10 @@ export function registerEvidenceRoutes(app: MeeroFastifyApp, deps: AppDependenci
           scanStatus: 'pending',
           extractedDataJson: {
             label,
-            receiptPresent: true,
             storageDriver,
+            extractedText: extractedText.slice(0, 100_000),
+            extractionStatus: extractionError ? 'failed' : 'extracted_unverified',
+            ...(extractionError ? { extractionError } : {}),
             ...(amountMinor !== undefined ? { amountMinor, currencyCode: 'USD' } : {}),
           },
           uploadedBy: actor.principalId,

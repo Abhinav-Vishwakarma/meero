@@ -453,6 +453,26 @@ Newest entry on top. Keep concise, factual, and grounded in actual executed chec
 
 ---
 
+## Handoff 023 — Read-Only Policy, Attachment, and SSE Audit (`MEERO-030`)
+
+- **Date:** 2026-12-20
+- **Actual results:** API readiness reported DB/Redis/Qdrant `ok`; Qdrant `/healthz` passed. `node scripts/verify-qdrant-rag-live.mjs` failed at authenticated reindex with documented demo headers (`401 UNAUTHENTICATED`).
+- **P0 findings:** Policy retrieval does not revalidate chunks against a policy's active/effective version; attachment contents are neither extracted into evidence nor sent to AI; UI never calls the existing SSE client and waits for final POST completion.
+- **Documents created:** `docs/audits/{POLICY_VERSIONING_AUDIT,ATTACHMENT_PROCESSING_AUDIT,SSE_STREAMING_AUDIT}.md` and `docs/testing/{POLICY_VERSIONING_AND_VECTOR_SYNC,ATTACHMENT_ANALYSIS_TESTING,SSE_MANUAL_TESTING}.md`.
+- **No app logic changed.** Obtain user approval before implementing the documented remediation sequence.
+- **Suggested Commit Message:** `docs(audit): document policy, attachment, and SSE gaps`
+
+---
+
+## Handoff 024 — Railway Root Deployment Config
+
+- **Date:** 2026-12-20
+- **Changed:** Added root `railway.json` for Railpack repository-root deployments. It builds the API dependency graph with `pnpm --filter @meero/api... build` and starts `node apps/api/dist/server.js`.
+- **Validation:** Exact filtered API build passed; `railway.json` parsed as valid JSON.
+- **Suggested Commit Message:** `fix(deploy): configure Railway API build at repository root`
+
+---
+
 ## Handoff 022 — First-Login Auth & Organization Repair (`MEERO-029`, `IN_REVIEW`)
 
 - **Date:** 2026-12-20

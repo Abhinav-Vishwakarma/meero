@@ -381,3 +381,24 @@ This file is a genuine, chronological record of AI-assisted development for **Me
 - **Validation:** `npm.cmd run typecheck` PASS (28/28); `npm.cmd run test` PASS (28/28). Full lint is blocked by pre-existing `scripts/check-infra.mjs` global configuration failure (`URL` undefined).
 
 - **Follow-up:** `POST /api/v1/orgs` previously still required a membership. It now uses the verified Clerk subject to create the internal user, owner membership, and requested first organization when no membership exists; `npm.cmd run typecheck` passed (28/28).
+
+---
+
+## Entry 023 — Policy, Attachment, and SSE Audit (`MEERO-030`)
+
+- **Date:** 2026-12-20
+- **Instruction Summary:** Audit policy versioning/Qdrant synchronization, attachment processing, and live SSE activity before modifying application logic.
+- **Actual Runtime Evidence:** `/health/ready` reported DB, cache, and Qdrant `ok`; Qdrant health passed. `node scripts/verify-qdrant-rag-live.mjs` failed at authenticated reindex with `401 UNAUTHENTICATED` using its documented demo headers.
+- **P0 Findings:** Policy RAG retrieval does not authoritative-revalidate policy chunks against `activeVersionId` and effective dates; attachments are not read/analyzed by AI; the chat UI never opens the existing SSE endpoint and waits for the final POST result.
+- **Documents:** `docs/audits/POLICY_VERSIONING_AUDIT.md`, `ATTACHMENT_PROCESSING_AUDIT.md`, `SSE_STREAMING_AUDIT.md`, and associated manual test plans. No runtime application logic changed.
+
+---
+
+## Entry 024 — Critical Audit Repair Start (`MEERO-030`)
+
+- **Date:** 2026-12-20
+- **Implemented:** `resolveApplicablePolicyVersions` now governs chat knowledge and deterministic evaluation policy selection by organization, publication, department scope, and effective date. RAG excludes policy chunks outside that resolver. Evidence uploads persist bounded extracted text/status and no longer assume a file is a receipt.
+- **Validation:** `npm.cmd run typecheck` PASS (28/28); `pnpm.cmd --filter @meero/api test` PASS (17/17).
+- **Remaining:** Durable vector outbox processing, multimodal attachment analysis/record comparison, asynchronous SSE run lifecycle, and authenticated isolated runtime tests remain `IN_PROGRESS`.
+
+- **Railway repair:** Added root `railway.json`, because Railway ignores `apps/api/railway.json` for a repository-root deployment. The root config runs `pnpm install --frozen-lockfile && pnpm --filter @meero/api... build` and starts `node apps/api/dist/server.js`; the filtered build passed locally.

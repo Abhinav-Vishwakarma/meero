@@ -33,6 +33,10 @@
 
 ## 2. Live Demo & Judge Access
 
+[![Watch the Meero Demo](https://img.youtube.com/vi/gug_pfs3BU0/maxresdefault.jpg)](https://www.youtube.com/watch?v=gug_pfs3BU0)
+
+▶️ **[Watch the Meero Demo on YouTube](https://www.youtube.com/watch?v=gug_pfs3BU0)**
+
 | Service | Live URL |
 |---|---|
 | **Email** | `taskwale@gmail.com` |

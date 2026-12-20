@@ -179,6 +179,29 @@ async function start() {
   process.on('SIGTERM', () => void close());
 
   await app.listen({ port: env.PORT, host: '0.0.0.0' });
+
+  const safeHost = (rawUrl?: string): string => {
+    if (!rawUrl) return 'not-set';
+    try {
+      return new URL(rawUrl).host;
+    } catch {
+      return 'configured';
+    }
+  };
+
+  console.log(
+    [
+      '',
+      `=== Meero API Ready (http://localhost:${env.PORT}) ===`,
+      `  DB      : driver=${env.DB_DRIVER} (${safeHost(env.DATABASE_URL)})`,
+      `  Cache   : driver=${env.CACHE_DRIVER} (${safeHost(env.CACHE_DRIVER === 'upstash' ? env.UPSTASH_REDIS_REST_URL : (env.REDIS_URL ?? 'redis://localhost:6379'))})`,
+      `  Storage : primary=blomp (${env.BLOMP_BUCKET ? `bucket=${env.BLOMP_BUCKET}` : 'not-set'})${env.NODE_ENV !== 'production' ? ' + local-dev fallback' : ''}`,
+      `  Qdrant  : ${env.ENABLE_QDRANT ? `enabled (${safeHost(env.QDRANT_URL)}, collection=${env.QDRANT_COLLECTION})` : 'disabled'}`,
+      `  AI      : gemini=${env.GOOGLE_GENERATIVE_AI_API_KEY ? 'configured' : 'missing'}, groq=${env.GROQ_API_KEY ? 'configured' : 'missing'}, decision2=${env.ENABLE_DECISIONS_API ? 'enabled' : 'disabled'}, embeddings=${env.ENABLE_EMBEDDINGS ? 'enabled' : 'disabled'}`,
+      `  Swagger : ${enableSwagger ? `http://localhost:${env.PORT}/docs` : 'disabled'}`,
+      '',
+    ].join('\n'),
+  );
 }
 
 start().catch((err: unknown) => {

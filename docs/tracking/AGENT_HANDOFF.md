@@ -450,3 +450,13 @@ Newest entry on top. Keep concise, factual, and grounded in actual executed chec
   - `ISS-002`: Blomp S3 presigned URL and path-style behavior must be smoke-tested before relying on presigned downloads in `MEERO-006`.
 - **Recommended Next Action:** Claim `MEERO-002` in `PROJECT_TRACKER.md` and scaffold the pnpm + Turborepo monorepo (`package.json`, `turbo.json`, `packages/config`, `packages/contracts`, ESLint/boundary checks, GitHub Actions CI).
 - **Suggested Commit Message:** `chore(repo): establish modular engineering foundation`
+
+---
+
+## Handoff 022 — First-Login Auth & Organization Repair (`MEERO-029`, `IN_REVIEW`)
+
+- **Date:** 2026-12-20
+- **Changed:** Added verified-token-only `POST /api/v1/auth/bootstrap`; it idempotently provisions the Clerk subject, an initial non-demo owner workspace, membership, and owner role. Clerk sign-in/sign-up now complete bootstrap at `/auth/complete` before redirecting to `/assistant`. Repaired stale organization URLs and clear Query cache/UI state before Clerk logout.
+- **Validation:** `npm.cmd run typecheck` PASSED (28/28 tasks); `npm.cmd run test` PASSED (28/28 tasks; API 17, web 6). `npm.cmd run lint` is blocked by existing unrelated `scripts/check-infra.mjs:31` (`URL is not defined`).
+- **Remaining:** Live Clerk browser verification and a dedicated bootstrap integration test are required before marking verified.
+- **Suggested Commit Message:** `fix(auth): provision Clerk users and repair workspace entry flow`

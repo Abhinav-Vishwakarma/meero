@@ -23,6 +23,22 @@ export interface ApiRequestOptions {
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') ?? 'http://localhost:3001';
 
+let clerkTokenGetter: (() => Promise<string | null>) | null = null;
+
+export function setClerkTokenGetter(getter: (() => Promise<string | null>) | null): void {
+  clerkTokenGetter = getter;
+}
+
+async function resolveAuthToken(explicit?: string | null): Promise<string | null> {
+  if (explicit) return explicit;
+  if (!clerkTokenGetter) return null;
+  try {
+    return await clerkTokenGetter();
+  } catch {
+    return null;
+  }
+}
+
 function buildBaseHeaders(token?: string | null): Record<string, string> {
   const correlationId =
     typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -73,7 +89,8 @@ export async function apiFetch<TResponse>(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<TResponse> {
-  const headers = buildBaseHeaders(options.token);
+  const token = await resolveAuthToken(options.token);
+  const headers = buildBaseHeaders(token);
   if (options.body !== undefined) {
     headers['Content-Type'] = 'application/json';
   }
@@ -101,7 +118,8 @@ export async function apiUpload<TResponse>(
   formData: FormData,
   options: { token?: string | null; signal?: AbortSignal } = {},
 ): Promise<TResponse> {
-  const headers = buildBaseHeaders(options.token);
+  const token = await resolveAuthToken(options.token);
+  const headers = buildBaseHeaders(token);
   const res = await fetch(`${API_BASE_URL}${path}`, {
     method: 'POST',
     headers,
@@ -117,7 +135,8 @@ export async function apiUpload<TResponse>(
 }
 
 export async function apiDownload(path: string, fallbackFilename: string): Promise<void> {
-  const headers = buildBaseHeaders();
+  const token = await resolveAuthToken();
+  const headers = buildBaseHeaders(token);
   const res = await fetch(`${API_BASE_URL}${path}`, { method: 'GET', headers });
   if (!res.ok) {
     return handleErrorResponse(res, headers['X-Request-Id']);

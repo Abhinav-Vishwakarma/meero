@@ -1,50 +1,54 @@
-import { MeeroLogo } from '@meero/ui';
-import Link from 'next/link';
-import React from 'react';
+'use client';
+
+import { SignUp, useAuth } from '@clerk/nextjs';
+import { useRouter } from 'next/navigation';
+import React, { useEffect } from 'react';
+import { BackButton } from '@/components/shared-ui';
 import { PublicShell } from '@/components/shells';
 
+function SignedInRedirect(): null {
+  const { isSignedIn, isLoaded } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (isLoaded && isSignedIn) {
+      router.replace('/auth/complete');
+    }
+  }, [isLoaded, isSignedIn, router]);
+
+  return null;
+}
+
 export default function SignUpPage(): React.ReactElement {
+  const hasClerkKey = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+
   return (
     <PublicShell>
-      <div className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center px-4 py-12">
-        <div
-          className="w-full rounded-[var(--radius-xl)] border p-8 text-center space-y-5"
-          style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
-        >
-          <div className="flex justify-center">
-            <MeeroLogo size={36} />
-          </div>
-          <div className="space-y-1">
-            <h1 className="text-xl font-semibold" style={{ color: 'var(--text-primary)' }}>
-              Create your Meero workspace
-            </h1>
+      <div className="mx-auto flex min-h-[75vh] max-w-md flex-col items-center justify-center px-4 py-12 gap-4">
+        <div className="w-full">
+          <BackButton href="/" label="Back to Home" />
+        </div>
+        {hasClerkKey ? (
+          <>
+            <SignedInRedirect />
+            <SignUp
+              routing="hash"
+              signInUrl="/sign-in"
+              forceRedirectUrl="/auth/complete"
+              fallbackRedirectUrl="/auth/complete"
+            />
+          </>
+        ) : (
+          <div
+            className="w-full rounded-2xl border p-6 text-center text-sm space-y-2"
+            style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text-primary)' }}
+          >
+            <h1 className="text-lg font-semibold">Clerk Not Configured</h1>
             <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-              Sign up → Create organization → Upload policies → Activate your AI decision firewall.
+              Set <code>NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY</code> and <code>CLERK_SECRET_KEY</code> in your <code>.env</code> file and restart the dev server.
             </p>
           </div>
-          <div className="space-y-2.5 pt-2">
-            <Link
-              href="/onboarding"
-              className="block w-full rounded-full py-2.5 text-sm font-semibold text-white"
-              style={{ backgroundColor: 'var(--accent-primary)' }}
-            >
-              Start Organization Setup
-            </Link>
-            <Link
-              href="/demo"
-              className="block w-full rounded-full border py-2.5 text-sm font-medium"
-              style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }}
-            >
-              Try Fictional Demo First
-            </Link>
-          </div>
-          <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-            Already have access?{' '}
-            <Link href="/sign-in" className="underline" style={{ color: 'var(--accent-primary)' }}>
-              Sign in
-            </Link>
-          </p>
-        </div>
+        )}
       </div>
     </PublicShell>
   );

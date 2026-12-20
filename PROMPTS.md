@@ -370,3 +370,14 @@ This file is a genuine, chronological record of AI-assisted development for **Me
   - `pnpm --filter @meero/web test`: **6/6 PASS**
   - Manual browser & live Qdrant tests honestly marked `NOT_RUN`.
 - **Known Limitations:** See `docs/audits/KNOWN_LIMITATIONS.md`.
+
+---
+
+## Entry 022 — Clerk Login, Profile, Logout & Organization Creation Repair (`MEERO-029`)
+
+- **Date:** 2026-12-20
+- **Root Cause:** Clerk sessions had no internal user, membership, or owner role. The organization screen also called obsolete `/api/v1/organizations/*` paths.
+- **Implemented:** A verified-token, idempotent bootstrap provisions the authenticated Clerk subject and a non-demo owner workspace before chat; organization endpoints are aligned; logout clears cached tenant state.
+- **Validation:** `npm.cmd run typecheck` PASS (28/28); `npm.cmd run test` PASS (28/28). Full lint is blocked by pre-existing `scripts/check-infra.mjs` global configuration failure (`URL` undefined).
+
+- **Follow-up:** `POST /api/v1/orgs` previously still required a membership. It now uses the verified Clerk subject to create the internal user, owner membership, and requested first organization when no membership exists; `npm.cmd run typecheck` passed (28/28).

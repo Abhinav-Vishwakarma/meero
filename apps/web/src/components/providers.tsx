@@ -1,9 +1,26 @@
 'use client';
 
+import { ClerkProvider, useAuth } from '@clerk/nextjs';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MotionConfig } from 'motion/react';
 import React, { useEffect, useState } from 'react';
+import { setClerkTokenGetter } from '@/lib/api-client';
 import { useUiStore } from '@/stores/ui-store';
+
+function ClerkTokenBridge(): null {
+  const { getToken, isSignedIn } = useAuth();
+
+  useEffect(() => {
+    if (isSignedIn) {
+      setClerkTokenGetter(() => getToken());
+    } else {
+      setClerkTokenGetter(null);
+    }
+    return () => setClerkTokenGetter(null);
+  }, [getToken, isSignedIn]);
+
+  return null;
+}
 
 export function AppProviders({ children }: { children: React.ReactNode }): React.ReactElement {
   const [queryClient] = useState(
@@ -30,12 +47,10 @@ export function AppProviders({ children }: { children: React.ReactNode }): React
   const hydratePreferences = useUiStore((s) => s.hydratePreferences);
   const setResolvedTheme = useUiStore((s) => s.setResolvedTheme);
 
-  // Hydrate persisted theme & sidebar preferences on mount
   useEffect(() => {
     hydratePreferences();
   }, [hydratePreferences]);
 
-  // Keep <html class="dark"> and resolvedTheme perfectly synchronized
   useEffect(() => {
     const root = document.documentElement;
     const applyTheme = (mode: 'light' | 'dark') => {
@@ -56,9 +71,22 @@ export function AppProviders({ children }: { children: React.ReactNode }): React
     return undefined;
   }, [theme, setResolvedTheme]);
 
-  return (
+  const publishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+
+  const inner = (
     <MotionConfig reducedMotion="user">
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     </MotionConfig>
+  );
+
+  if (!publishableKey) {
+    return inner;
+  }
+
+  return (
+    <ClerkProvider publishableKey={publishableKey}>
+      <ClerkTokenBridge />
+      {inner}
+    </ClerkProvider>
   );
 }

@@ -1,6 +1,8 @@
 'use client';
 
+import { useClerk, useUser } from '@clerk/nextjs';
 import { MeeroLogo } from '@meero/ui';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Activity,
   Building2,
@@ -9,6 +11,7 @@ import {
   Copy,
   Database,
   HelpCircle,
+  LogOut,
   Menu,
   MessageSquare,
   Moon,
@@ -23,6 +26,7 @@ import {
   SlidersHorizontal,
   Sun,
   Trash2,
+  UserCircle2,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -47,6 +51,55 @@ interface ChatShellProps {
   onDeleteConversation?: (id: string) => void;
   onOpenCommands?: () => void;
   onOpenHelp?: () => void;
+}
+
+function ClerkProfileRow({ collapsed }: { collapsed: boolean }): React.ReactElement | null {
+  const { user, isSignedIn } = useUser();
+  const { signOut } = useClerk();
+  const queryClient = useQueryClient();
+
+  if (!isSignedIn || !user) return null;
+  const displayName = user.fullName || user.firstName || user.primaryEmailAddress?.emailAddress || 'User';
+  const email = user.primaryEmailAddress?.emailAddress ?? '';
+
+  return (
+    <div
+      className={`mt-2 flex items-center rounded-xl p-1.5 ${
+        collapsed ? 'flex-col gap-1.5' : 'justify-between gap-2'
+      }`}
+      style={{ backgroundColor: 'var(--surface-elevated)' }}
+    >
+      <div className="flex min-w-0 items-center gap-2">
+        <UserCircle2 className="h-5 w-5 shrink-0" style={{ color: 'var(--accent-primary)' }} aria-hidden="true" />
+        {!collapsed && (
+          <div className="min-w-0">
+            <p className="truncate text-[11px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+              {displayName}
+            </p>
+            {email && (
+              <p className="truncate text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                {email}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={() => {
+          queryClient.clear();
+          useUiStore.getState().resetUiState();
+          void signOut({ redirectUrl: '/' });
+        }}
+        title="Sign out"
+        aria-label="Sign out"
+        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[var(--status-reject-bg)]"
+        style={{ color: 'var(--status-reject)' }}
+      >
+        <LogOut className="h-3.5 w-3.5" />
+      </button>
+    </div>
+  );
 }
 
 /**
@@ -412,6 +465,10 @@ export function ChatShell({
             {!collapsed && <span>{isDark ? 'Light' : 'Dark'}</span>}
           </button>
         </div>
+
+        {Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) && (
+          <ClerkProfileRow collapsed={collapsed} />
+        )}
       </div>
     </div>
   );

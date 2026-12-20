@@ -40,9 +40,47 @@ export function registerOrganizationRoutes(app: MeeroFastifyApp, deps: AppDepend
 
   // Create a new organization (onboarding)
   app.post('/api/v1/orgs', { schema: { tags: ['organizations'] } }, async (req, reply) => {
-    const actor = await authenticateRequest(req, deps);
     const db = requireDatabase(deps.db);
     const body = OrgCreateSchema.parse(req.body);
+    let principalId: string;
+
+    try {
+      principalId = (await authenticateRequest(req, deps)).principalId;
+    } catch (error: unknown) {
+      if (!(error instanceof ApiHttpError) || error.code !== 'FORBIDDEN') throw error;
+
+      const authorization = req.headers.authorization;
+      if (!authorization?.startsWith('Bearer ')) throw error;
+      const identity = await deps.verifyToken(authorization.slice('Bearer '.length).trim());
+
+      let [user] = await db
+        .select()
+        .from(users)
+        .where(eq(users.clerkUserId, identity.clerkUserId))
+        .limit(1);
+      if (!user) {
+        const [createdUser] = await db
+          .insert(users)
+          .values({
+            clerkUserId: identity.clerkUserId,
+            displayName: 'Meero member',
+            email: `${identity.clerkUserId}@clerk.local`,
+            status: 'active',
+          })
+          .onConflictDoNothing()
+          .returning();
+        user = createdUser;
+        if (!user) {
+          [user] = await db
+            .select()
+            .from(users)
+            .where(eq(users.clerkUserId, identity.clerkUserId))
+            .limit(1);
+        }
+      }
+      if (!user) throw new ApiHttpError(500, 'INTERNAL_ERROR', 'Unable to provision user profile.');
+      principalId = user.id;
+    }
 
     const [existing] = await db
       .select({ id: organizations.id })
@@ -83,13 +121,13 @@ export function registerOrganizationRoutes(app: MeeroFastifyApp, deps: AppDepend
 
     await db.insert(memberships).values({
       organizationId: org.id,
-      userId: actor.principalId,
+      userId: principalId,
       status: 'active',
     });
     await db.insert(roleAssignments).values({
       organizationId: org.id,
       principalType: 'user',
-      principalId: actor.principalId,
+      principalId,
       roleKey: 'org_owner',
       scopeType: 'org',
       approvalLimitMinor: 1_000_000n,
@@ -124,7 +162,7 @@ export function registerOrganizationRoutes(app: MeeroFastifyApp, deps: AppDepend
       organizationId: org.id,
       correlationId: req.correlationId,
       actorType: 'user',
-      actorId: actor.principalId,
+      actorId: principalId,
       action: 'organization.created',
       resourceType: 'organization',
       resourceId: org.id,
@@ -143,7 +181,13 @@ export function registerOrganizationRoutes(app: MeeroFastifyApp, deps: AppDepend
       .where(eq(organizations.id, actor.organizationId))
       .limit(1);
     if (!org) throw new ApiHttpError(404, 'NOT_FOUND', 'Organization not found.');
-    return org;
+    return {
+      ...org,
+      industry: typeof org.settingsJson.industry === 'string' ? org.settingsJson.industry : null,
+      country: typeof org.settingsJson.country === 'string' ? org.settingsJson.country : null,
+      currencyCode: typeof org.settingsJson.currencyCode === 'string' ? org.settingsJson.currencyCode : null,
+      onboardingCompleted: org.settingsJson.onboardingCompleted === true,
+    };
   });
 
   app.patch('/api/v1/org', { schema: { tags: ['organizations'] } }, async (req) => {

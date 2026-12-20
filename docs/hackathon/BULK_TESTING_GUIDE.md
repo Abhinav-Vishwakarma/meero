@@ -1,34 +1,98 @@
 # Judge Bulk Testing Guide
 
-This guide explains how to evaluate **1–100 self-contained JSON cases** against Meero using either the **Direct Judge API** or prepared sample datasets (`examples/judge/`).
+Evaluate **1–100 self-contained JSON cases** against Meero's isolated deterministic decision engine using the **Judge Bulk Evaluation UI**, **Swagger UI**, or **direct REST API**.
 
-> **Note:** No file uploads, external document URLs, or pre-seeded organization records are required for self-contained JSON cases.
+> **Note:** Self-contained JSON cases require **no** file uploads, external document URLs, or pre-seeded organization records. Expected decisions are kept separate from `request` and are never sent to the evaluator.
 
 ---
 
-## Step 1 — Access Meero
-- Open the deployed application URL (or `http://localhost:3000` locally).
-- Sign in using the isolated fictional **judge demo account** supplied in the private hackathon submission instructions (never hardcoded in public source code).
+## Live URLs
 
-## Step 2 — Choose Your Sample Dataset
-Ready-to-use validated JSON datasets live in [`examples/judge/`](../../examples/judge/):
-- `single-case.json` — Day-21 refund with unsupported manager claim (`reject`).
-- `paired-cases.json` — Cases A–D (same wording/date, 4 different verified outcomes).
-- `bulk-10-cases.json`, `bulk-25-cases.json`, `bulk-50-cases.json`, `bulk-100-cases.json`.
+| Resource | URL |
+|---|---|
+| **Judge Bulk Evaluation UI** | https://web-mu-smoky-99.vercel.app/developer/judge |
+| **Main App (Landing Page)** | https://web-mu-smoky-99.vercel.app/ |
+| **Swagger UI (Interactive API)** | https://meeroapi-production.up.railway.app/docs |
+| **Backend API Base** | https://meeroapi-production.up.railway.app |
+| **Public Documentation** | https://web-mu-smoky-99.vercel.app/docs |
 
-Each file cleanly separates **`input`** (passed to the engine) from **`expected_decision`** (never sent to the decision engine).
+---
 
-## Step 3 — Recommended 100-Case Distribution
-| Outcome | Count | Scenarios Covered |
-|---|---:|---|
-| `approve` | 35 | Day-10/14 refunds, verified beneficiary exceptions, compliant expenses, verified vendor payments |
-| `reject` | 35 | Day-15/21 refunds without exception, expired/wrong-customer waivers, unauthorized claims, prompt injections |
-| `request_info` | 15 | Unavailable exception register, missing purchase date, missing required receipt |
-| `escalate` | 15 | Conflicting authoritative exception/bank records requiring human review |
+## Part A — Complete UI Flow (`/developer/judge`)
 
-## Step 4 — Direct Single-Case API Evaluation (No Auth Required)
+### 1. Where to Go
+You can open **Judge Bulk Evaluation** from any of these entry points:
+- Direct link: **[`/developer/judge`](https://web-mu-smoky-99.vercel.app/developer/judge)**
+- **Landing Page (`/`):** Click **Bulk Testing** in the top navigation bar.
+- **Chat Assistant (`/assistant`):** Click **Bulk Judge Testing** in the left sidebar.
+
+Sign in with your Clerk account (or the isolated judge demo account provided in the submission notes) when prompted so the authenticated bulk queue endpoints can run under your session.
+
+### 2. Build a Test Suite Prompt (**AI Test Generation Prompt Builder** — Left Panel)
+This panel builds a strict, schema-compliant prompt locally in your browser (it makes **0** AI calls).
+
+1. **Choose total cases:** Enter a number (`1–100`) or click a preset button: **`10`**, **`25`**, **`50`**, or **`100`**. Presets automatically balance the outcome distribution (`~35% approve / ~35% reject / ~15% request_info / ~15% escalate`).
+2. **Adjust expected decision distribution:** Set counts for **Approve**, **Reject**, **Request Info**, and **Escalate** so the sum equals `Total cases`.
+3. **Select executable scenarios:** Toggle which rules to test:
+   - `Customer refunds` (`customer_refund`)
+   - `Employee expenses` (`expense_reimbursement`)
+   - `Vendor payments` (`vendor_payment_authorization`)
+   - `Tenure eligibility` (`employee_tenure_eligibility`)
+   - `Policy exceptions` (`policy_exception_verification`)
+   *(Non-executable scenarios such as Leave approval, IT access authorization, and Manager authorization verification are clearly marked and excluded from the isolated evaluator.)*
+4. **Pick difficulty:**
+   - **`basic`** — straightforward single-rule cases.
+   - **`intermediate`** — multi-rule checks (date windows, caps, required evidence).
+   - **`advanced`** — conflicting registers, scoped exceptions, retired policies, and persuasive claims.
+   - **`mixed`** — balanced blend of all difficulty levels *(recommended)*.
+5. **Set paired cases:** Each paired case creates **2 cases** with the **identical `requesterMessage`**, where only the authoritative evidence or `exceptionRegisterStatus` changes the outcome (cannot exceed `totalCases / 2`).
+6. **Copy or download the prompt:**
+   - Click **Copy prompt** (turns into **Copied!**) and paste it into any AI assistant (Gemini, ChatGPT, Claude, etc.).
+   - Click **Download** to save the prompt as a file, or **Reset** to restore defaults.
+   - The generated prompt instructs the AI to return **one valid JSON object** first, followed by a **Markdown summary table** (`| # | requestId | category | targetResource | scenario | expected_decision | expected_reason_code |`).
+
+> **Important schema notes**
+> - `request.claims` must be an array of strict **objects** (`{ "id": "claim-1", "claimText": "..." }`) or `[]` — never plain strings.
+> - Omit `minEmploymentDays` on policies that do not test `employee_tenure_eligibility`.
+> - Use `maxDaysSinceTransaction`, `maxAmountMinor`, missing evidence, `vendorBankVerified`, or `exceptionRegisterStatus` (`available | unavailable | conflicting`) to trigger deterministic outcomes.
+
+### 3. Paste or Upload Your Payload (**Bulk payload** — Right Panel)
+1. Copy **only the JSON object** (not the trailing Markdown table) from your AI response, or click **Upload JSON** to load a file from [`examples/judge/`](../../examples/judge/).
+   - `single-case.json` — Day-21 refund with unsupported manager claim (`reject`).
+   - `paired-cases.json` — Official Cases A–D (identical wording, 4 different verified outcomes).
+   - `bulk-10-cases.json`, `bulk-25-cases.json`, `bulk-50-cases.json`, `bulk-100-cases.json`.
+2. Watch the live inline validation message below the editor — it checks `JudgeBulkPayloadSchema` client-side immediately.
+3. Click **Validate** to verify the payload against the backend (`POST /api/v1/judge/bulk/validate`).
+
+### 4. Start Evaluation & Monitor Live Progress
+1. Click **Start evaluation** (`POST /api/v1/judge/bulk/evaluate`).
+2. The UI queues the job and automatically polls **`GET /api/v1/judge/bulk/:jobId`** every 1 second until status reaches `completed` or `failed`.
+3. A **live progress bar** tracks `queued`, `processing`, `completed`, `failed`, and `timedOut` counts in real time.
+
+### 5. Review & Export Results
+Once finished (and as cases complete), the **Results** table displays for every case:
+- `caseId` and summary (`category · actionType · targetResource`)
+- Status badge (`completed`, `failed`, `timed_out`)
+- Actual **decision**, **reason_code**, **evidence_ids**, **missing_fields**, and **explanation**
+- **Expected vs. Actual** `pass` indicator and per-case latency (`ms`)
+- **Download CSV** / **Download JSON** buttons to export the full evaluation report for submission review.
+
+---
+
+## Part B — Swagger UI Flow (No Terminal Required)
+
+1. Open **https://meeroapi-production.up.railway.app/docs**.
+2. Expand **`POST /api/v1/challenge/evaluate`**.
+3. Click **Try it out**.
+4. Paste the contents of [`examples/judge/single-case.json`](../../examples/judge/single-case.json).
+5. Click **Execute** and inspect the returned JSON response (`case_id`, `decision`, `reason_code`, `evidence_ids`, `missing_fields`, `explanation`, `simulated: true`).
+
+---
+
+## Part C — Direct Single-Case API (No Auth Required)
+
 ```bash
-curl -X POST http://localhost:4000/api/v1/challenge/evaluate \
+curl -X POST https://meeroapi-production.up.railway.app/api/v1/challenge/evaluate \
   -H "Content-Type: application/json" \
   -d @examples/judge/single-case.json
 ```
@@ -46,8 +110,21 @@ Expected response shape (`ChallengeEvaluateOutputSchema`):
 }
 ```
 
-## Step 5 — Rate & Latency Guidance (Bulk Execution)
-- Cases execute independently and sequentially against the deterministic evaluator.
-- Expected pacing for live gateway-assisted runs: up to **20 RPM** with a **30-second** per-case deadline (~5+ minutes for 100 cases).
-- Pure deterministic `POST /api/v1/challenge/evaluate` calls require **0 generative AI calls** and return in milliseconds.
-- **Note:** Bulk testing UI workspace queue using Redis is currently tracked as a post-core enhancement; sample datasets and direct API scripts work immediately today.
+---
+
+## Recommended 100-Case Distribution
+
+| Outcome | Count | Scenarios Covered |
+|---|---:|---|
+| `approve` | 35 | Day-10/14 refunds, verified beneficiary exceptions, compliant expenses, verified vendor payments |
+| `reject` | 35 | Day-15/21 refunds without exception, expired/wrong-customer waivers, unauthorized claims, unverified vendor bank changes, insufficient tenure |
+| `request_info` | 15 | Unavailable exception register, missing purchase date, missing required receipt, pending scan status |
+| `escalate` | 15 | Conflicting authoritative exception or evidence records requiring human review |
+
+---
+
+## Rate & Latency Guidance
+
+- Pure deterministic `POST /api/v1/challenge/evaluate` and `/api/v1/judge/bulk/evaluate` calls require **0 generative AI calls** and complete in milliseconds per case.
+- Bulk jobs persist status and results in Redis (Upstash in production / Docker Redis locally) and execute up to **100 independent cases** per job.
+- `JudgeBulkPayloadSchema` enforces unique `requestId` values within every bulk payload.

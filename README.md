@@ -16,9 +16,10 @@
   </p>
 
   <p>
-    <a href="./docs/README.md"><strong>Documentation</strong></a> ·
-    <a href="./docs/hackathon/JUDGE_TESTING_GUIDE.md"><strong>Judge Guide</strong></a> ·
-    <a href="./docs/hackathon/BULK_TESTING_GUIDE.md"><strong>Bulk Testing</strong></a> ·
+    <a href="https://web-mu-smoky-99.vercel.app/"><strong>Live App</strong></a> ·
+    <a href="https://meeroapi-production.up.railway.app/docs"><strong>Swagger API</strong></a> ·
+    <a href="https://web-mu-smoky-99.vercel.app/docs"><strong>Public Docs</strong></a> ·
+    <a href="https://web-mu-smoky-99.vercel.app/developer/judge"><strong>Bulk Judge Testing</strong></a> ·
     <a href="./examples/judge/"><strong>Sample Datasets</strong></a> ·
     <a href="./PROMPTS.md"><strong>PROMPTS.md (AI Log)</strong></a>
   </p>
@@ -32,9 +33,16 @@
 
 ## 2. Live Demo & Judge Access
 
-- **Frontend:** Hosted on **Vercel** (`apps/web`, Root Directory: `apps/web`).
-- **Backend API:** Hosted on **Railway** (`apps/api/railway.json`).
-- **Public Documentation:** `/docs` (6 judge-friendly sections, no auth required).
+| Service | Live URL |
+|---|---|
+| **Frontend (Vercel)** | https://web-mu-smoky-99.vercel.app/ |
+| **Backend API (Railway)** | https://meeroapi-production.up.railway.app/ |
+| **Swagger UI (Interactive API)** | https://meeroapi-production.up.railway.app/docs |
+| **Public Documentation** | https://web-mu-smoky-99.vercel.app/docs |
+| **Bulk Judge Testing UI** | https://web-mu-smoky-99.vercel.app/developer/judge |
+| **Isolated Judge Endpoint** | `POST https://meeroapi-production.up.railway.app/api/v1/challenge/evaluate` |
+
+- **Public Docs:** 6 judge-friendly sections, no authentication required.
 - **Isolated Judge API:** `POST /api/v1/challenge/evaluate` (zero workspace/DB/Qdrant/auth setup required).
 - **Judge Demo Account:** Isolated fictional workspace credentials are supplied through the private hackathon submission instructions (never hardcoded in source code).
 
@@ -57,7 +65,34 @@ Meero pairs **Gemini/Groq** (for unstructured language understanding and RAG pol
 
 ## 6. Application Screenshots
 
-> *Automated headless browser capture is not used in this repository (Playwright is intentionally excluded). Capture real 1440×900 `.webp` screenshots from the running app under `docs/assets/screenshots/` prior to final submission.*
+<table width="100%">
+  <tr>
+    <td colspan="2" align="center">
+      <img src="./assets/web-mu-smoky-99.vercel.app_.png" alt="Meero Landing Page" width="100%" />
+      <br /><sub><strong>Landing Page</strong> (<code>/</code>) — Electric-blue atmospheric hero &amp; interactive agent flow</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./assets/web-mu-smoky-99.vercel.app_assistant.png" alt="Meero Chat Assistant" width="100%" />
+      <br /><sub><strong>Chat-First Assistant</strong> (<code>/assistant</code>) — Slash commands &amp; workspace navigation</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./assets/web-mu-smoky-99.vercel.app_assistant%20(1).png" alt="Meero Chat Assistant Conversation" width="100%" />
+      <br /><sub><strong>Conversation &amp; Evaluation</strong> (<code>/assistant</code>) — Grounded responses &amp; references</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./assets/web-mu-smoky-99.vercel.app_developer_judge.png" alt="Meero Judge Bulk Evaluation" width="100%" />
+      <br /><sub><strong>Judge Bulk Evaluation</strong> (<code>/developer/judge</code>) — Prompt builder, validator &amp; live runner</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./assets/web-mu-smoky-99.vercel.app_records.png" alt="Meero Company Records Hub" width="100%" />
+      <br /><sub><strong>Company Records Hub</strong> (<code>/records</code>) — 11-module authoritative record registry</sub>
+    </td>
+  </tr>
+</table>
 
 ## 7. How the Decision Engine Works
 
@@ -90,10 +125,12 @@ See [`docs/architecture/SYSTEM_FLOW.md`](./docs/architecture/SYSTEM_FLOW.md), [`
 ## 10. Judge API Quick Start
 
 ```bash
-curl -X POST http://localhost:4000/api/v1/challenge/evaluate \
+curl -X POST https://meeroapi-production.up.railway.app/api/v1/challenge/evaluate \
   -H "Content-Type: application/json" \
   -d @examples/judge/single-case.json
 ```
+
+Interactive OpenAPI docs: **https://meeroapi-production.up.railway.app/docs**
 
 Returns `{ case_id, decision, reason_code, evidence_ids, missing_fields, explanation, simulated: true }`.
 
@@ -120,8 +157,8 @@ See [`docs/hackathon/REQUIREMENT_MAPPING.md`](./docs/hackathon/REQUIREMENT_MAPPI
 |---|---|
 | `node scripts/check-boundaries.mjs` | **PASS** (15 workspace packages, 0 cycles) |
 | `node scripts/validate-judge-datasets.mjs` | **PASS** (190/190 sample cases) |
-| `pnpm --filter @meero/decision-engine test` | **PASS** (28/28 tests) |
-| `pnpm --filter @meero/api test` | **PASS** (17/17 tests incl. Challenge Cases A–D) |
+| `pnpm --filter @meero/decision-engine test` | **PASS** (29/29 tests) |
+| `pnpm --filter @meero/api test` | **PASS** (21/21 tests incl. Challenge Cases A–D) |
 | `pnpm --filter @meero/web test` | **PASS** (6/6 tests) |
 | Remote Infra (`node scripts/check-infra.mjs`) | Neon (**33 tables OK**), Upstash (**PONG**), Qdrant (**HTTP 200**) |
 
@@ -160,7 +197,7 @@ Complete chronological prompt & revision history is documented in [`PROMPTS.md`]
 
 ## 19. Known Limitations
 
-See [`docs/audits/KNOWN_LIMITATIONS.md`](./docs/audits/KNOWN_LIMITATIONS.md). Key open items: provisional organizer API schema (`ISS-001`), Neon `ai_usage_logs` persistence table (currently in-memory `MetricsCollector`), and manual screenshot capture under `docs/assets/screenshots/`.
+See [`docs/audits/KNOWN_LIMITATIONS.md`](./docs/audits/KNOWN_LIMITATIONS.md). Key open items: provisional organizer API schema (`ISS-001`) and Neon `ai_usage_logs` persistence table (currently in-memory `MetricsCollector`).
 
 ## 20. License
 

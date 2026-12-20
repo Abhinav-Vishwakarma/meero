@@ -4,6 +4,29 @@ Newest entry on top. Keep concise, factual, and grounded in actual executed chec
 
 ---
 
+## Handoff 020 — Chat Polish, FK Deletes, Currency Fix & Canvas 2D Star Field (`MEERO-027`)
+
+- **Date:** 2026-12-20
+- **Previous Agent Attempted:** Implement approved `meero-chat-polish-plan.md` plus resolve FK delete 500s, reactive `Deleting…` spinner, global electric-blue theme sync, and animated Back buttons.
+- **Actually Changed:**
+  - `apps/api/src/routes/{documents,policies,evidence,exceptions,records}.ts` — added RBAC-protected, audit-logged `DELETE` endpoints; fixed `onDelete: 'restrict'` FK 500s by nulling `currentVersionId`/`activeVersionId` and deleting child version rows first (returning clean `409 POLICY_CONFLICT` if linked to historical records).
+  - `apps/api/src/routes/conversations.ts` — fixed `inferAmountAndCurrency` to parse `₹`/`INR`, `lakh`, and `$`/`USD`.
+  - `apps/web/src/stores/ui-store.ts`, `apps/web/src/components/providers.tsx`, `packages/ui/src/tokens.css` — persisted `theme` in `localStorage`, added `resolvedTheme`, unified `.meero-app-atmosphere` electric-blue scheme & status token aliases across all shells.
+  - `apps/web/src/components/chat/markdown-message.tsx` [NEW] — safe GFM Markdown renderer (`react-markdown` + `remark-gfm`).
+  - `apps/web/src/components/chat-first-assistant.tsx` — optimistic user messages, instant clear, live elapsed-seconds `Thinking…` indicator, Copy/Download/Retry, deduplicated collapsible `Show references (N)`, persistent multi-card slash threads.
+  - `apps/web/src/components/chat-shell.tsx` — collapsible sidebar (`w-64`↔`w-[68px]`), chat search, three-dot Rename / Copy link / Delete menu.
+  - `apps/web/src/components/landing/{star-field,meero-landing}.tsx` — lightweight Canvas 2D outward-drifting star field + full-viewport hero with **Multi-source Evidence Evaluation and Risk Orchestration**.
+- **Commands & Actual Results:**
+  - `pnpm run typecheck` → **PASSED** (15/15 packages).
+  - `pnpm run lint` → **PASSED** (0 errors).
+  - `pnpm run test` → **PASSED** (28/28 Turbo tasks: `@meero/decision-engine` 28/28, `@meero/api` 17/17, `@meero/model-gateway` 18/18, `@meero/web` 6/6, `@meero/ui` 3/3).
+  - `pnpm --filter @meero/api build` → **PASSED**.
+  - Clean `apps/web/.next` + `pnpm --filter @meero/web build` → **PASSED** (42/42 routes).
+- **Remaining / Queued:** Manual browser verification of chat polish, delete flows, and star field; optional persisted Neon `ai_usage_logs` table (currently in-memory via `MetricsCollector`).
+- **Suggested Commit Message:** `feat(web,api,ui): add GFM markdown, optimistic chat, collapsible sidebar, FK-safe deletes, INR parsing, and Canvas star field`
+
+---
+
 ## Handoff 019 — Chat-First Product Simplification & Reference-Matched UI (`MEERO-026`)
 
 - **Date:** 2026-12-20

@@ -329,14 +329,41 @@ export function registerEvidenceRoutes(app: MeeroFastifyApp, deps: AppDependenci
         .limit(1);
       if (!existing) throw new ApiHttpError(404, 'NOT_FOUND', 'Evidence item not found.');
 
-      await db
-        .delete(evidenceItems)
-        .where(
-          and(
-            eq(evidenceItems.id, req.params.id),
-            eq(evidenceItems.organizationId, actor.organizationId),
-          ),
+      try {
+        await db
+          .update(evidenceItems)
+          .set({ currentVersionId: null })
+          .where(
+            and(
+              eq(evidenceItems.id, existing.id),
+              eq(evidenceItems.organizationId, actor.organizationId),
+            ),
+          );
+
+        await db
+          .delete(evidenceVersions)
+          .where(
+            and(
+              eq(evidenceVersions.evidenceItemId, existing.id),
+              eq(evidenceVersions.organizationId, actor.organizationId),
+            ),
+          );
+
+        await db
+          .delete(evidenceItems)
+          .where(
+            and(
+              eq(evidenceItems.id, existing.id),
+              eq(evidenceItems.organizationId, actor.organizationId),
+            ),
+          );
+      } catch {
+        throw new ApiHttpError(
+          409,
+          'POLICY_CONFLICT',
+          'This evidence item is linked to historical decisions and cannot be permanently deleted.',
         );
+      }
 
       return { deleted: true, id: existing.id };
     },

@@ -31,11 +31,35 @@ import { authenticateRequest, enforcePermission } from '../plugins/auth.js';
 import { ApiHttpError } from '../plugins/correlation-and-errors.js';
 import type { AppDependencies } from '../types.js';
 
+function inferAmountAndCurrency(text: string): { amountMinor: number; currencyCode: 'INR' | 'USD' } {
+  const lakhMatch = /(?:\bINR\s*|₹\s*)?(\d+(?:\.\d+)?)\s*(?:lakh|lac)s?/i.exec(text);
+  if (lakhMatch) {
+    const val = Number.parseFloat(lakhMatch[1] ?? '0');
+    if (Number.isFinite(val) && val >= 0) {
+      return { amountMinor: Math.round(val * 100_000 * 100), currencyCode: 'INR' };
+    }
+  }
+  const inrMatch = /(?:₹|INR\s*)\s*(\d+(?:,\d{2,3})*(?:\.\d{1,2})?)/i.exec(text);
+  if (inrMatch) {
+    const numeric = Number.parseFloat((inrMatch[1] ?? '0').replace(/,/g, ''));
+    return {
+      amountMinor: Number.isFinite(numeric) && numeric >= 0 ? Math.round(numeric * 100) : 0,
+      currencyCode: 'INR',
+    };
+  }
+  const usdMatch = /(?:\$|USD\s*)\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)/i.exec(text);
+  if (usdMatch) {
+    const numeric = Number.parseFloat((usdMatch[1] ?? '0').replace(/,/g, ''));
+    return {
+      amountMinor: Number.isFinite(numeric) && numeric >= 0 ? Math.round(numeric * 100) : 0,
+      currencyCode: 'USD',
+    };
+  }
+  return { amountMinor: 0, currencyCode: /\b(?:INR|rupee|rs\.?)\b|₹/i.test(text) ? 'INR' : 'USD' };
+}
+
 function inferAmountMinor(text: string): number {
-  const match = /\$\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)/.exec(text);
-  if (!match) return 0;
-  const numeric = Number.parseFloat((match[1] ?? '0').replace(/,/g, ''));
-  return Number.isFinite(numeric) && numeric >= 0 ? Math.round(numeric * 100) : 0;
+  return inferAmountAndCurrency(text).amountMinor;
 }
 
 function inferCategory(text: string): 'expense' | 'refund' | 'purchase' {

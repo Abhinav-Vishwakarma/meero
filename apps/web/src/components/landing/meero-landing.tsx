@@ -19,6 +19,7 @@ import { motion } from 'motion/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
+import { StarField } from './star-field';
 
 const SAMPLE_PROMPTS = [
   'Evaluate a Day-21 customer refund request',
@@ -38,9 +39,10 @@ export function MeeroLanding(): React.ReactElement {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#030712] text-white">
-      {/* 1. Electric-blue atmospheric hero transitioning smoothly into near-white */}
-      <section className="relative overflow-hidden meero-landing-hero-bg pb-24">
-        <div className="pointer-events-none absolute inset-0 meero-landing-stars opacity-90" aria-hidden="true" />
+      {/* 1. Full-viewport electric-blue atmospheric hero with animated Canvas 2D star field */}
+      <section className="relative min-h-[100svh] flex flex-col justify-between overflow-hidden meero-landing-hero-bg pb-20">
+        <StarField />
+        <div className="pointer-events-none absolute inset-0 meero-landing-stars opacity-35" aria-hidden="true" />
 
         {/* Minimal floating top navigation */}
         <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
@@ -80,7 +82,7 @@ export function MeeroLanding(): React.ReactElement {
             className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[11px] font-medium text-white/90 backdrop-blur-md"
           >
             <Sparkles className="h-3 w-3 text-[#7DD3FC]" aria-hidden="true" />
-            <span>Deception-Resistant AI Decision Firewall</span>
+            <span>Multi-source Evidence Evaluation and Risk Orchestration</span>
           </motion.div>
 
           <motion.h1

@@ -96,8 +96,13 @@ export default function DocumentsPage(): React.ReactElement {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => apiFetch(`/api/v1/documents/${id}`, { method: 'DELETE' }),
     onSuccess: (_res, id) => {
+      setError(null);
+      setApproveProgress('Document deleted.');
       if (selectedDoc?.id === id) setSelectedDoc(null);
       void qc.invalidateQueries({ queryKey: queryKeys.documents.all() });
+    },
+    onError: (err: unknown) => {
+      setError(err instanceof Error ? err.message : 'Failed to delete document.');
     },
   });
   const retryMutation = useMutation({
@@ -401,8 +406,12 @@ export default function DocumentsPage(): React.ReactElement {
                   <span onClick={(e) => e.stopPropagation()}>
                     <DeleteButton
                       ariaLabel={`Delete document ${doc.title}`}
-                      pending={deleteMutation.isPending}
-                      onConfirm={() => deleteMutation.mutate(doc.id)}
+                      pending={deleteMutation.isPending && deleteMutation.variables === doc.id}
+                      onConfirm={() => {
+                        setError(null);
+                        setApproveProgress(null);
+                        deleteMutation.mutate(doc.id);
+                      }}
                     />
                   </span>
                 </div>

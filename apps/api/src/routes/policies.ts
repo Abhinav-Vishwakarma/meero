@@ -477,14 +477,41 @@ export function registerPolicyRoutes(app: MeeroFastifyApp, deps: AppDependencies
         existing.id,
       ).catch(() => undefined);
 
-      await db
-        .delete(policies)
-        .where(
-          and(
-            eq(policies.id, req.params.id),
-            eq(policies.organizationId, actor.organizationId),
-          ),
+      try {
+        await db
+          .update(policies)
+          .set({ activeVersionId: null })
+          .where(
+            and(
+              eq(policies.id, existing.id),
+              eq(policies.organizationId, actor.organizationId),
+            ),
+          );
+
+        await db
+          .delete(policyVersions)
+          .where(
+            and(
+              eq(policyVersions.policyId, existing.id),
+              eq(policyVersions.organizationId, actor.organizationId),
+            ),
+          );
+
+        await db
+          .delete(policies)
+          .where(
+            and(
+              eq(policies.id, existing.id),
+              eq(policies.organizationId, actor.organizationId),
+            ),
+          );
+      } catch {
+        throw new ApiHttpError(
+          409,
+          'POLICY_CONFLICT',
+          'This policy is referenced by existing exceptions or decisions and cannot be permanently deleted. Archive or retire it instead.',
         );
+      }
 
       await recordAuditEvent(db, {
         organizationId: actor.organizationId,

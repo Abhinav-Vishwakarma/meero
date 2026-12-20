@@ -70,7 +70,13 @@ export default function EvidencePage(): React.ReactElement {
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => apiFetch(`/api/v1/evidence/${id}`, { method: 'DELETE' }),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.evidence.all() }),
+    onSuccess: () => {
+      setError(null);
+      void qc.invalidateQueries({ queryKey: queryKeys.evidence.all() });
+    },
+    onError: (err: unknown) => {
+      setError(err instanceof Error ? err.message : 'Failed to delete evidence.');
+    },
   });
 
   const handleUpload = async (file: File | undefined) => {
@@ -251,7 +257,7 @@ export default function EvidencePage(): React.ReactElement {
                 </button>
                 <DeleteButton
                   ariaLabel="Delete evidence item"
-                  pending={deleteMutation.isPending}
+                  pending={deleteMutation.isPending && deleteMutation.variables === item.id}
                   onConfirm={() => deleteMutation.mutate(item.id)}
                 />
               </div>

@@ -13,20 +13,29 @@ import {
   AlertTriangle,
   ArrowUp,
   BookOpen,
+  Check,
+  ChevronDown,
+  ChevronUp,
   Command,
+  Copy,
+  Download,
   FileText,
+  Loader2,
   Mic,
   MicOff,
   Plus,
+  RotateCcw,
   Square,
   X,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AgentActivityTimeline } from '@/components/agent-activity-timeline';
 import { ChatShell } from '@/components/chat-shell';
 import { CsvImportChatCard } from '@/components/chat/csv-import-card';
 import { DecisionWorkflowCard, type WorkflowKind } from '@/components/chat/decision-workflow-card';
+import { MarkdownMessage } from '@/components/chat/markdown-message';
 import { PolicyChatCard } from '@/components/chat/policy-chat-card';
 import { type SpeechLanguage, useSpeechRecognition } from '@/hooks/use-speech-recognition';
 import { apiFetch, apiUpload } from '@/lib/api-client';
@@ -44,6 +53,8 @@ interface MessageRow {
   id: string;
   role: string;
   content: string;
+  optimistic?: boolean;
+  failed?: boolean;
   partsJson?: {
     responseType?: AssistantResponseType;
     citations?: KnowledgeCitation[];
@@ -64,13 +75,82 @@ interface UploadedEvidenceRef {
   status: string;
 }
 
-type ActiveCard =
-  | null
-  | { kind: 'workflow'; workflow: WorkflowKind }
-  | { kind: 'import' }
-  | { kind: 'policy-create' }
-  | { kind: 'policy-edit' }
-  | { kind: 'help' };
+type ThreadCardItem =
+  | { id: string; kind: 'workflow'; workflow: WorkflowKind }
+  | { id: string; kind: 'import' }
+  | { id: string; kind: 'policy-create' }
+  | { id: string; kind: 'policy-edit' }
+  | { id: string; kind: 'help' };
+
+function deduplicateCitations(citations: KnowledgeCitation[]): KnowledgeCitation[] {
+  const seen = new Set<string>();
+  const out: KnowledgeCitation[] = [];
+  for (const c of citations) {
+    const key = `${c.sourceId}:${c.versionId}:${c.sectionHeading ?? ''}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(c);
+  }
+  return out;
+}
+
+function CollapsibleReferences({ citations }: { citations: KnowledgeCitation[] }): React.ReactElement | null {
+  const [open, setOpen] = useState(false);
+  const unique = useMemo(() => deduplicateCitations(citations), [citations]);
+  if (unique.length === 0) return null;
+
+  return (
+    <div className="w-full max-w-2xl">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium transition-colors hover:bg-[var(--surface-hover)]"
+        style={{
+          borderColor: 'var(--border)',
+          backgroundColor: 'var(--surface)',
+          color: 'var(--text-secondary)',
+        }}
+        aria-expanded={open}
+      >
+        <BookOpen className="h-3 w-3" aria-hidden="true" />
+        <span>{open ? 'Hide references' : `Show references (${unique.length})`}</span>
+        {open ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+      </button>
+
+      {open && (
+        <div
+          className="mt-2 space-y-2 rounded-xl border p-3 backdrop-blur-md"
+          style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
+        >
+          {unique.map((c, idx) => (
+            <div
+              key={`${c.sourceId}-${c.versionId}-${idx}`}
+              className="rounded-lg border p-2.5 text-xs space-y-1"
+              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--surface-elevated)' }}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                  [{idx + 1}] {c.title}
+                </p>
+                <span className="font-mono text-[10px] uppercase opacity-70" style={{ color: 'var(--text-secondary)' }}>
+                  {c.sourceType} · v{c.versionNumber}
+                </span>
+              </div>
+              {c.sectionHeading && (
+                <p className="text-[11px] font-medium" style={{ color: 'var(--accent-primary)' }}>
+                  Section: {c.sectionHeading}
+                </p>
+              )}
+              <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                {c.snippet}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function ChatFirstAssistant({
   initialConversationId,
@@ -84,23 +164,28 @@ export function ChatFirstAssistant({
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  const [activeConvId, setActiveConvId] = useState<string | null>(initialConversationId ?? null);
+  const [activeConvId, setActiveConvId] = useState<string | null>(
+    initialConversationId ?? searchParams.get('conversationId') ?? null,
+  );
   const [draft, setDraft] = useState('');
   const [slashOpen, setSlashOpen] = useState(false);
-  const [activeCard, setActiveCard] = useState<ActiveCard>(null);
+  const [threadCards, setThreadCards] = useState<ThreadCardItem[]>([]);
+  const [optimisticMsgs, setOptimisticMsgs] = useState<MessageRow[]>([]);
   const [uploadedEvidence, setUploadedEvidence] = useState<UploadedEvidenceRef[]>([]);
   const [uploading, setUploading] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
+  const [elapsedSec, setElapsedSec] = useState(0);
 
-  // Prefill from landing page floating composer (?prompt=...)
+  // Sync deep links (?prompt=... & ?conversationId=...)
   useEffect(() => {
     const prefill = searchParams.get('prompt');
-    if (prefill) {
-      setDraft(prefill);
-    }
+    if (prefill) setDraft(prefill);
+    const linkedConv = searchParams.get('conversationId');
+    if (linkedConv) setActiveConvId(linkedConv);
   }, [searchParams]);
 
-  // Browser-native Web Speech API (zero paid transcription API, never auto-submits)
+  // Browser-native Web Speech API (zero paid API, never auto-submits)
   const onVoiceFinal = useCallback((chunk: string) => {
     setDraft((prev) => (prev ? `${prev} ${chunk}` : chunk));
   }, []);
@@ -117,14 +202,20 @@ export function ChatFirstAssistant({
     enabled: Boolean(activeConvId),
   });
 
-  const messages = convDetailQuery.data?.messages ?? [];
+  const serverMessages = convDetailQuery.data?.messages ?? [];
+  const messages = useMemo(() => {
+    if (optimisticMsgs.length === 0) return serverMessages;
+    const serverContents = new Set(serverMessages.filter((m) => m.role === 'user').map((m) => m.content));
+    const pending = optimisticMsgs.filter((m) => m.failed || !serverContents.has(m.content));
+    return [...serverMessages, ...pending];
+  }, [serverMessages, optimisticMsgs]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages.length, activeCard]);
+  }, [messages.length, threadCards.length]);
 
   const sendMutation = useMutation({
-    mutationFn: async (text: string) => {
+    mutationFn: async ({ text, tempId }: { text: string; tempId: string }) => {
       let convId = activeConvId;
       if (!convId) {
         const created = await apiFetch<ConversationRow>('/api/v1/conversations', {
@@ -137,7 +228,7 @@ export function ChatFirstAssistant({
       }
       const controller = new AbortController();
       abortRef.current = controller;
-      return apiFetch<{ message?: MessageRow }>(`/api/v1/conversations/${convId}/messages`, {
+      const res = await apiFetch<{ message?: MessageRow }>(`/api/v1/conversations/${convId}/messages`, {
         method: 'POST',
         body: {
           content: text,
@@ -145,34 +236,85 @@ export function ChatFirstAssistant({
         },
         signal: controller.signal,
       });
+      return { convId, tempId, res };
     },
-    onSuccess: () => {
-      setDraft('');
-      setUploadedEvidence([]);
+    onMutate: ({ text, tempId }) => {
+      // Immediate optimistic display + instant composer clear
       setSubmitError(null);
+      setDraft('');
+      setOptimisticMsgs((prev) => [
+        ...prev,
+        {
+          id: tempId,
+          role: 'user',
+          content: text,
+          optimistic: true,
+          createdAt: new Date().toISOString(),
+        },
+      ]);
+    },
+    onSuccess: ({ convId, tempId }) => {
+      setUploadedEvidence([]);
       abortRef.current = null;
-      void qc.invalidateQueries({ queryKey: ['conversations', 'detail', activeConvId] });
+      setOptimisticMsgs((prev) => prev.filter((m) => m.id !== tempId));
+      void qc.invalidateQueries({ queryKey: ['conversations', 'detail', convId] });
       void qc.invalidateQueries({ queryKey: queryKeys.conversations.all() });
     },
-    onError: (e: unknown) => {
+    onError: (e: unknown, { tempId }) => {
       abortRef.current = null;
-      setSubmitError(e instanceof Error ? e.message : 'Unable to send message.');
+      const msg = e instanceof Error ? e.message : 'Unable to send message.';
+      setSubmitError(msg);
+      setOptimisticMsgs((prev) =>
+        prev.map((m) => (m.id === tempId ? { ...m, failed: true, optimistic: false } : m)),
+      );
+    },
+  });
+
+  // Live elapsed timer during active AI request
+  useEffect(() => {
+    if (!sendMutation.isPending) {
+      setElapsedSec(0);
+      return undefined;
+    }
+    const start = Date.now();
+    const timer = window.setInterval(() => {
+      setElapsedSec(Math.floor((Date.now() - start) / 1000));
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [sendMutation.isPending]);
+
+  const renameConvMutation = useMutation({
+    mutationFn: ({ id, title }: { id: string; title: string }) =>
+      apiFetch(`/api/v1/conversations/${id}`, { method: 'PATCH', body: { title } }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.conversations.all() }),
+  });
+
+  const deleteConvMutation = useMutation({
+    mutationFn: (id: string) => apiFetch(`/api/v1/conversations/${id}`, { method: 'DELETE' }),
+    onSuccess: (_res, id) => {
+      if (activeConvId === id) {
+        setActiveConvId(null);
+        setThreadCards([]);
+        setOptimisticMsgs([]);
+      }
+      void qc.invalidateQueries({ queryKey: queryKeys.conversations.all() });
     },
   });
 
   const handleSelectCommand = (cmd: SlashCommandDef) => {
     setSlashOpen(false);
     setDraft('');
+    const cardId = `${cmd.id}-${Date.now()}`;
     if (cmd.id === 'refund' || cmd.id === 'expense' || cmd.id === 'payment') {
-      setActiveCard({ kind: 'workflow', workflow: cmd.id });
+      setThreadCards((prev) => [...prev, { id: cardId, kind: 'workflow', workflow: cmd.id as WorkflowKind }]);
     } else if (cmd.id === 'import') {
-      setActiveCard({ kind: 'import' });
+      setThreadCards((prev) => [...prev, { id: cardId, kind: 'import' }]);
     } else if (cmd.id === 'policy-create') {
-      setActiveCard({ kind: 'policy-create' });
+      setThreadCards((prev) => [...prev, { id: cardId, kind: 'policy-create' }]);
     } else if (cmd.id === 'policy-edit') {
-      setActiveCard({ kind: 'policy-edit' });
+      setThreadCards((prev) => [...prev, { id: cardId, kind: 'policy-edit' }]);
     } else if (cmd.id === 'help') {
-      setActiveCard({ kind: 'help' });
+      setThreadCards((prev) => [...prev, { id: cardId, kind: 'help' }]);
     } else if (cmd.id === 'employee') {
       router.push('/records/employees');
     } else if (cmd.id === 'customer') {
@@ -215,8 +357,8 @@ export function ChatFirstAssistant({
     }
   };
 
-  const handleSend = () => {
-    const trimmed = draft.trim();
+  const submitText = (text: string) => {
+    const trimmed = text.trim();
     if (!trimmed || sendMutation.isPending) return;
     if (trimmed.startsWith('/')) {
       const match = filterSlashCommands(trimmed)[0];
@@ -225,7 +367,28 @@ export function ChatFirstAssistant({
         return;
       }
     }
-    sendMutation.mutate(trimmed);
+    const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    sendMutation.mutate({ text: trimmed, tempId });
+  };
+
+  const handleCopyMessage = async (id: string, content: string) => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopiedMsgId(id);
+      setTimeout(() => setCopiedMsgId(null), 1500);
+    } catch {
+      // Ignore clipboard failure cleanly.
+    }
+  };
+
+  const handleDownloadMessage = (id: string, content: string) => {
+    const blob = new Blob([content], { type: 'text/markdown;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `meero-response-${id.slice(0, 8)}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const slashQuery = draft.startsWith('/') ? draft : '';
@@ -237,28 +400,38 @@ export function ChatFirstAssistant({
       activeConversationId={activeConvId}
       onSelectConversation={(id) => {
         setActiveConvId(id);
-        setActiveCard(null);
+        setOptimisticMsgs([]);
+        setThreadCards([]);
       }}
       onNewChat={() => {
         setActiveConvId(null);
-        setActiveCard(null);
+        setOptimisticMsgs([]);
+        setThreadCards([]);
         setDraft('');
       }}
+      onRenameConversation={(id, title) => renameConvMutation.mutate({ id, title })}
+      onDeleteConversation={(id) => deleteConvMutation.mutate(id)}
       onOpenCommands={() => setSlashOpen((o) => !o)}
-      onOpenHelp={() => setActiveCard({ kind: 'help' })}
+      onOpenHelp={() => setThreadCards((prev) => [...prev, { id: `help-${Date.now()}`, kind: 'help' }])}
     >
-      {/* Spacious central conversation thread */}
+      {/* Spacious central conversation canvas */}
       <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 pb-8">
-          {messages.length === 0 && !activeCard && (
-            <div className="flex flex-col items-center justify-center py-20 text-center space-y-5">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-8">
+          {messages.length === 0 && threadCards.length === 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex flex-col items-center justify-center py-20 text-center space-y-5"
+            >
               <MeeroLogo size={42} showWordmark={false} animated />
               <div className="space-y-1.5">
                 <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
                   Verify before you act.
                 </h1>
-                <p className="text-xs opacity-70 max-w-md" style={{ color: 'var(--text-primary)' }}>
-                  Ask about company policies, or type <span className="font-mono font-semibold">/</span> for structured refunds, expenses, vendor payments, CSV imports, and policy editing.
+                <p className="text-xs opacity-75 max-w-md" style={{ color: 'var(--text-secondary)' }}>
+                  Multi-source Evidence Evaluation and Risk Orchestration. Ask about company policies or type{' '}
+                  <span className="font-mono font-semibold" style={{ color: 'var(--accent-primary)' }}>/</span>{' '}
+                  for persistent structured workflows.
                 </p>
               </div>
               <div className="flex flex-wrap justify-center gap-2">
@@ -270,23 +443,25 @@ export function ChatFirstAssistant({
                       key={cmdStr}
                       type="button"
                       onClick={() => handleSelectCommand(found)}
-                      className="rounded-full border px-3.5 py-1.5 text-xs font-medium backdrop-blur-md transition-colors hover:bg-white/15"
+                      className="rounded-full border px-3.5 py-1.5 text-xs font-medium backdrop-blur-md transition-colors hover:bg-[var(--surface-hover)]"
                       style={{
                         borderColor: 'var(--border)',
-                        backgroundColor: 'color-mix(in srgb, var(--surface) 45%, transparent)',
+                        backgroundColor: 'var(--surface)',
                         color: 'var(--text-primary)',
                       }}
                     >
-                      <span className="font-mono font-semibold mr-1">{cmdStr}</span>
+                      <span className="font-mono font-semibold mr-1" style={{ color: 'var(--accent-primary)' }}>
+                        {cmdStr}
+                      </span>
                       {found.label}
                     </button>
                   );
                 })}
               </div>
-            </div>
+            </motion.div>
           )}
 
-          {/* Persisted conversation messages */}
+          {/* Conversation messages */}
           {messages.map((msg) => {
             const isUser = msg.role === 'user';
             const decision = msg.partsJson?.decision;
@@ -295,35 +470,68 @@ export function ChatFirstAssistant({
             const events = msg.partsJson?.events ?? [];
 
             return (
-              <div key={msg.id} className={`flex flex-col gap-2 ${isUser ? 'items-end' : 'items-start'}`}>
-                <div
-                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs leading-relaxed ${
-                    isUser
-                      ? 'rounded-br-sm meero-chat-pill-cta'
-                      : 'rounded-bl-sm backdrop-blur-md border'
-                  }`}
-                  style={
-                    isUser
-                      ? undefined
-                      : {
-                          backgroundColor: 'color-mix(in srgb, #181422 78%, transparent)',
-                          borderColor: 'rgba(255,255,255,0.08)',
-                          color: '#F6F2EB',
-                        }
-                  }
-                >
-                  <p className="whitespace-pre-wrap">{msg.content}</p>
-                </div>
+              <motion.div
+                key={msg.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2 }}
+                className={`flex flex-col gap-2.5 ${isUser ? 'items-end' : 'items-start'}`}
+              >
+                {isUser ? (
+                  <div className="flex max-w-[85%] flex-col items-end gap-1">
+                    <div className="meero-chat-pill-cta rounded-2xl rounded-br-sm px-4 py-2.5 text-[13.5px] leading-relaxed shadow-sm">
+                      <p className="whitespace-pre-wrap">{msg.content}</p>
+                    </div>
+                    {msg.failed && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOptimisticMsgs((prev) => prev.filter((m) => m.id !== msg.id));
+                          submitText(msg.content);
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium"
+                        style={{ color: 'var(--status-reject)' }}
+                      >
+                        <RotateCcw className="h-3 w-3" /> Failed — Retry
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="w-full space-y-3">
+                    <MarkdownMessage content={msg.content} />
+
+                    {/* Compact assistant actions */}
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyMessage(msg.id, msg.content)}
+                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] opacity-70 transition-opacity hover:opacity-100 hover:bg-[var(--surface-hover)]"
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        {copiedMsgId === msg.id ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                        {copiedMsgId === msg.id ? 'Copied' : 'Copy'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadMessage(msg.id, msg.content)}
+                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] opacity-70 transition-opacity hover:opacity-100 hover:bg-[var(--surface-hover)]"
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        <Download className="h-3 w-3" /> Download
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {!isUser && events.length > 0 && (
-                  <div className="w-full max-w-xl">
+                  <div className="w-full max-w-2xl">
                     <AgentActivityTimeline events={events} />
                   </div>
                 )}
 
                 {!isUser && conflict && (
                   <div
-                    className="flex max-w-xl items-start gap-2 rounded-xl border px-3 py-2 text-[11px]"
+                    className="flex max-w-2xl items-start gap-2 rounded-xl border px-3 py-2 text-xs"
                     style={{
                       borderColor: 'var(--status-pending)',
                       backgroundColor: 'var(--status-pending-bg)',
@@ -336,7 +544,7 @@ export function ChatFirstAssistant({
                 )}
 
                 {!isUser && decision && (
-                  <div className="w-full max-w-xl">
+                  <div className="w-full max-w-2xl">
                     <DecisionSummaryCard
                       decision={decision.decision}
                       reasonSummary={decision.reasonSummary}
@@ -349,91 +557,89 @@ export function ChatFirstAssistant({
                   </div>
                 )}
 
-                {!isUser && citations.length > 0 && (
-                  <div className="flex max-w-xl flex-wrap gap-1.5">
-                    {citations.map((c, idx) => (
-                      <span
-                        key={idx}
-                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px]"
-                        style={{
-                          borderColor: 'var(--border)',
-                          backgroundColor: 'color-mix(in srgb, var(--surface) 60%, transparent)',
-                          color: 'var(--text-primary)',
-                        }}
-                      >
-                        <BookOpen className="h-3 w-3 opacity-70" aria-hidden="true" />
-                        {c.title}
-                        {c.sectionHeading ? ` · ${c.sectionHeading}` : ''}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
+                {!isUser && <CollapsibleReferences citations={citations} />}
+              </motion.div>
             );
           })}
 
-          {/* Active inline structured workflow card */}
-          {activeCard?.kind === 'workflow' && (
-            <DecisionWorkflowCard
-              kind={activeCard.workflow}
-              onClose={() => setActiveCard(null)}
-            />
-          )}
-          {activeCard?.kind === 'import' && (
-            <CsvImportChatCard onClose={() => setActiveCard(null)} />
-          )}
-          {(activeCard?.kind === 'policy-create' || activeCard?.kind === 'policy-edit') && (
-            <PolicyChatCard
-              mode={activeCard.kind === 'policy-create' ? 'create' : 'edit'}
-              onClose={() => setActiveCard(null)}
-            />
-          )}
-          {activeCard?.kind === 'help' && (
+          {/* Live Thinking / Processing indicator while waiting for backend */}
+          {sendMutation.isPending && (
             <div
-              className="rounded-2xl border p-4 space-y-2.5 backdrop-blur-md"
+              className="inline-flex w-fit items-center gap-2.5 rounded-full border px-4 py-2 text-xs backdrop-blur-md"
               style={{
                 borderColor: 'var(--border)',
-                backgroundColor: 'color-mix(in srgb, var(--surface) 88%, transparent)',
+                backgroundColor: 'var(--surface)',
                 color: 'var(--text-primary)',
               }}
+              role="status"
             >
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold">Available Slash Commands</h3>
-                <button type="button" onClick={() => setActiveCard(null)} aria-label="Close help" className="h-6 w-6 inline-flex items-center justify-center rounded-full">
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-              <div className="grid gap-1.5 sm:grid-cols-2">
-                {SLASH_COMMANDS.map((cmd) => (
-                  <button
-                    key={cmd.id}
-                    type="button"
-                    onClick={() => handleSelectCommand(cmd)}
-                    className="rounded-xl border px-3 py-2 text-left text-xs transition-colors hover:bg-[var(--surface-hover)]"
-                    style={{ borderColor: 'var(--border)' }}
-                  >
-                    <p className="font-mono font-semibold text-[var(--accent-primary)]">{cmd.command}</p>
-                    <p className="text-[11px] opacity-70">{cmd.description}</p>
-                  </button>
-                ))}
-              </div>
+              <Loader2 className="h-3.5 w-3.5 animate-spin" style={{ color: 'var(--accent-primary)' }} />
+              <span>Thinking &amp; evaluating verified sources…</span>
+              <span className="font-mono text-[10px] opacity-65">{elapsedSec}s</span>
             </div>
           )}
+
+          {/* Persistent multi-workflow cards in the conversation thread */}
+          {threadCards.map((card) => {
+            const removeCard = () => setThreadCards((prev) => prev.filter((c) => c.id !== card.id));
+            if (card.kind === 'workflow') {
+              return <DecisionWorkflowCard key={card.id} kind={card.workflow} onClose={removeCard} />;
+            }
+            if (card.kind === 'import') {
+              return <CsvImportChatCard key={card.id} onClose={removeCard} />;
+            }
+            if (card.kind === 'policy-create' || card.kind === 'policy-edit') {
+              return (
+                <PolicyChatCard
+                  key={card.id}
+                  mode={card.kind === 'policy-create' ? 'create' : 'edit'}
+                  onClose={removeCard}
+                />
+              );
+            }
+            return (
+              <div
+                key={card.id}
+                className="rounded-2xl border p-4 space-y-2.5 backdrop-blur-md"
+                style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text-primary)' }}
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold">Available Slash Commands</h3>
+                  <button type="button" onClick={removeCard} aria-label="Close help" className="h-6 w-6 inline-flex items-center justify-center rounded-full">
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+                <div className="grid gap-1.5 sm:grid-cols-2">
+                  {SLASH_COMMANDS.map((cmd) => (
+                    <button
+                      key={cmd.id}
+                      type="button"
+                      onClick={() => handleSelectCommand(cmd)}
+                      className="rounded-xl border px-3 py-2 text-left text-xs transition-colors hover:bg-[var(--surface-hover)]"
+                      style={{ borderColor: 'var(--border)' }}
+                    >
+                      <p className="font-mono font-semibold" style={{ color: 'var(--accent-primary)' }}>{cmd.command}</p>
+                      <p className="text-[11px] opacity-70">{cmd.description}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
 
           <div ref={bottomRef} />
         </div>
       </div>
 
-      {/* Floating rounded bottom composer matching Reference Image 2 */}
+      {/* Floating rounded bottom composer */}
       <div className="relative px-4 pb-5 pt-2 sm:px-8">
         <div className="relative mx-auto w-full max-w-3xl">
-          {/* Slash command popover (0 AI calls) */}
           {(slashOpen || draft.startsWith('/')) && visibleCommands.length > 0 && (
             <div
               className="absolute bottom-full left-0 right-0 mb-2 max-h-64 overflow-y-auto rounded-2xl border p-2 shadow-2xl backdrop-blur-xl z-20"
               style={{
                 borderColor: 'var(--border)',
-                backgroundColor: 'color-mix(in srgb, var(--surface) 94%, transparent)',
+                backgroundColor: 'var(--surface)',
                 color: 'var(--text-primary)',
               }}
             >
@@ -448,7 +654,9 @@ export function ChatFirstAssistant({
                   className="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs transition-colors hover:bg-[var(--surface-hover)]"
                 >
                   <div className="min-w-0">
-                    <span className="font-mono font-semibold text-[var(--accent-primary)] mr-2">{cmd.command}</span>
+                    <span className="font-mono font-semibold mr-2" style={{ color: 'var(--accent-primary)' }}>
+                      {cmd.command}
+                    </span>
                     <span className="font-medium">{cmd.label}</span>
                     <p className="truncate text-[10px] opacity-60">{cmd.description}</p>
                   </div>
@@ -457,9 +665,15 @@ export function ChatFirstAssistant({
             </div>
           )}
 
-          {/* Voice interim transcript / error banner */}
           {(speech.listening || speech.error || submitError) && (
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-[11px] backdrop-blur-md" style={{ backgroundColor: 'rgba(0,0,0,0.28)', color: '#F6F2EB' }}>
+            <div
+              className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-[11px] backdrop-blur-md"
+              style={{
+                borderColor: 'var(--border)',
+                backgroundColor: 'var(--surface)',
+                color: speech.error || submitError ? 'var(--status-reject)' : 'var(--text-primary)',
+              }}
+            >
               <span>
                 {speech.listening
                   ? `Listening (${speech.lang})… ${speech.interimText}`
@@ -470,7 +684,8 @@ export function ChatFirstAssistant({
                   value={speech.lang}
                   onChange={(e) => speech.setLang(e.target.value as SpeechLanguage)}
                   aria-label="Speech language"
-                  className="rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] text-white"
+                  className="rounded-md border px-1.5 py-0.5 text-[10px]"
+                  style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface-elevated)' }}
                 >
                   <option value="en-IN">English (India)</option>
                   <option value="hi-IN">Hindi (India)</option>
@@ -479,13 +694,12 @@ export function ChatFirstAssistant({
             </div>
           )}
 
-          {/* Attachment chips */}
           {uploadedEvidence.length > 0 && (
             <div className="mb-2 flex flex-wrap gap-1.5">
               {uploadedEvidence.map((ev) => (
                 <span
                   key={ev.id}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-2.5 py-1 text-[11px] text-[#1A1724]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] text-[#0B1220]"
                 >
                   <FileText className="h-3 w-3" />
                   <span className="max-w-[160px] truncate">{ev.name}</span>
@@ -501,7 +715,6 @@ export function ChatFirstAssistant({
             </div>
           )}
 
-          {/* Rounded pill composer matching Reference Image 2 */}
           <div className="meero-chat-composer-surface rounded-[28px] px-4 pt-3 pb-2.5">
             <textarea
               rows={1}
@@ -510,14 +723,14 @@ export function ChatFirstAssistant({
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
                   e.preventDefault();
-                  handleSend();
+                  submitText(draft);
                 } else if (e.key === 'Escape') {
                   setSlashOpen(false);
                 }
               }}
               placeholder="Type a message or / for actions…"
               aria-label="Message composer"
-              className="w-full resize-none bg-transparent text-sm text-[#1A1724] placeholder:text-[#1A1724]/50 focus:outline-none max-h-36"
+              className="w-full resize-none bg-transparent text-sm text-[#0B1220] placeholder:text-[#0B1220]/50 focus:outline-none max-h-36"
             />
 
             <div className="mt-2 flex items-center justify-between gap-2">
@@ -534,7 +747,7 @@ export function ChatFirstAssistant({
                   onClick={() => fileInputRef.current?.click()}
                   title="Attach supporting evidence"
                   aria-label="Attach supporting evidence"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#1A1724]/75 transition-colors hover:bg-black/8"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#0B1220]/75 transition-colors hover:bg-black/8"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
@@ -543,7 +756,7 @@ export function ChatFirstAssistant({
                   onClick={() => setSlashOpen((o) => !o)}
                   title="Slash commands (/)"
                   aria-label="Toggle slash commands"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#1A1724]/75 transition-colors hover:bg-black/8"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#0B1220]/75 transition-colors hover:bg-black/8"
                 >
                   <Command className="h-3.5 w-3.5" />
                 </button>
@@ -565,7 +778,7 @@ export function ChatFirstAssistant({
                   className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors disabled:opacity-35 ${
                     speech.listening
                       ? 'bg-rose-500 text-white animate-pulse'
-                      : 'text-[#1A1724]/75 hover:bg-black/8'
+                      : 'text-[#0B1220]/75 hover:bg-black/8'
                   }`}
                 >
                   {speech.listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
@@ -576,7 +789,7 @@ export function ChatFirstAssistant({
                     type="button"
                     onClick={() => abortRef.current?.abort()}
                     aria-label="Stop generation"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#1A1724] text-[#F6F2EB]"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#0B1220] text-white"
                   >
                     <Square className="h-3.5 w-3.5 fill-current" />
                   </button>
@@ -584,9 +797,9 @@ export function ChatFirstAssistant({
                   <button
                     type="button"
                     disabled={!draft.trim()}
-                    onClick={handleSend}
+                    onClick={() => submitText(draft)}
                     aria-label="Send message"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#1A1724] text-[#F6F2EB] transition-transform hover:scale-105 disabled:opacity-35"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#0B1220] text-white transition-transform hover:scale-105 disabled:opacity-35"
                   >
                     <ArrowUp className="h-4 w-4" />
                   </button>

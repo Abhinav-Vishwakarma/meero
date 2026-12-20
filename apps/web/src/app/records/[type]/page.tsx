@@ -101,7 +101,11 @@ export default function RecordModulePage(): React.ReactElement {
 
   const deleteMut = useMutation({
     mutationFn: (id: string) => apiFetch(`/api/v1/records/${type}/${id}`, { method: 'DELETE' }),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ['records', type] }),
+    onSuccess: () => {
+      setError(null);
+      void qc.invalidateQueries({ queryKey: ['records', type] });
+    },
+    onError: (e: unknown) => setError(e instanceof Error ? e.message : 'Delete failed.'),
   });
 
   const promptMut = useMutation({
@@ -466,7 +470,7 @@ export default function RecordModulePage(): React.ReactElement {
                       <DeleteButton
                         label=""
                         ariaLabel={`Delete record ${r.externalId}`}
-                        pending={deleteMut.isPending}
+                        pending={deleteMut.isPending && deleteMut.variables === r.id}
                         onConfirm={() => deleteMut.mutate(r.id)}
                       />
                     </div>

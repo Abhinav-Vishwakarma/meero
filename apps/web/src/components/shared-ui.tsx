@@ -41,7 +41,7 @@ export function BackButton({
   );
 }
 
-/** Accessible inline confirm-delete button preventing accidental deletion. */
+/** Accessible inline confirm-delete button preventing accidental deletion and showing live deleting state. */
 export function DeleteButton({
   onConfirm,
   pending = false,
@@ -55,20 +55,36 @@ export function DeleteButton({
 }): React.ReactElement {
   const [confirming, setConfirming] = useState(false);
 
+  if (pending) {
+    return (
+      <span
+        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium"
+        style={{
+          borderColor: 'var(--status-reject)',
+          backgroundColor: 'var(--status-reject-bg)',
+          color: 'var(--status-reject)',
+        }}
+        role="status"
+      >
+        <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+        <span>Deleting…</span>
+      </span>
+    );
+  }
+
   if (confirming) {
     return (
       <span className="inline-flex items-center gap-1">
         <button
           type="button"
-          disabled={pending}
           onClick={() => {
-            onConfirm();
             setConfirming(false);
+            onConfirm();
           }}
-          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white transition-opacity disabled:opacity-50"
+          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white transition-opacity"
           style={{ backgroundColor: 'var(--status-reject)' }}
         >
-          {pending ? <Loader2 className="h-3 w-3 animate-spin" /> : 'Confirm'}
+          Confirm
         </button>
         <button
           type="button"
@@ -91,7 +107,7 @@ export function DeleteButton({
       style={{ borderColor: 'var(--border)', color: 'var(--status-reject)' }}
     >
       <Trash2 className="h-3 w-3" aria-hidden="true" />
-      <span>{label}</span>
+      {label ? <span>{label}</span> : null}
     </button>
   );
 }
@@ -169,7 +185,8 @@ export function StatusBadge({ status }: { status: string }): React.ReactElement 
 }
 
 export function formatMoney(amountMinor: number, currencyCode = 'USD'): string {
-  return new Intl.NumberFormat('en-US', {
+  const locale = currencyCode.toUpperCase() === 'INR' ? 'en-IN' : 'en-US';
+  return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: currencyCode,
   }).format(amountMinor / 100);

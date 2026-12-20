@@ -63,6 +63,22 @@ export default function PoliciesPage(): React.ReactElement {
         }
       />
 
+      {deleteMutation.isError && (
+        <div
+          className="mb-4 rounded-xl border px-3 py-2 text-xs font-medium"
+          style={{
+            borderColor: 'var(--status-reject)',
+            backgroundColor: 'var(--status-reject-bg)',
+            color: 'var(--status-reject)',
+          }}
+          role="alert"
+        >
+          {deleteMutation.error instanceof Error
+            ? deleteMutation.error.message
+            : 'Failed to delete policy.'}
+        </div>
+      )}
+
       {query.isLoading ? (
         <LoadingState label="Loading policies…" />
       ) : query.isError ? (
@@ -119,7 +135,7 @@ export default function PoliciesPage(): React.ReactElement {
                   )}
                   <DeleteButton
                     ariaLabel={`Delete policy ${pol.code}`}
-                    pending={deleteMutation.isPending}
+                    pending={deleteMutation.isPending && deleteMutation.variables === pol.id}
                     onConfirm={() => deleteMutation.mutate(pol.id)}
                   />
                 </div>

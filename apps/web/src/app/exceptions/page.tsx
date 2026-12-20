@@ -102,6 +102,22 @@ export default function ExceptionsPage(): React.ReactElement {
         }
       />
 
+      {deleteMutation.isError && (
+        <div
+          className="mb-4 rounded-xl border px-3 py-2 text-xs font-medium"
+          style={{
+            borderColor: 'var(--status-reject)',
+            backgroundColor: 'var(--status-reject-bg)',
+            color: 'var(--status-reject)',
+          }}
+          role="alert"
+        >
+          {deleteMutation.error instanceof Error
+            ? deleteMutation.error.message
+            : 'Failed to delete exception.'}
+        </div>
+      )}
+
       {showForm && (
         <div
           className="mb-5 rounded-[var(--radius-lg)] border p-4 space-y-3"
@@ -210,7 +226,7 @@ export default function ExceptionsPage(): React.ReactElement {
                 )}
                 <DeleteButton
                   ariaLabel={`Delete exception ${ex.policyCode}`}
-                  pending={deleteMutation.isPending}
+                  pending={deleteMutation.isPending && deleteMutation.variables === ex.id}
                   onConfirm={() => deleteMutation.mutate(ex.id)}
                 />
               </div>

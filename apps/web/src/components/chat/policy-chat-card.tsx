@@ -31,7 +31,8 @@ export function PolicyChatCard({
   const [bodyText, setBodyText] = useState('');
   const [selectedPolicyId, setSelectedPolicyId] = useState('');
   const [refundWindowDays, setRefundWindowDays] = useState('14');
-  const [maxAmount, setMaxAmount] = useState('500');
+  const [maxAmount, setMaxAmount] = useState('50000');
+  const [currencyCode, setCurrencyCode] = useState<'INR' | 'USD'>('INR');
   const [requiresReceipt, setRequiresReceipt] = useState(true);
   const [showDiff, setShowDiff] = useState(false);
   const [publishedMsg, setPublishedMsg] = useState<string | null>(null);
@@ -61,7 +62,7 @@ export function PolicyChatCard({
             `# ${title.trim() || 'Policy'}\n\n- Maximum window: ${refundWindowDays} days\n- Auto-approve limit: $${maxAmount}`,
           rules: {
             maxAutoApproveMinor: Math.max(0, Math.round(Number.parseFloat(maxAmount || '0') * 100)),
-            currencyCode: 'USD',
+            currencyCode,
             requiresReceipt,
             allowExceptions: true,
           },
@@ -92,7 +93,7 @@ export function PolicyChatCard({
           contentMarkdown: nextMarkdown,
           rules: {
             maxAutoApproveMinor: nextMaxMinor,
-            currencyCode: 'USD',
+            currencyCode,
             requiresReceipt,
             allowExceptions: true,
             notes: `maxDaysSinceTransaction=${nextDays}`,
@@ -154,6 +155,9 @@ export function PolicyChatCard({
                     const r = found.versions[0].rulesJson as Record<string, unknown>;
                     if (r.maxAutoApproveMinor !== undefined) {
                       setMaxAmount(String(Number(r.maxAutoApproveMinor) / 100));
+                    }
+                    if (r.currencyCode === 'INR' || r.currencyCode === 'USD') {
+                      setCurrencyCode(r.currencyCode);
                     }
                     if (typeof r.requiresReceipt === 'boolean') {
                       setRequiresReceipt(r.requiresReceipt);

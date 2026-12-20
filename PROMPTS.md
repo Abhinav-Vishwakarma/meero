@@ -341,3 +341,18 @@ This file is a genuine, chronological record of AI-assisted development for **Me
   - `test`: PASSED (28/28 Turbo tasks incl. `@meero/web` 6/6, `@meero/api` 17/17, `@meero/decision-engine` 28/28).
   - `@meero/web build`: PASSED (42/42 Next.js routes).
 - **Known Limitations:** Manual browser verification (visual polish, Web Speech mic check across browsers, live CSV import & policy edit flow) and `ISS-001` (official organizer contract) remain open.
+
+---
+
+## Entry 020 — Chat Polish, FK Deletes, Currency Fix & Canvas 2D Star Field (`MEERO-027`)
+
+- **Date:** 2026-12-20
+- **Task:** `MEERO-027` (`VERIFIED`)
+- **Prompt / Instruction Summary:** Fix document/policy/evidence DELETE 500s and add reactive deleting UI; apply global electric-blue theme with synced dark/light persistence and animated Back buttons; implement approved `meero-chat-polish-plan.md` (GFM Markdown, optimistic user messages, live `Thinking…` timer, deduplicated collapsible references, persistent slash-command threads, collapsible sidebar with Rename/Copy/Delete menu, INR/`lakh` parsing, full-viewport landing page with Canvas 2D star field).
+- **Tests and Actual Results:**
+  - `pnpm run typecheck`: PASSED (15/15 packages).
+  - `pnpm run lint`: PASSED (0 errors).
+  - `pnpm run test`: PASSED (28/28 Turbo tasks).
+  - `@meero/api build`: PASSED.
+  - Clean `@meero/web build`: PASSED (42/42 Next.js routes).
+- **Known Limitations:** Persisted Neon `ai_usage_logs` table (beyond in-memory `MetricsCollector`) remains queued for a follow-up pass.

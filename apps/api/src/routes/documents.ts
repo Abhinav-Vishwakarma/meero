@@ -503,10 +503,29 @@ export function registerDocumentRoutes(app: MeeroFastifyApp, deps: AppDependenci
       ).catch(() => undefined);
 
       await db
+        .update(companyDocuments)
+        .set({ currentVersionId: null })
+        .where(
+          and(
+            eq(companyDocuments.id, existing.id),
+            eq(companyDocuments.organizationId, actor.organizationId),
+          ),
+        );
+
+      await db
+        .delete(documentVersions)
+        .where(
+          and(
+            eq(documentVersions.documentId, existing.id),
+            eq(documentVersions.organizationId, actor.organizationId),
+          ),
+        );
+
+      await db
         .delete(companyDocuments)
         .where(
           and(
-            eq(companyDocuments.id, req.params.id),
+            eq(companyDocuments.id, existing.id),
             eq(companyDocuments.organizationId, actor.organizationId),
           ),
         );

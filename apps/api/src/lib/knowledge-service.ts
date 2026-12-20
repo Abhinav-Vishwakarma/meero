@@ -425,10 +425,12 @@ export function indexPolicyVersion(
     rulesJson: Record<string, unknown>;
   },
 ): Promise<IndexingResult> {
+  const currencyCode = String(params.rulesJson.currencyCode ?? 'USD').toUpperCase();
+  const currencyPrefix = currencyCode === 'INR' ? '₹' : currencyCode === 'USD' ? '$' : '';
   const rulesSummary = [
     '## Structured Policy Rules',
     typeof params.rulesJson.maxAutoApproveMinor === 'number'
-      ? `- Auto-approve threshold: $${(params.rulesJson.maxAutoApproveMinor / 100).toFixed(2)} ${String(params.rulesJson.currencyCode ?? 'USD')}`
+      ? `- Auto-approve threshold: ${currencyPrefix}${(params.rulesJson.maxAutoApproveMinor / 100).toFixed(2)} ${currencyCode}`
       : '',
     typeof params.rulesJson.requiresReceipt === 'boolean'
       ? `- Itemized receipt required: ${params.rulesJson.requiresReceipt ? 'Yes' : 'No'}`

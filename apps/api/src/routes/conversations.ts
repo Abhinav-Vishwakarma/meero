@@ -4,6 +4,7 @@ import {
   and,
   approvalTasks,
   asc,
+  companyRecords,
   conversations,
   decisionRequests,
   decisions,
@@ -13,6 +14,7 @@ import {
   evidenceVersions,
   exceptions,
   inArray,
+  isNull,
   messages,
 } from '@meero/database';
 import type { MeeroFastifyApp } from '../app.js';
@@ -422,6 +424,81 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
           applicablePolicyVersionIds: applicablePolicies.map(({ version }) => version.id),
         });
 
+        const recordCitations = await (async () => {
+          try {
+            const rows = await db
+              .select({
+                id: companyRecords.id,
+                recordType: companyRecords.recordType,
+                externalId: companyRecords.externalId,
+                dataJson: companyRecords.dataJson,
+                version: companyRecords.version,
+                verificationStatus: companyRecords.verificationStatus,
+              })
+              .from(companyRecords)
+              .where(
+                and(
+                  eq(companyRecords.organizationId, actor.organizationId),
+                  isNull(companyRecords.archivedAt),
+                ),
+              )
+              .limit(250);
+
+            if (rows.length === 0) return [];
+
+            const stopWords = new Set([
+              'what', 'who', 'when', 'where', 'which', 'how', 'many', 'does', 'have',
+              'with', 'from', 'that', 'this', 'show', 'tell', 'give', 'about', 'still',
+              'the', 'and', 'for', 'are', 'was', 'were', 'has', 'had', 'not', 'all', 'any',
+            ]);
+            const tokens = retrievalQuery
+              .toLowerCase()
+              .split(/[^a-z0-9_-]+/)
+              .filter((t) => t.length >= 2 && !stopWords.has(t));
+
+            if (tokens.length === 0) return [];
+
+            const scored = rows
+              .map((row) => {
+                const extLower = row.externalId.toLowerCase();
+                const typeLower = row.recordType.toLowerCase();
+                const jsonLower = JSON.stringify(row.dataJson).toLowerCase();
+                let score = 0;
+                for (const tok of tokens) {
+                  if (extLower === tok) score += 10;
+                  else if (extLower.includes(tok)) score += 5;
+                  if (typeLower.includes(tok)) score += 3;
+                  if (jsonLower.includes(tok)) score += 2;
+                }
+                return { row, score };
+              })
+              .filter((entry) => entry.score > 0)
+              .sort((a, b) => b.score - a.score)
+              .slice(0, 8);
+
+            return scored.map(({ row }) => {
+              const fields = Object.entries(row.dataJson)
+                .map(([k, v]) => `${k}: ${String(v ?? '')}`)
+                .join(' · ');
+              return {
+                sourceId: row.id,
+                sourceType: 'record' as const,
+                versionId: row.id,
+                versionNumber: row.version,
+                title: `${row.recordType} · ${row.externalId}`,
+                sectionHeading: `Status: ${row.verificationStatus}`,
+                snippet: fields.slice(0, 500),
+                isHistorical: false,
+                score: 0.9,
+              };
+            });
+          } catch {
+            return [];
+          }
+        })();
+
+        const combinedCitations = [...retrieval.citations, ...recordCitations];
+
         let responseType:
           | 'knowledge_answer'
           | 'policy_answer'
@@ -439,18 +516,18 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
         let replyText = '';
         let modelUsage: Record<string, unknown> | undefined;
 
-        if (retrieval.citations.length === 0) {
+        if (combinedCitations.length === 0) {
           responseType = 'missing_information';
           replyText =
-            "I couldn't find any approved company documents or active published policies covering this question in your organization's workspace. Please upload and approve the relevant document under Company Documents, or publish an active policy.";
+            "I couldn't find any approved company documents, active published policies, or matching company records covering this question in your organization's workspace. Please upload and approve the relevant document under Company Documents, import records under Company Records, or publish an active policy.";
         } else {
           if (retrieval.conflict) {
             responseType = 'conflicting_information';
           }
-          const contextBlock = retrieval.citations
+          const contextBlock = combinedCitations
             .map(
               (c, i) =>
-                `[${i + 1}] ${c.title} (v${c.versionNumber}${c.isHistorical ? ' HISTORICAL' : ''}${c.sectionHeading ? `, §${c.sectionHeading}` : ''}${c.pageNumber ? `, p.${c.pageNumber}` : ''}):\n${c.snippet}`,
+                `[${i + 1}] ${c.title} (v${c.versionNumber}${c.isHistorical ? ' HISTORICAL' : ''}${c.sectionHeading ? `, §${c.sectionHeading}` : ''}${'pageNumber' in c && c.pageNumber ? `, p.${c.pageNumber}` : ''}):\n${c.snippet}`,
             )
             .join('\n\n');
 
@@ -474,13 +551,13 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
                 isFallback: gen.isFallback,
               };
             } catch {
-              const top = retrieval.citations[0];
+              const top = combinedCitations[0];
               replyText = top
                 ? `Based on **${top.title}** (v${top.versionNumber}${top.sectionHeading ? `, §${top.sectionHeading}` : ''}):\n\n${top.snippet}`
                 : 'Relevant records were found, but conversational summarization is temporarily unavailable.';
             }
           } else {
-            const top = retrieval.citations[0];
+            const top = combinedCitations[0];
             replyText = top
               ? `Based on **${top.title}** (v${top.versionNumber}${top.sectionHeading ? `, §${top.sectionHeading}` : ''}):\n\n${top.snippet}`
               : '';
@@ -501,7 +578,7 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
             partsJson: {
               responseType,
               intent: intentResult.intent,
-              citations: retrieval.citations,
+              citations: combinedCitations,
               conflict: retrieval.conflict,
               retrievalMode: retrieval.retrievalMode,
               ...(modelUsage ? { modelUsage } : {}),
@@ -522,7 +599,7 @@ export function registerConversationRoutes(app: MeeroFastifyApp, deps: AppDepend
           intent: intentResult.intent,
           userMessage: userMsg,
           assistantMessage: assistantMsg,
-          citations: retrieval.citations,
+          citations: combinedCitations,
           conflict: retrieval.conflict,
           retrievalMode: retrieval.retrievalMode,
           ...(modelUsage ? { modelUsage } : {}),
